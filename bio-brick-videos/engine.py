@@ -119,49 +119,102 @@ def stud_top(ctx, cx, cy, r, color, a=1.0):
     ctx.stroke()
 
 
-def brick(ctx, x, y, w, h, color, studs=True, stud_w=None, a=1.0, radius=6,
-          outline=True, top_studs_side=True):
-    """Side-view brick: body + little stud bumps on top edge."""
-    sw = stud_w or max(18.0, min(h * 0.8, 46.0))
-    n = max(1, int(round(w / (sw * 1.6)))) if studs else 0
-    # shadow
-    set_c(ctx, (0, 0, 0, 0.22 * a))
-    rrect(ctx, x + 5, y + 7, w, h, radius)
-    ctx.fill()
-    # studs (side view)
-    if studs and top_studs_side:
-        sh = sw * 0.32
-        pitch = w / n
-        for i in range(n):
-            sx = x + pitch * (i + 0.5) - sw * 0.5
-            g = cairo.LinearGradient(sx, 0, sx + sw, 0)
-            g.add_color_stop_rgba(0, *alpha(shade(color, 0.82), a))
-            g.add_color_stop_rgba(0.35, *alpha(shade(color, 1.25), a))
-            g.add_color_stop_rgba(1, *alpha(shade(color, 0.7), a))
-            ctx.set_source(g)
-            rrect(ctx, sx, y - sh, sw, sh + radius, 3)
-            ctx.fill()
-            if outline:
-                set_c(ctx, alpha(shade(color, 0.5), a))
-                ctx.set_line_width(1.5)
-                rrect(ctx, sx, y - sh, sw, sh + radius, 3)
-                ctx.stroke()
-    # body
-    g = cairo.LinearGradient(0, y, 0, y + h)
-    g.add_color_stop_rgba(0, *alpha(shade(color, 1.18), a))
-    g.add_color_stop_rgba(0.12, *alpha(color, a))
-    g.add_color_stop_rgba(1, *alpha(shade(color, 0.8), a))
+def _stud_cyl(ctx, cx, cy, rx, hgt, color, a):
+    """3D stud (cylinder) standing on a top face; (cx, cy) = base centre."""
+    ry = rx * 0.42
+    g = cairo.LinearGradient(cx - rx, 0, cx + rx, 0)
+    g.add_color_stop_rgba(0, *alpha(shade(color, 0.78), a))
+    g.add_color_stop_rgba(0.38, *alpha(shade(color, 1.22), a))
+    g.add_color_stop_rgba(1, *alpha(shade(color, 0.62), a))
     ctx.set_source(g)
-    rrect(ctx, x, y, w, h, radius)
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.scale(1, ry / rx)
+    ctx.arc(0, 0, rx, 0, math.pi)
+    ctx.restore()
+    ctx.line_to(cx - rx, cy - hgt)
+    ctx.line_to(cx + rx, cy - hgt)
+    ctx.close_path()
     ctx.fill()
-    # top highlight
-    set_c(ctx, alpha(shade(color, 1.45), 0.55 * a))
-    rrect(ctx, x + 4, y + 3, w - 8, max(3, h * 0.08), 2)
+    ctx.save()
+    ctx.translate(cx, cy - hgt)
+    ctx.scale(1, ry / rx)
+    ctx.arc(0, 0, rx, 0, 2 * math.pi)
+    ctx.restore()
+    set_c(ctx, alpha(shade(color, 1.28), a))
+    ctx.fill_preserve()
+    set_c(ctx, alpha(shade(color, 0.55), 0.7 * a))
+    ctx.set_line_width(1.2)
+    ctx.stroke()
+    set_c(ctx, alpha(shade(color, 1.7), 0.55 * a))
+    ctx.save()
+    ctx.translate(cx - rx * 0.3, cy - hgt - ry * 0.15)
+    ctx.scale(1, 0.35)
+    ctx.arc(0, 0, rx * 0.35, 0, 2 * math.pi)
+    ctx.restore()
+    ctx.fill()
+
+
+def brick(ctx, x, y, w, h, color, studs=True, stud_w=None, a=1.0, radius=6,
+          outline=True, top_studs_side=True, depth=None):
+    """3D-look brick: front face + top face + right side + cylinder studs on top."""
+    sw = stud_w or max(18.0, min(h * 0.8, 46.0))
+    d = depth if depth is not None else max(5.0, min(h * 0.3, sw * 0.6, 22.0))
+    dx, dy = d * 0.6, d * 0.95
+    n = max(1, int(round(w / (sw * 1.6)))) if studs else 0
+    r = min(radius, 8)
+    # shadow
+    set_c(ctx, (0, 0, 0, 0.24 * a))
+    rrect(ctx, x + 6, y + 8, w + dx * 0.5, h, r)
+    ctx.fill()
+    # right side face
+    ctx.move_to(x + w - 1, y + 1)
+    ctx.line_to(x + w + dx, y - dy)
+    ctx.line_to(x + w + dx, y + h - dy - r * 0.5)
+    ctx.line_to(x + w - 1, y + h - 1)
+    ctx.close_path()
+    set_c(ctx, alpha(shade(color, 0.66), a))
+    ctx.fill()
+    # top face
+    ctx.move_to(x + 1, y + 1)
+    ctx.line_to(x + dx, y - dy)
+    ctx.line_to(x + w + dx, y - dy)
+    ctx.line_to(x + w - 1, y + 1)
+    ctx.close_path()
+    g = cairo.LinearGradient(0, y - dy, 0, y)
+    g.add_color_stop_rgba(0, *alpha(shade(color, 1.3), a))
+    g.add_color_stop_rgba(1, *alpha(shade(color, 1.12), a))
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    if outline:
+        set_c(ctx, alpha(shade(color, 0.55), 0.8 * a))
+        ctx.set_line_width(1.4)
+        ctx.stroke()
+    else:
+        ctx.new_path()
+    # studs on the top face
+    if studs and top_studs_side:
+        pitch = w / n
+        rx = min(sw * 0.42, pitch * 0.36)
+        hgt = max(3.0, rx * 0.55)
+        for i in range(n):
+            _stud_cyl(ctx, x + pitch * (i + 0.5) + dx * 0.5, y - dy * 0.5 + rx * 0.12, rx, hgt,
+                      color, a)
+    # front face
+    g = cairo.LinearGradient(0, y, 0, y + h)
+    g.add_color_stop_rgba(0, *alpha(shade(color, 1.08), a))
+    g.add_color_stop_rgba(0.15, *alpha(color, a))
+    g.add_color_stop_rgba(1, *alpha(shade(color, 0.82), a))
+    ctx.set_source(g)
+    rrect(ctx, x, y, w, h, r)
+    ctx.fill()
+    set_c(ctx, alpha(shade(color, 1.45), 0.4 * a))
+    rrect(ctx, x + 4, y + 3, w - 8, max(2, h * 0.06), 2)
     ctx.fill()
     if outline:
         set_c(ctx, alpha(shade(color, 0.5), a))
         ctx.set_line_width(2)
-        rrect(ctx, x, y, w, h, radius)
+        rrect(ctx, x, y, w, h, r)
         ctx.stroke()
 
 

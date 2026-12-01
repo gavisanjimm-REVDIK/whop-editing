@@ -9,7 +9,7 @@ import organisms as org
 
 PAD_IN = 0.75     # time before first beat (wipe-in)
 PAD_OUT = 0.9     # time after last beat (wipe-out)
-GAP = 0.32        # silence between beats
+GAP = 0.26        # silence between beats
 
 
 class Timeline:
@@ -79,6 +79,48 @@ class Scene:
 
     def draw(self, ctx, t):
         pass
+
+    def cur_beat(self, t):
+        cb = 0
+        for i, st in enumerate(self.tl.starts):
+            if t >= st - 0.05:
+                cb = i
+        return cb
+
+    def mascot_state(self, t):
+        return 'happy', 0.0
+
+
+def glow(ctx, x, y, w, h, t, col=None, r=18):
+    col = col or C['yellow']
+    k = 0.55 + 0.45 * math.sin(t * 6)
+    for i, lw in enumerate((22, 12, 5)):
+        set_c(ctx, alpha(col, (0.12, 0.25, 0.9)[i] * k))
+        ctx.set_line_width(lw)
+        rrect(ctx, x - 6, y - 6, w + 12, h + 12, r + 4)
+        ctx.stroke()
+    # pointer brick
+    bx = x - 52 + math.sin(t * 6) * 6
+    by = y + h / 2
+    set_c(ctx, col)
+    ctx.move_to(bx + 34, by)
+    ctx.line_to(bx, by - 20)
+    ctx.line_to(bx, by + 20)
+    ctx.close_path()
+    ctx.fill()
+
+
+def puff(ctx, t, t_land, x, y, w):
+    k = (t - t_land) / 0.5
+    if k < 0 or k > 1:
+        return
+    for i in range(6):
+        side = -1 if i < 3 else 1
+        px = (x if side < 0 else x + w) + side * (10 + 50 * k * (1 + (i % 3) * 0.4))
+        py = y - 8 - 30 * k * ((i % 3) * 0.5)
+        set_c(ctx, (1, 1, 1, 0.5 * (1 - k)))
+        ctx.arc(px, py, 8 + 14 * k, 0, 2 * math.pi)
+        ctx.fill()
 
 
 # ======================================================================
@@ -245,6 +287,9 @@ class BulletsScene(Scene):
             yy = lerp(y - 260, y, ease_out_bounce(p))
             a = clamp(p * 3)
             col = C[it.get('color', 'white')]
+            if self.at[i] == self.cur_beat(t) and p >= 1 and n > 1:
+                glow(ctx, x, yy, bw, bh, t)
+            puff(ctx, t, t0 + 0.17, x, yy + bh, bw)
             tile(ctx, x, yy, bw, bh, col, a=a, radius=16, border_studs=True)
             icon = it.get('icon')
             ix = x + 20
@@ -306,6 +351,8 @@ class CompareScene(Scene):
             y = top + 95 + i * (rh + 10)
             sl = ease_out_cubic(p)
             a = clamp(p * 2.5)
+            if self.at[i] == self.cur_beat(t) and p >= 1:
+                glow(ctx, x0 + 10, y, 1680, rh, t, r=12)
             tile(ctx, x0 + lerp(-300, 0, sl), y, lw, rh, C['yellow'], a=a, radius=12,
                  border_studs=False)
             text(ctx, lab, x0 + lerp(-300, 0, sl) + lw / 2, y + rh / 2, 32, C['black'],
@@ -354,6 +401,14 @@ class QuizScene(Scene):
         if t < self.tl.b(1) - 0.05:
             return self.kw['question']
         return self.kw['explain']
+
+    def mascot_state(self, t):
+        if self.cd0 <= t < self.reveal:
+            return 'wow', 0.0
+        if t >= self.reveal:
+            k = t - self.reveal
+            return 'happy', (abs(math.sin(k * 9)) * 40 * max(0, 1 - k / 1.2))
+        return 'happy', 0.0
 
     def draw(self, ctx, t):
         k = self.kw
@@ -424,6 +479,9 @@ class QuizScene(Scene):
 class AlertScene(Scene):
     """High-energy EXAM ALERT card."""
     mascot_pos = (1660, 1000, 1.05)
+
+    def mascot_state(self, t):
+        return 'wow', (abs(math.sin(t * 7)) * 18 if t < 1.6 else 0.0)
 
     def setup(self):
         self.snd(0.15, 'siren', 0.7)
@@ -545,6 +603,8 @@ class RecapScene(Scene):
             y = top + i * (bh + 12)
             x = 170
             a = clamp(p * 3)
+            if self.at[i] == self.cur_beat(t) and p >= 1:
+                glow(ctx, x, y, 1380, bh, t, col=C['lime'], r=14)
             tile(ctx, x + lerp(-120, 0, ease_out_cubic(p)), y, 1380, bh, C['white'], a=a,
                  radius=14, border_studs=False)
             pc = ease_out_back(prog(t, t0 + 0.15, 0.35))

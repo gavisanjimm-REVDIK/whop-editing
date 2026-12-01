@@ -187,8 +187,8 @@ def d_case(S, ctx, t):
     if t >= reveal:
         pr = pop(t, reveal + 0.3)
         ctx.save()
-        ctx.translate(1380, 690)
-        ctx.scale(pr, pr)
+        ctx.translate(1470, 790)
+        ctx.scale(pr * 0.72, pr * 0.72)
         ctx.rotate(-0.12)
         set_c(ctx, alpha(C['red'], 0.9))
         ctx.set_line_width(8)

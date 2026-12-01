@@ -303,8 +303,8 @@ def d_meters(S, ctx, t):
             wv = (g.px(v) - g.px(0)) * pb
             brick(ctx, X0, g.y + 90 + i * 85, max(10, wv), 60, C[col], stud_w=22, radius=6)
             if pb >= 1:
-                text(ctx, lab, X0 + wv + 20, g.y + 104 + i * 85, 30, C['black'], heavy=True,
-                     align='left', shadow=False)
+                text(ctx, lab, X0 + 20, g.y + 104 + i * 85, 30, C['white'], heavy=True,
+                     align='left', shadow=False, outline=C['black'], outline_w=5)
         org.salt(ctx, 1640, 760, 1.0, t, a=p2)
 
 

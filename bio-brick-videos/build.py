@@ -167,7 +167,16 @@ def render_scene(i):
         sh = scene.shake(t)
         if sh:
             ctx.translate(math.sin(t * 91) * sh, math.cos(t * 77) * sh)
+        # camera: slow push-in over the scene + small punch on each new beat
+        z = 1.0 + 0.03 * engine.ease_in_out(t / T)
+        for st in scene.tl.starts:
+            dt_ = t - st
+            if 0 <= dt_ < 0.45:
+                z += 0.012 * math.sin(math.pi * dt_ / 0.45)
         ctx.save()
+        ctx.translate(W / 2, H * 0.52)
+        ctx.scale(z, z)
+        ctx.translate(-W / 2, -H * 0.52)
         scene.draw(ctx, t)
         ctx.restore()
         if scene.mascot_pos:
@@ -175,7 +184,8 @@ def render_scene(i):
             gf = int(gt * FPS)
             talk = float(env[gf]) if gf < len(env) else 0.0
             pin = engine.ease_out_back(clamp((t - 0.5) / 0.5))
-            mascot(ctx, mx, my + (1 - pin) * 500, ms, gt, talk=talk,
+            mood, jump = scene.mascot_state(t)
+            mascot(ctx, mx, my + (1 - pin) * 500 - jump, ms, gt, talk=talk, mood=mood,
                    wave=1.0 if t < 1.6 else 0.0)
         ctx.restore()
         ctx.save()

@@ -1,4 +1,4 @@
-"""Voice (offline piper TTS), synthesized SFX, original music bed, and mixing."""
+"""Voice (offline Kokoro TTS, piper fallback), synthesized SFX, original music bed, and mixing."""
 import hashlib
 import math
 import os
@@ -10,6 +10,9 @@ SR = 44100
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get('BRICK_CACHE', os.path.join(HERE, 'cache'))
 VOICE_MODEL = os.environ.get('BRICK_VOICE', os.path.join(HERE, 'voices', 'en_US-ryan-high.onnx'))
+ENGINE = os.environ.get('BRICK_TTS', 'kokoro')
+KOKORO_VOICE = os.environ.get('BRICK_KOKORO_VOICE', 'af_heart')
+KOKORO_SPEED = float(os.environ.get('BRICK_KOKORO_SPEED', '1.08'))
 os.makedirs(os.path.join(CACHE, 'tts'), exist_ok=True)
 
 _voice = None
@@ -75,8 +78,36 @@ def prep(text):
     return s
 
 
+_kokoro = None
+
+
 def tts(text, length_scale=0.94):
     """Return path to cached 44.1k mono wav for text."""
+    if ENGINE == 'kokoro':
+        return tts_kokoro(text)
+    return tts_piper(text, length_scale)
+
+
+def tts_kokoro(text):
+    global _kokoro
+    s = prep(text)
+    h = hashlib.sha1((s + KOKORO_VOICE + str(KOKORO_SPEED) + 'k1').encode()).hexdigest()[:16]
+    out = os.path.join(CACHE, 'tts', 'k_' + h + '.wav')
+    if os.path.exists(out):
+        return out
+    if _kokoro is None:
+        from kokoro_onnx import Kokoro
+        _kokoro = Kokoro(os.path.join(HERE, 'voices', 'kokoro-v1.0.onnx'),
+                         os.path.join(HERE, 'voices', 'voices-v1.0.bin'))
+    a, sr = _kokoro.create(s, voice=KOKORO_VOICE, speed=KOKORO_SPEED, lang='en-us')
+    a = resample(np.asarray(a, dtype=np.float32), sr, SR)
+    a = trim_silence(a)
+    pk = np.abs(a).max() or 1
+    write_wav(out, a / pk * 0.9)
+    return out
+
+
+def tts_piper(text, length_scale=0.94):
     global _voice
     s = prep(text)
     h = hashlib.sha1((s + str(length_scale) + VOICE_MODEL).encode()).hexdigest()[:16]
