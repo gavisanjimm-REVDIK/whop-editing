@@ -1,0 +1,5 @@
+out/
+cache/
+voices
+__pycache__/
+*.pyc
