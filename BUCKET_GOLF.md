@@ -1,97 +1,99 @@
 # Bucket Golf fan page – Shorts playbook
 
-Campaign doc: "Bucket Golf - Fan Page Account Creation SOP". It only covers the account. It has **no**
-footage link and no video rules (music, AI voice, required caption text). Ask the campaign for those
-before posting.
+Docs: "Bucket Golf Campaign SOP – YouTube Creatives" ($1.65 CPM) and "Bucket Golf - Fan Page Account
+Creation SOP".
 
-## Account checklist (from the doc)
-- New account just for Bucket Golf. Username like `@bucketgolfclips`, `@bucketgolfmoments`,
-  `@bucketgolftrickshots`, `@dailybucketgolf`. Never pose as `@bucketgolfgame`.
-- Profile picture: only from the official folder in the doc.
-- Bio must have `Follow @bucketgolfgame`, `#fanpage`, and a call to action to the website:
+## Campaign rules (from the brief)
+- **Only** the four approved YouTube videos. Nothing from Bucket Golf's Instagram or other channels.
+  1. https://www.youtube.com/watch?v=LG9XnbKh44g – The 2025 BucketGolf Major Championship (27 min)
+  2. https://www.youtube.com/watch?v=xAOtR1aF1MY
+  3. https://www.youtube.com/watch?v=5fpf7nmhAYk – Bucket Golf Tournament! (11 min)
+  4. https://www.youtube.com/watch?v=IDMtCjma5Gs – Epic Game of Bucket Golf / Trick Shot Battle (11 min)
+- 9:16. Never crop faces, the product, subtitles or key action. Text never on top of those.
+  `make_short.py` keeps wide video whole and puts all text above/below it.
+- Original audio first. Music optional and very low.
+- Hooks/text must not invent claims, reactions or outcomes. Don't reorder cuts so someone seems
+  to react to something they didn't.
+- "Bucket Golf" spelled right every time. Tag **@bucketgolfgame** only.
+- Organic views only. 50%+ US audience.
+- Bio link must be: https://www.bucketgolfgame.com/?ref=pphrpego
+
+## Account (fan page SOP)
+- New account just for Bucket Golf, e.g. `@bucketgolfclips`, `@bucketgolfmoments`, `@dailybucketgolf`.
+  Never pose as `@bucketgolfgame`. Public.
+- Profile picture from the official folder in the SOP.
+- Bio:
   ```
   ⛳ Bucket Golf clips & highlights
   Follow @bucketgolfgame
   This is a Bucket Golf Fan Page #fanpage
   👇 Play Bucket Golf
   ```
-- Profile link: https://www.bucketgolfgame.com
-- Account must be public. Then submit for approval.
-
-## Game facts (for accurate text)
-Backyard golf: chip balls at buckets. Every hole is par 3. One club per player per game, no switching.
-Hitting any part of the bucket finishes the hole; ball landing **inside** the bucket takes a stroke off.
-Ball in bushes/water/plants = drop + 1 stroke. Glow sets light up for night games.
+- Link: https://www.bucketgolfgame.com/?ref=pphrpego
 
 ## The formula (every clip)
 | Time | Job | How |
 |---|---|---|
-| 0–1 s | **Hook** | Text on frame 1, no fade-in. Start mid-swing or mid-trash-talk, never on setup. |
-| 1 s → payoff | **Hold** | Beat line that makes people wait: "wait for it 👀", "he called it 😭". Cut dead air. |
-| Payoff | **Reward** | The shot. Then replay it in slow-mo (`--seg 4.5-6@0.5`). Replays = rewatches. |
-| Last 2.5 s | **Engage** | CTA asks for a comment ("Rate this 1-10 👇") + "Subscribe for more ⛳". |
-| End | **Loop** | No fade-out. Cut right after the reaction so it rolls back into the hook. |
+| 0–2 s | **Hook** | Text on frame 1, no fade-in. Start on the loudest moment, not the setup. |
+| Middle | **Hold** | Beat line that makes people wait ("wait for it 👀") or a real quote from the clip. |
+| Payoff | **Reward** | The shot + the reaction. Optional slow-mo replay (`--seg A-B@0.5`). |
+| Last 2.5 s | **Engage** | Comment question + "Subscribe + follow @bucketgolfgame ⛳". |
+| End | **Loop** | No fade-out, so it rolls back into the hook. |
 
-Keep clips **8–20 s**. Shorter = more full watches. One shot or one story per clip.
+## Clip list (`render_bucket_golf.sh`)
+Times are from the YouTube transcript. Check each one after download.
 
-## Hooks (by clip type)
-**Trick shot / clutch shot**
-- POV: you're trying to beat your friends 💀
-- POV: you need this putt to win the family title 😳
-- He said "watch this" and then… 💀
-- 1 in 100 shot (we made him try 99 more times) 😭
-- This should not have gone in 😭
-- Off the fence, off the cooler, IN 💀
+| # | Source | Time | Moment | Hook |
+|---|---|---|---|---|
+| 01 | C1 | 0:00–0:12 | "Coming down to the wire… hole in one is in" | POV: you have one shot to win 😳 |
+| 02 | C1 | 0:36–0:46 + 0:55–1:04 | $1,000 purse + rules (inside the bucket = −1) | This is how Bucket Golf works ⛳ |
+| 03 | C1 | 6:56–7:28 | Chip at the flag pole, "take a lap… like a GTA NPC… I choked" | When your teammate turns into a GTA NPC 💀 |
+| 04 | C1 | 9:39–10:00 | Hole in one off the flag, "flag counts, check the rules" | Does this count as a hole in one? 🤔 |
+| 05 | C1 | 12:16–12:22 + 12:43–13:06 | "Nerves of steel" … "it's short… you got robbed" | POV: you have one shot to win 😳 |
+| 06 | C1 | 14:05–14:30 | Tee box intro "a force to be reckoned with" | POV: your friends take the game seriously 😤 |
+| 07 | C1 | 24:44–25:00 | "When all of a sudden it matters, it's impossible" | The moment everyone gets competitive 💀 |
+| 08 | C1 | 26:10–26:32 | "$1,000 on the line and they go for trick shots" | One of the best Bucket Golf moments 🏆 |
+| 09 | C1 | 3:56–4:20 | "He just big brained all of us… dead straight" | When a backyard game becomes a competition 💀 |
+| 10 | C4 | 0:06–0:25 | Unboxing, "a bucket for every hole" | When your friends discover Bucket Golf ⛳ |
+| 11 | C4 | 2:19–2:47 | Down the stairs, off the ground, into the bucket | POV: you're trying to beat your friends 💀 |
+| 12 | C4 | 6:45–7:12 | "Holy crap… the basketball hoop… that was great" | Wait until you see their reaction 😭 |
 
-**Competition / rivalry**
-- When a backyard game becomes a competition 💀
-- When the loser has to clean the grill 💀
-- Dad vs son, final hole, par 3 😤
-- Nobody talks to me until I win this 😤
-- The group chat after this shot 💀
+Skipped on purpose: C4 lines calling the kit "a ripoff" / price complaints (hurts the goal), and
+C1's old comment giveaway (now out of date – would mislead).
 
-**Fail / rule chaos (comment bait)**
-- Does this count? 🤔 (hit the flag, not the bucket = **no**)
-- He hit the bucket… then argued for 10 minutes 😭
-- Straight into the bushes 💀 (+1 stroke)
-- One club the whole game. He picked the wrong one 😭
+**GTA tie-in:** clip 03 is the natural one – the player says "it's like a GTA NPC" himself, so the
+hook is backed by the video. Spare hook for a repost: `Real life GTA NPC behavior 💀`.
 
-**Night / Glow set**
-- Backyard golf hits different at night 🌙
-- POV: the party moved outside ⛳✨
+## More hooks (from the brief – rotate these on reposts)
+POV: you turn the backyard into a golf course · POV: you're introducing your friends to Bucket Golf ·
+When everyone sees how Bucket Golf works · This backyard golf game looks so fun · The reaction says
+everything · POV: your backyard golf game gets competitive · The best part of playing Bucket Golf ·
+This is the clip that explains Bucket Golf · Watch how everyone reacts to this · Bucket Golf with
+friends >>> · Would you play this with your friends?
 
-## Beat lines (mid-clip, keep them waiting)
-wait for it 👀 · watch his face 😭 · he called it… · bro is NOT serious 💀 · last shot to win 😳 ·
-the bucket was right there 😭 · no way this goes in…
+## Captions (short, natural, unique – tag @bucketgolfgame)
+- 01: Coming down to the wire on the last shot 😳 @bucketgolfgame #bucketgolf #shorts
+- 02: Hit the bucket = stroke. In the bucket = one stroke off. Simple and so fun ⛳ @bucketgolfgame #bucketgolf
+- 03: He really walked off like an NPC 💀 @bucketgolfgame #bucketgolf #golf
+- 04: Flag or bucket… does it count? You decide 🤔 @bucketgolfgame #bucketgolf
+- 05: Nerves of steel and it STILL came up short 😭 @bucketgolfgame #bucketgolf
+- 06: The tee box announcer did not hold back 😤 @bucketgolfgame #bucketgolf
+- 07: Bucket Golf is easy… until it matters 💀 @bucketgolfgame #bucketgolf
+- 08: $1,000 on the line and they still went for it 🏆 @bucketgolfgame #bucketgolf
+- 09: He big brained the whole group 🧠 @bucketgolfgame #bucketgolf
+- 10: A bucket for every hole?? Backyard golf just got real ⛳ @bucketgolfgame #bucketgolf
+- 11: Down the stairs into the bucket 😳 @bucketgolfgame #bucketgolf #trickshot
+- 12: Nobody expected that shot 🏀⛳ @bucketgolfgame #bucketgolf #trickshot
 
-## CTAs (end card – ask a question people can answer in 1 word)
-- Rate this shot 1-10 👇
-- Could you make this? 👇
-- Does this count or not? 👇
-- Tag the friend who'd lose 👇
-- Who wins the rematch? 👇
-- Part 2? 👇 (then actually post part 2)
-
-Under every CTA: "Subscribe for more ⛳" (default `--sub`).
-
-## Titles / captions (YouTube Shorts)
-Title = the hook (or a tighter version). Description:
-```
-<hook line> ⛳
-Follow @bucketgolfgame
-#fanpage #bucketgolf #backyardgames #shorts
-```
-Pin your own first comment with the CTA question to start replies.
+Pin a first comment with the CTA question to start replies.
 
 ## Render
 ```bash
-python3 make_short.py --input footage/clip.mp4 --seg 0-6 --seg 4.5-6@0.5 \
-  --hook "POV: you're trying to beat your friends 💀" \
-  --beat "2-4.5|wait for it 👀" \
-  --cta "Could you make this? 👇" --handle "@bucketgolfclips" --out out/bg01.mp4
+python3 make_short.py --input footage/yt1.mp4 --seg 0-12 \
+  --hook "POV: you have one shot to win 😳" --beat "1-6|wait for it 👀" \
+  --cta "Would you make this? 👇" --handle "@bucketgolfclips" --out out/bg01.mp4
 ```
-- `--seg START-END[@SPEED]` repeat to cut. `@0.5` = slow-mo replay.
+- `--seg START-END[@SPEED]` repeat to cut (seconds or M:SS). `@0.5` = slow-mo replay.
 - `--beat "START-END|TEXT"` times are in the finished clip.
-- `--fit auto|fill|blur` (auto: vertical footage fills, wide footage sits on a blurred copy).
-- `--mute` drops audio, `--sub ""` hides the subscribe line.
-- `./render_bucket_golf.sh` renders the whole batch once footage is in `footage/`.
+- `--fit auto|fill|blur` (auto: wide video stays whole on a blurred copy of itself).
+- `--sub` line under the CTA, `--mute` drops audio.

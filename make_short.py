@@ -188,6 +188,10 @@ def main():
     a = ap.parse_args()
 
     segs = [parse_seg(s) for s in a.seg]
+    # seek near the first cut instead of decoding the whole (long) source
+    seek = max(min(s for s, _, _ in segs) - 2, 0)
+    span = max(e for _, e, _ in segs) - seek + 1
+    segs = [(s - seek, e - seek, sp) for s, e, sp in segs]
     dur = sum((e - s) / sp for s, e, sp in segs)
     sw, sh, has_audio = probe(a.input)
     audio = has_audio and not a.mute
@@ -238,7 +242,7 @@ def main():
             f.append(f"[c2]scale={W}:-2:flags=lanczos,setsar=1[fg]")
             f.append("[bg][fg]overlay=0:(H-h)/2-40[base]")
 
-        cmd = ["ffmpeg", "-y", "-v", "error", "-i", a.input]
+        cmd = ["ffmpeg", "-y", "-v", "error", "-ss", f"{seek:.3f}", "-t", f"{span:.3f}", "-i", a.input]
         last = "base"
         for j, (png, s, e) in enumerate(ovs, start=1):
             cmd += ["-loop", "1", "-t", f"{dur:.3f}", "-i", png]
