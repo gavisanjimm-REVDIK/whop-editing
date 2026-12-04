@@ -24,7 +24,7 @@
  ],
  "hook": [
   "SPEED'S MOM {r:DIDN'T GET} STREAMING",
-  "SO HE SHOWED HER HIS {g:$20 PAYCHECK}"
+  "SO HE SHOWED HER {g:HIS $20 CHECK}"
  ],
  "words": [
   [
@@ -697,7 +697,7 @@
   [
    908.3,
    913.3,
-   "*HIS FIRST ADSENSE CHECK*",
+   "*SHOWING HIS MOM*",
    "g"
   ],
   [
@@ -706,5 +706,6 @@
    "*MOVED IN WITH HIS DAD*",
    "y"
   ]
- ]
+ ],
+ "crop": {}
 }

@@ -4,10 +4,10 @@
 
 ## Look
 - Same subtitle form as the reference edits: ALL CAPS, Montserrat ExtraBold, word-by-word reveal,
-  soft dark shadow, key words in colour with a glow, small `*ITALIC NOTE*` above the subtitle.
+  soft dark shadow, each new word rises in, key words in colour with a glow, small `*ITALIC NOTE*` above the subtitle.
 - 2-line ALL CAPS hook title at the top with coloured key words.
 - Official ASPIRE logo (white, from the brief's Dropbox) top right on every frame.
-- **Less saturated than the reference edits** (avg. saturation about 0.38 vs 0.53–0.60 in the references).
+- **Less saturated than the reference edits** (avg. saturation about 0.29–0.33 vs 0.53–0.60 in the references).
 - Not a 1:1 copy: different moments, own hooks, face-tracked 4K crop, no colour flashes or green-screen cuts.
 - Original audio only, loudness-normalised to -14 LUFS. No AI voice, no music.
 

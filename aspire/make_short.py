@@ -7,7 +7,7 @@ Look (same subtitle form as the reference edits, own grade and framing):
   - ASPIRE logo (official white logo) top right, always on
   - 2-line ALL CAPS hook title at the top, key words in colour
   - ALL CAPS word-by-word subtitles, Montserrat ExtraBold, soft dark glow,
-    key words in colour with a matching glow, small "pop" on each new word
+    key words in colour with a matching glow, each new word rises in
   - optional *ITALIC NOTE* above the subtitle, like the reference
 
 Spec format (times are seconds in the full episode):
@@ -25,7 +25,6 @@ force a new subtitle chunk after it.
 import argparse
 import json
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -75,9 +74,9 @@ def parse_markup(line):
     return out
 
 
-def draw_words(layer, words, font, cx, y, line_h, scales=None, maxw=CAP_MAXW, shadow=10, glow=True):
+def draw_words(layer, words, font, cx, y, line_h, rises=None, maxw=CAP_MAXW, shadow=10, glow=True):
     """Draw centred, wrapped words [(text, colour)] on an RGBA layer.
-    scales: optional per-word scale (for the pop of the newest word)."""
+    rises: optional per-word y offset in px (the newest word rises into place)."""
     d = ImageDraw.Draw(layer)
     space = d.textlength(" ", font=font)
     # wrap
@@ -101,11 +100,9 @@ def draw_words(layer, words, font, cx, y, line_h, scales=None, maxw=CAP_MAXW, sh
         x = cx - lw / 2
         ly = y + li * line_h
         for idx, t, c, tw in ln:
-            s = scales[idx] if scales else 1.0
-            f = font if s == 1.0 else font.font_variant(size=max(8, round(font.size * s)))
-            fw = d.textlength(t, font=f)
-            ox = x + tw / 2 - fw / 2
-            oy = ly + (font.size - f.size) * 0.55
+            f = font
+            ox = x
+            oy = ly + (rises[idx] if rises else 0)
             fill, gcol = COLORS[c]
             sd.text((ox, oy), t, font=f, fill=(0, 0, 0, 255))
             if glow and c != "w":
@@ -143,7 +140,7 @@ def static_layer(hook_lines):
     font = ImageFont.truetype(FONT, HOOK_SIZE)
     for i, line in enumerate(hook_lines):
         draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * int(HOOK_SIZE * 1.2),
-                   HOOK_SIZE * 1.2, maxw=980, shadow=8)
+                   HOOK_SIZE * 1.2, maxw=1040, shadow=8)
     return img
 
 
@@ -203,9 +200,13 @@ def caption_states(spec, dur):
         states.append((t, max(t_end, t + 1 / FPS), [(w[2], w[3]) for w in ch[:n]], n - 1))
     notes = []
     for s, e, txt, col in spec.get("notes", []):
-        cs, ce = map_time(s, segs), map_time(e, segs)
-        if cs is not None:
-            notes.append((cs, ce if ce is not None else dur, txt, col))
+        cs = map_time(s, segs)
+        if cs is None:
+            continue
+        # a note whose end falls in a cut-out gap stops at the end of its segment
+        seg_end = next(map_time(se_, segs) for ss_, se_ in segs if ss_ - 0.05 <= s <= se_ + 0.05)
+        ce = map_time(e, segs)
+        notes.append((cs, ce if ce is not None else seg_end, txt, col))
     return states, notes
 
 
@@ -236,9 +237,9 @@ def render_overlay(spec, dur, tmp):
         img = base.copy()
         if st:
             words, newest = st[2], st[3]
-            scales = [1.0] * len(words)
-            scales[newest] = pop
-            draw_words(img, words, font, W / 2, CAP_Y, CAP_SIZE * 1.08, scales=scales)
+            rises = [0] * len(words)
+            rises[newest] = pop
+            draw_words(img, words, font, W / 2, CAP_Y, CAP_SIZE * 1.08, rises=rises)
         if note:
             ntxt = note[2].upper()
             draw_words(img, [(ntxt, note[3])], nfont, W / 2, CAP_Y - NOTE_SIZE - 26,
@@ -254,7 +255,7 @@ def render_overlay(spec, dur, tmp):
                 return n
         return None
 
-    pops = [1.12, 1.05, 1.0]
+    pops = [16, 7, 0]  # px: newest word rises into place over 3 frames
     for t0, t1, st in timeline:
         # split on note boundaries
         cuts = sorted({t0, t1} | {x for n in notes for x in n[:2] if t0 < x < t1})
@@ -265,12 +266,12 @@ def render_overlay(spec, dur, tmp):
                     fa = a + i / FPS
                     if fa >= b:
                         break
-                    fb = b if pscale == 1.0 else min(b, a + (i + 1) / FPS)
+                    fb = b if pscale == 0 else min(b, a + (i + 1) / FPS)
                     entries.append((frame(st, pscale, note), fb - fa))
-                    if pscale == 1.0:
+                    if pscale == 0:
                         break
             else:
-                entries.append((frame(st, 1.0, note), b - a))
+                entries.append((frame(st, 0, note), b - a))
 
     lst = os.path.join(tmp, "overlay.ffconcat")
     with open(lst, "w") as f:
@@ -365,7 +366,9 @@ def main():
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
-        parts, vl, al = [], "", ""
+        # One input per shot / audio segment (seeked with -ss/-t): avoids buffering
+        # a whole 4K stream for many trim branches, which runs out of memory.
+        inputs, parts, vl, al = [], [], "", ""
         n = 0
         for si, (s, e) in enumerate(segs):
             shots = analyse_shots(src, s, e, sw, sh)
@@ -376,31 +379,30 @@ def main():
                 x = int(min(max(cx * sw - cw / 2, 0), sw - cw))
                 y = int(min(max(cy * sh - ch * 0.38, 0), sh - ch))
                 print(f"  shot {ss:8.2f}-{se:8.2f}  face x={cx:.2f}", file=sys.stderr)
-                parts.append(f"[0:v]trim={ss:.3f}:{se:.3f},setpts=PTS-STARTPTS,"
-                             f"crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
+                inputs += ["-ss", f"{ss:.3f}", "-t", f"{se - ss:.3f}", "-i", src]
+                k = len(inputs) // 6 - 1
+                parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
+                             f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
                 vl += f"[v{n}]"
                 n += 1
-            parts.append(f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS[a{si}]")
+            inputs += ["-ss", f"{s:.3f}", "-t", f"{e - s:.3f}", "-i", src]
+            k = len(inputs) // 6 - 1
+            parts.append(f"[{k}:a]asetpts=PTS-STARTPTS[a{si}]")
             al += f"[a{si}]"
+        ov = len(inputs) // 6
         parts.append(f"{vl}concat=n={n}:v=1:a=0[cv]")
         parts.append(f"{al}concat=n={len(segs)}:v=0:a=1[ca]")
         fo = max(dur - 0.25, 0)
         parts.append(f"[cv]eq=saturation={a.sat}:contrast=1.03:gamma=1.04,"
                      f"unsharp=5:5:0.35,fade=t=in:st=0:d=0.15[g]")
-        parts.append("[g][1:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
+        parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
         parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
                      "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
 
         lst = render_overlay(spec, dur, tmp)
-        # Seek near the first segment to avoid decoding the whole file.
-        pre = max(min(s for s, _ in segs) - 5, 0)
         filt = ";".join(parts)
-        cmd = ["ffmpeg", "-y", "-v", "error", "-stats"]
-        cmd += ["-ss", f"{pre:.3f}", "-i", src]
+        cmd = ["ffmpeg", "-y", "-v", "error", "-stats"] + inputs
         cmd += ["-f", "concat", "-safe", "0", "-i", lst]
-        # shift trim times by `pre`
-        filt = re.sub(r"(a?trim=)([\d.]+):([\d.]+)",
-                      lambda m: f"{m.group(1)}{float(m.group(2)) - pre:.3f}:{float(m.group(3)) - pre:.3f}", filt)
         cmd += ["-filter_complex", filt, "-map", "[v]", "-map", "[a]"]
         if a.preview:
             cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26"]

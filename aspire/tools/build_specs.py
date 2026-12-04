@@ -14,12 +14,12 @@ WORDS = [(round(a, 2), round(b, 2), w.strip()) for s in T for a, b, w in s["w"]]
 CLIPS = {
     "01_mom_paycheck": dict(
         segs=[[870.0, 880.95], [883.7, 895.95], [903.2, 905.55], [907.0, 919.6], [942.0, 944.3]],
-        hook=["SPEED'S MOM {r:DIDN'T GET} STREAMING", "SO HE SHOWED HER HIS {g:$20 PAYCHECK}"],
+        hook=["SPEED'S MOM {r:DIDN'T GET} STREAMING", "SO HE SHOWED HER {g:HIS $20 CHECK}"],
         colors={"SECRET": "y", "15": "y", "INTERNET,": "r", "YOUTUBE": "r", "REGULAR": "c", "PARENT.": "c",
                 "SHOCKED": "r", "SCARED.": "r", "SOCIAL": "p", "MEDIA.": "p", "$20": "g", "GOOGLE": "g",
                 "ADSENSE": "g", "DETROIT": "y", "DAD": "y", "REASON": "g", "ME.": "g"},
         fixes={},
-        notes=[[908.3, 913.3, "*HIS FIRST ADSENSE CHECK*", "g"], [916.3, 919.6, "*MOVED IN WITH HIS DAD*", "y"]],
+        notes=[[908.3, 913.3, "*SHOWING HIS MOM*", "g"], [916.3, 919.6, "*MOVED IN WITH HIS DAD*", "y"]],
     ),
     "02_three_boxes": dict(
         segs=[[2158.5, 2185.5]],
@@ -38,6 +38,7 @@ CLIPS = {
                 "ANYWHERE": "r", "EARTH.": "c", "WORLDWIDE.": "g", "EVERYWHERE.": "y"},
         fixes={"famous@1077.54": "fame", "dominoes": "domino"},
         notes=[[1099.0, 1101.5, "*ALL IT TAKES*", "r"]],
+        crop={"1103": 0.73},  # wide shot: keep Speed in frame
     ),
     "04_after_the_stream": dict(
         segs=[[1151.2, 1180.4]],
@@ -87,7 +88,7 @@ def build(name, c):
             part = part.rstrip("/")
             words.append([a, b, part + (f"|{col}" if col else "") + ("/" if brk else "")])
     return {"source": "footage/speed_2160.mp4", "segs": c["segs"], "hook": c["hook"],
-            "words": words, "notes": c["notes"]}
+            "words": words, "notes": c["notes"], "crop": c.get("crop", {})}
 
 
 if __name__ == "__main__":
