@@ -45,6 +45,7 @@ F_BLACK = os.path.join(FONTS, "Montserrat-Black.otf")
 F_XBOLD = os.path.join(FONTS, "Montserrat-ExtraBold.otf")
 F_BOLD = os.path.join(FONTS, "Montserrat-Bold.otf")
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+F_VCR = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"  # has ◀ ▶
 
 BLACK = (17, 17, 17)
 RED = (226, 27, 35)
@@ -270,15 +271,21 @@ def render_box(src, seg, i, n):
     ymin = seg.get("ymin", 0)
     cx = min(max(cx, cw / 2), sw_w - cw / 2)
     cy = min(max(cy, ymin + ch / 2), sh_h - ch / 2)
-    M = np.float32([[z, 0, -(cx - cw / 2) * z], [0, z, -(cy - ch / 2) * z]])
+    x0, y0 = cx - cw / 2, cy - ch / 2
+    M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
     box = cv2.warpAffine(src, M, (BOX_W, BOX_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     box = box.astype(np.float32)
     fx = seg.get("fx", [])
+    if "vhs" in fx:
+        box = vhs(box, sec)
     if "desat" in fx:
         g = box.mean(axis=2, keepdims=True)
         box = g * 0.75 + box * 0.25
         box = box * np.float32([0.92, 0.98, 1.1])
         box[::4] *= 0.82  # scanlines for the tape-rewind look
+    if "dim" in fx:  # tension freeze: half colour, darker
+        g = box.mean(axis=2, keepdims=True)
+        box = (g * 0.55 + box * 0.45) * 0.8
     v = seg.get("vignette")
     if v:
         s = lerp(v[0], v[1], t)
@@ -287,7 +294,30 @@ def render_box(src, seg, i, n):
     if fl:
         a = fl * math.exp(-sec / 0.10)
         box = box * (1 - a) + 255 * a
-    return np.clip(box, 0, 255).astype(np.uint8)
+    return np.clip(box, 0, 255).astype(np.uint8), (z, x0, y0)
+
+
+_rng = np.random.default_rng(3)
+
+
+def vhs(box, sec):
+    """Grey tape-rewind look: B&W, scanlines, grain, row jitter and a rolling tracking band."""
+    g = box.mean(axis=2)
+    g = (g - 128) * 1.15 + 128
+    h = g.shape[0]
+    # horizontal jitter in bands of rows
+    for y in range(0, h, 24):
+        g[y:y + 24] = np.roll(g[y:y + 24], int(_rng.integers(-6, 7)), axis=1)
+    # rolling tracking band (bright, noisy, smeared)
+    band_y = int((sec * 900) % (h + 200)) - 100
+    b0, b1 = max(0, band_y), min(h, band_y + 70)
+    if b1 > b0:
+        g[b0:b1] = np.roll(g[b0:b1], 40, axis=1) * 0.6 + 110 + _rng.normal(0, 40, (b1 - b0, g.shape[1]))
+    thin = int((sec * 1700 + 400) % h)
+    g[thin:thin + 6] += 70
+    g += _rng.normal(0, 14, g.shape)
+    g[::3] *= 0.78
+    return np.repeat(g[..., None], 3, axis=2)
 
 
 # ---------------------------------------------------------------- overlays
@@ -311,7 +341,81 @@ def make_overlay(ov):
     if kind == "icon":
         im = render_rich(ov["runs"], ov.get("size", 150), font=F_BLACK, stroke=6)
         return im, ov.get("pos", (540, BOX_Y + BOX_H // 2))
+    if kind == "narr":
+        im = narration(ov["text"], ov.get("hl", ()), ov.get("size", 44))
+        return im, ov.get("pos", (540, BOX_Y + 1215))
+    if kind == "osd":  # VCR on-screen display, top-left of the box
+        im = render_rich([(ov["text"], "white")], ov.get("size", 58), font=F_VCR, stroke=4)
+        return im, (40 + im.width / 2, BOX_Y + 60 + im.height / 2)
+    if kind == "ring":
+        return None, None
     raise ValueError(kind)
+
+
+def narration(text, hl=(), size=44, maxw=900):
+    """Story line in a white box with soft shadow (reads like voice-over subtitles)."""
+    words = text.split()
+    f = ImageFont.truetype(F_XBOLD, size)
+
+    def wrap(limit):
+        out, cur = [], []
+        for w_ in words:
+            if cur and f.getlength(" ".join(cur + [w_])) > limit:
+                out.append(cur)
+                cur = [w_]
+            else:
+                cur.append(w_)
+        out.append(cur)
+        return out
+
+    lines = wrap(maxw)
+    if len(lines) > 1:  # balance the lines so no word is left alone
+        limit = f.getlength(text) / len(lines)
+        while len(wrap(limit)) > len(lines):
+            limit += 10
+        lines = wrap(limit)
+    hl = {h.strip(".,!?…:").lower() for h in hl}
+    ims = []
+    for ln in lines:
+        runs = []
+        for k, w_ in enumerate(ln):
+            col = "red" if w_.strip(".,!?…:").lower() in hl else "black"
+            runs.append((w_ + (" " if k < len(ln) - 1 else ""), col))
+        ims.append(render_rich(runs, size, font=F_XBOLD))
+    lh = round(size * 1.28)
+    tw = max(i.width for i in ims)
+    pad_x, pad_y = 30, 20
+    bw, bh = tw + 2 * pad_x, lh * len(ims) + 2 * pad_y - (lh - ims[-1].height)
+    out = Image.new("RGBA", (bw + 16, bh + 16), (0, 0, 0, 0))
+    sh = Image.new("RGBA", out.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((8, 12, bw + 8, bh + 12), radius=22, fill=(0, 0, 0, 110))
+    from PIL import ImageFilter
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+    ImageDraw.Draw(out).rounded_rectangle((8, 6, bw + 8, bh + 6), radius=22, fill=(255, 255, 255, 250))
+    y = 6 + pad_y
+    for im in ims:
+        out.alpha_composite(im, (8 + (bw - im.width) // 2, y))
+        y += lh
+    return out
+
+
+def draw_ring(img, ov, tr, dt):
+    """Pulsing ring (and optional label) around a point given in source pixels."""
+    z, x0, y0 = tr
+    sx, sy = ov["at"]
+    cx, cy = (sx - x0) * z, (sy - y0) * z + BOX_Y
+    r = ov.get("r", 70) * z * (1 + 0.06 * math.sin(dt * 2 * math.pi * 2.2))
+    grow = min(1.0, dt / 0.18)
+    r *= 0.6 + 0.4 * grow
+    d = ImageDraw.Draw(img)
+    col = COLORS.get(ov.get("color", "red"), ov.get("color"))
+    for wdt, c in ((14, (0, 0, 0, 90)), (9, col + (255,))):
+        d.ellipse((cx - r, cy - r * 0.75, cx + r, cy + r * 0.75), outline=c, width=wdt)
+    if ov.get("label"):
+        lab = ov.setdefault("_lab", render_rich([(ov["label"], "white")], 44, font=F_BLACK, stroke=6))
+        side = ov.get("side", 1)
+        lx = cx + side * (r + 30 + lab.width / 2)
+        paste_center(img, lab, (lx, cy))
 
 
 def paste_center(frame_img, im, pos, scale=1.0, alpha=1.0):
@@ -349,6 +453,8 @@ def seg_audio(seg, audio):
         a = resample(a, n_out)  # speed change = pitch change (deep slow-mo / tape rewind)
         if seg.get("speed", 1.0) < 1:
             a = sosfilt(butter_sos("lowpass", 900), a, axis=0).astype(np.float32) * 1.3
+        if "vhs" in seg.get("fx", []):
+            a = sosfilt(butter_sos("bandpass", [250, 2800]), a, axis=0).astype(np.float32) * 0.8
     a = a * (10 ** (seg.get("gain", 0) / 20))
     f = min(240, n_out // 4)
     if f:
@@ -389,6 +495,9 @@ def sfx(kind, dur, **kw):
         hi = sosfilt(butter_sos("bandpass", [2500, 9000]), noise)
         k = t / dur
         y = (lo * (1 - k) + hi * k) * np.sin(np.pi * k) ** 2 * 1.6
+    elif kind == "tick":  # clock tick for countdowns
+        y = (np.sin(2 * np.pi * 1800 * t) * 0.6 + rng.standard_normal(n) * 0.4) * np.exp(-t / 0.012)
+        y += np.sin(2 * np.pi * 60 * t) * np.exp(-t / 0.08) * 0.8
     elif kind == "pop":
         f = 900 * np.exp(-t / 0.03) + 300
         ph = 2 * np.pi * np.cumsum(f) / SR
@@ -434,7 +543,7 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
         track[i:i + len(a)] += a
         for ev in s.get("sfx", []):
             kind, off = ev[0], ev[1]
-            dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12}.get(kind, 1.0)
+            dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12, "tick": 0.15}.get(kind, 1.0)
             kw = ev[3] if len(ev) > 3 else {}
             y = sfx(kind, dur, **kw)
             j = i + round(off * SR)
@@ -442,9 +551,9 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
     # caption pops
     for s, f0 in zip(segs, starts):
         for ov in s.get("overlays", []):
-            if ov.get("kind", "cap") == "cap" and ov.get("pop_sfx", True):
+            if ov.get("kind", "cap") in ("cap", "narr") and ov.get("pop_sfx", True):
                 j = round((f0 / FPS + ov["t"]) * SR)
-                y = sfx("pop", 0.12, level=0.35)
+                y = sfx("pop", 0.12, level=ov.get("pop_level", 0.35 if ov.get("kind", "cap") == "cap" else 0.2))
                 fx_track[j:j + len(y)] += y[:len(fx_track) - j]
     mix = track[:n_samples] + fx_track[:n_samples] * sfx_level / max(1e-6, np.abs(fx_track).max())
     peak = np.abs(mix).max()
@@ -457,7 +566,7 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
         for ov in s.get("overlays", []):
             im, pos = make_overlay(ov)
             t0 = f0 / FPS + ov["t"]
-            timed.append((t0, t0 + ov["d"], im, pos, ov.get("pop", True)))
+            timed.append((t0, t0 + ov["d"], im, pos, ov.get("pop", True), ov))
     corner = corner_cta(clip["corner_cta"])
     corner_pos = (24 + corner.width / 2, BOX_Y + BOX_H - 24 - corner.height / 2)
 
@@ -479,11 +588,14 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
             for i, fr in enumerate(frames):
                 tabs = (f0 + i) / FPS
                 frame = base.copy()
-                frame[BOX_Y:BOX_Y + BOX_H] = render_box(fr, s, i, n)
+                frame[BOX_Y:BOX_Y + BOX_H], tr = render_box(fr, s, i, n)
                 img = Image.fromarray(frame).convert("RGBA")
                 paste_center(img, corner, corner_pos)
-                for t0, t1, im, pos, pop in timed:
-                    if t0 <= tabs < t1:
+                for t0, t1, im, pos, pop, ov in timed:
+                    if t0 <= tabs < t1 and ov.get("kind") == "ring":
+                        draw_ring(img, ov, tr, tabs - t0)
+                for t0, t1, im, pos, pop, ov in timed:
+                    if t0 <= tabs < t1 and im is not None:
                         sc = pop_scale(tabs - t0) if pop else 1.0
                         al = 1.0 if t1 - tabs > 0.08 else max(0.0, (t1 - tabs) / 0.08)
                         paste_center(img, im, pos, sc, al)

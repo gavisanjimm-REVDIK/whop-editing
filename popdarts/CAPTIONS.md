@@ -8,7 +8,7 @@ Don't add prices, discounts, retailers or deadlines.
 One throw with $25,000 on the line 😳 Would you make this? Get Popdarts for Christmas 🎯
 
 ## out/popdarts/02_shirt_rip.mp4
-This T-nobber made a fan rip his shirt off 💀 Imagine playing this with your family on Christmas 🎄
+Red got close… then Blue did THIS 😳 A fan ripped his shirt off 💀 Give the gift of Popdarts this Christmas 🎄
 
-## out/popdarts/03_which_crazier.mp4
-Throw 1 or Throw 2? 🤯 Comment below 👇 Add Popdarts to your Christmas list 🎁
+## out/popdarts/03_guess_it.mp4
+STICK or MISS? 🤔 Comment your guess before it lands 👇 Add Popdarts to your Christmas list 🎁
