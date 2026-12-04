@@ -1,0 +1,514 @@
+#!/usr/bin/env python3
+"""Render a Popdarts Christmas-CTA short in the reference style.
+
+Layout (1080x1920, white canvas, like the reference video):
+  - title line on top: black bold text, key words in red, emoji
+  - 3:4 gameplay box in the middle (1080x1440)
+  - word-pop captions in the lower part of the box
+  - "GET POPDARTS FOR CHRISTMAS 🎁" under the box (POPDARTS red, CHRISTMAS green)
+  - a small extra Christmas CTA in the bottom-left corner of the box
+
+Suspense tools (per segment in clips.py): cold-open payoff, tape rewind, push-in zoom,
+slow motion with pitched-down audio, freeze frame + white flash + shake on impact,
+vignette during the build-up, and synthesized SFX (heartbeat, riser, boom, whoosh).
+The SFX are generated here from sine waves and noise: no AI voice, no third-party audio.
+
+Usage:
+  python3 popdarts/make_short.py --clip one_throw --out out/popdarts/01_one_throw.mp4
+  python3 popdarts/make_short.py --list
+"""
+import argparse
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import wave
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy.signal import butter, sosfilt
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from clips import CLIPS, SOURCES  # noqa: E402
+
+W, H = 1080, 1920
+BOX_Y, BOX_W, BOX_H = 240, 1080, 1440
+FPS = 30
+SR = 48000
+
+FONTS = os.path.join(ROOT, "assets", "fonts")
+F_BLACK = os.path.join(FONTS, "Montserrat-Black.otf")
+F_XBOLD = os.path.join(FONTS, "Montserrat-ExtraBold.otf")
+F_BOLD = os.path.join(FONTS, "Montserrat-Bold.otf")
+EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+
+BLACK = (17, 17, 17)
+RED = (226, 27, 35)
+GREEN = (38, 178, 52)
+WHITE = (255, 255, 255)
+YELLOW = (255, 230, 0)
+LIME = (120, 255, 60)
+COLORS = {"black": BLACK, "red": RED, "green": GREEN, "white": WHITE,
+          "yellow": YELLOW, "lime": LIME}
+
+
+# ---------------------------------------------------------------- text helpers
+def is_emoji(ch):
+    o = ord(ch)
+    return o >= 0x1F000 or 0x2600 <= o <= 0x27BF or 0x23E9 <= o <= 0x23FA or o in (0x2B50, 0x2705)
+
+
+_emoji_cache = {}
+
+
+def emoji_img(ch, height):
+    key = (ch, height)
+    if key not in _emoji_cache:
+        f = ImageFont.truetype(EMOJI, 109)
+        im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((10, 10), ch, font=f, embedded_color=True)
+        im = im.crop(im.getbbox())
+        w = round(im.width * height / im.height)
+        _emoji_cache[key] = im.resize((w, height), Image.LANCZOS)
+    return _emoji_cache[key]
+
+
+def render_rich(runs, size, font=F_BLACK, stroke=0, stroke_fill=BLACK, emoji_scale=1.0):
+    """runs: list of (text, color). Returns a tight RGBA image of one line."""
+    f = ImageFont.truetype(font, size)
+    asc, desc = f.getmetrics()
+    eh = round(size * 0.95 * emoji_scale)
+    pieces = []  # (kind, text, color)
+    for text, color in runs:
+        color = COLORS.get(color, color)
+        buf = ""
+        for ch in text:
+            if ch == "️":
+                continue
+            if is_emoji(ch):
+                if buf:
+                    pieces.append(("t", buf, color))
+                    buf = ""
+                pieces.append(("e", ch, None))
+            else:
+                buf += ch
+        if buf:
+            pieces.append(("t", buf, color))
+    gap = round(size * 0.06)
+    widths = []
+    for kind, text, _ in pieces:
+        widths.append(f.getlength(text) if kind == "t" else emoji_img(text, eh).width + gap)
+    tw = math.ceil(sum(widths)) + 2 * stroke + 4
+    th = asc + desc + 2 * stroke
+    im = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x = stroke + 2
+    cap_mid = stroke + asc - round(size * 0.36)  # vertical centre of capitals
+    for (kind, text, color), w in zip(pieces, widths):
+        if kind == "t":
+            d.text((x, stroke), text, font=f, fill=color,
+                   stroke_width=stroke, stroke_fill=stroke_fill)
+        else:
+            e = emoji_img(text, eh)
+            im.alpha_composite(e, (round(x + gap / 2), round(cap_mid - e.height / 2)))
+        x += w
+    return im.crop(im.getbbox())
+
+
+def pill(text, size, bg, fg, pad=(26, 12), radius=None, font=F_XBOLD):
+    t = render_rich([(text, fg)], size, font=font)
+    w, h = t.width + 2 * pad[0], t.height + 2 * pad[1]
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius or h // 4, fill=bg)
+    im.alpha_composite(t, (pad[0], pad[1]))
+    return im
+
+
+def fit_width(im, maxw):
+    if im.width <= maxw:
+        return im
+    return im.resize((maxw, round(im.height * maxw / im.width)), Image.LANCZOS)
+
+
+# ---------------------------------------------------------------- base layers
+def build_base(clip):
+    base = Image.new("RGB", (W, H), WHITE)
+    title = fit_width(render_rich(clip["title"], 52, font=F_BOLD), W - 60)
+    base.paste(title, ((W - title.width) // 2, 191 - title.height // 2), title)
+    cta = fit_width(render_rich([("GET ", "black"), ("POPDARTS", "red"), (" FOR ", "black"),
+                                 ("CHRISTMAS", "green"), (" 🎁", "black")], 58, font=F_XBOLD), W - 60)
+    base.paste(cta, ((W - cta.width) // 2, 1742 - cta.height // 2), cta)
+    return np.array(base)
+
+
+def corner_cta(text):
+    return pill(text, 27, (0, 0, 0, 165), WHITE, pad=(18, 10))
+
+
+# ---------------------------------------------------------------- media io
+def probe_duration(path):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                   "-of", "csv=p=0", path])
+    return float(out)
+
+
+def load_audio(path):
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", str(SR),
+                                   "-f", "f32le", "-"])
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def read_frames(path, t0, t1, slow=None):
+    """Decode [t0,t1) at 30 fps as RGB arrays. slow=0.35 gives motion-interpolated slow motion."""
+    vf = "fps=30"
+    if slow:
+        vf = (f"setpts=PTS/{slow},minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:"
+              f"me_mode=bidir:vsbmc=1")
+    cmd = ["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", path,
+           "-an", "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    sw, sh = SOURCES_SIZE[path]
+    n = sw * sh * 3
+    frames = []
+    while True:
+        b = p.stdout.read(n)
+        if len(b) < n:
+            break
+        frames.append(np.frombuffer(b, np.uint8).reshape(sh, sw, 3))
+    p.wait()
+    return frames
+
+
+SOURCES_SIZE = {}
+
+
+def probe_size(path):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                   "-show_entries", "stream=width,height", "-of", "csv=p=0", path])
+    w, h = out.decode().strip().split(",")
+    return int(w), int(h)
+
+
+# ---------------------------------------------------------------- segment logic
+def seg_frames(seg):
+    """Number of output frames for a segment."""
+    if seg.get("freeze"):
+        return round(seg["freeze"] * FPS)
+    dur = (seg["out"] - seg["in"]) / seg.get("speed", 1.0)
+    return max(1, round(dur * FPS))
+
+
+def source_frames(seg, path):
+    n = seg_frames(seg)
+    if seg.get("freeze"):
+        fr = read_frames(path, seg["at"], seg["at"] + 0.1)[:1]
+        return fr * n
+    sp = seg.get("speed", 1.0)
+    if sp < 1:
+        fr = read_frames(path, seg["in"], seg["out"], slow=sp)
+    else:
+        raw = read_frames(path, seg["in"], seg["out"])
+        if seg.get("reverse"):
+            raw = raw[::-1]
+        fr = [raw[min(len(raw) - 1, round(i * sp))] for i in range(n)]
+    if not fr:
+        raise RuntimeError(f"no frames for {seg}")
+    while len(fr) < n:
+        fr.append(fr[-1])
+    return fr[:n]
+
+
+def ease(t, kind="inout"):
+    t = min(max(t, 0.0), 1.0)
+    if kind == "out":
+        return 1 - (1 - t) ** 3
+    if kind == "in":
+        return t ** 2
+    if kind == "lin":
+        return t
+    return t * t * (3 - 2 * t)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+_vig = None
+
+
+def vignette_mask():
+    global _vig
+    if _vig is None:
+        y, x = np.mgrid[0:BOX_H, 0:BOX_W].astype(np.float32)
+        d = np.sqrt(((x - BOX_W / 2) / (BOX_W / 2)) ** 2 + ((y - BOX_H / 2) / (BOX_H / 2)) ** 2)
+        _vig = np.clip((d - 0.55) / 0.75, 0, 1)[..., None] ** 1.5
+    return _vig
+
+
+def render_box(src, seg, i, n):
+    t = i / max(n - 1, 1)
+    sec = i / FPS
+    z0, z1 = seg.get("zoom", (1.0, 1.0)) if isinstance(seg.get("zoom"), (tuple, list)) else (seg.get("zoom", 1.0),) * 2
+    c0, c1 = seg.get("center", ((540, 1080), (540, 1080)))
+    if isinstance(c0, (int, float)):
+        c0 = c1 = seg["center"]
+    k = ease(t, seg.get("ease", "inout"))
+    z = lerp(z0, z1, k)
+    cx, cy = lerp(c0[0], c1[0], k), lerp(c0[1], c1[1], k)
+    sh = seg.get("shake")
+    if sh:
+        amp, decay = sh
+        a = amp * math.exp(-decay * sec)
+        cx += a * math.sin(2 * math.pi * 13 * sec) / z
+        cy += a * math.cos(2 * math.pi * 11 * sec + 1.3) / z
+    sh_h, sw_w = src.shape[:2]
+    cw, ch = BOX_W / z, BOX_H / z
+    ymin = seg.get("ymin", 0)
+    cx = min(max(cx, cw / 2), sw_w - cw / 2)
+    cy = min(max(cy, ymin + ch / 2), sh_h - ch / 2)
+    M = np.float32([[z, 0, -(cx - cw / 2) * z], [0, z, -(cy - ch / 2) * z]])
+    box = cv2.warpAffine(src, M, (BOX_W, BOX_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    box = box.astype(np.float32)
+    fx = seg.get("fx", [])
+    if "desat" in fx:
+        g = box.mean(axis=2, keepdims=True)
+        box = g * 0.75 + box * 0.25
+        box = box * np.float32([0.92, 0.98, 1.1])
+        box[::4] *= 0.82  # scanlines for the tape-rewind look
+    v = seg.get("vignette")
+    if v:
+        s = lerp(v[0], v[1], t)
+        box *= 1 - vignette_mask() * s
+    fl = seg.get("flash")
+    if fl:
+        a = fl * math.exp(-sec / 0.10)
+        box = box * (1 - a) + 255 * a
+    return np.clip(box, 0, 255).astype(np.uint8)
+
+
+# ---------------------------------------------------------------- overlays
+def pop_scale(dt):
+    """Scale for a caption that appeared dt seconds ago (overshoot pop)."""
+    if dt >= 0.16:
+        return 1.0
+    x = dt / 0.16
+    return 0.55 + 0.45 * (1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2) if x < 1 else 1.0
+
+
+def make_overlay(ov):
+    kind = ov.get("kind", "cap")
+    if kind == "cap":
+        im = render_rich(ov["runs"], ov.get("size", 96), font=F_BLACK, stroke=ov.get("stroke", 7))
+        return fit_width(im, W - 80), ov.get("pos", (540, BOX_Y + 1250))
+    if kind == "pill":
+        bg = COLORS.get(ov.get("bg", "yellow"), ov.get("bg"))
+        fg = COLORS.get(ov.get("fg", "black"), ov.get("fg"))
+        return pill(ov["text"], ov.get("size", 44), bg, fg), ov.get("pos", (540, BOX_Y + 70))
+    if kind == "icon":
+        im = render_rich(ov["runs"], ov.get("size", 150), font=F_BLACK, stroke=6)
+        return im, ov.get("pos", (540, BOX_Y + BOX_H // 2))
+    raise ValueError(kind)
+
+
+def paste_center(frame_img, im, pos, scale=1.0, alpha=1.0):
+    if scale != 1.0:
+        im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.BILINEAR)
+    if alpha < 1.0:
+        a = im.getchannel("A").point(lambda p: round(p * alpha))
+        im = im.copy()
+        im.putalpha(a)
+    x, y = round(pos[0] - im.width / 2), round(pos[1] - im.height / 2)
+    frame_img.alpha_composite(im, (x, y))
+
+
+# ---------------------------------------------------------------- audio
+def butter_sos(kind, freq):
+    return butter(4, freq, btype=kind, fs=SR, output="sos")
+
+
+def resample(x, n):
+    if len(x) == n:
+        return x
+    src = np.linspace(0, len(x) - 1, n)
+    return np.stack([np.interp(src, np.arange(len(x)), x[:, c]) for c in range(2)], 1).astype(np.float32)
+
+
+def seg_audio(seg, audio):
+    n_out = round(seg_frames(seg) / FPS * SR)
+    if seg.get("freeze"):
+        a = np.zeros((n_out, 2), np.float32)
+    else:
+        i0, i1 = round(seg["in"] * SR), round(seg["out"] * SR)
+        a = audio[i0:i1]
+        if seg.get("reverse"):
+            a = a[::-1]
+        a = resample(a, n_out)  # speed change = pitch change (deep slow-mo / tape rewind)
+        if seg.get("speed", 1.0) < 1:
+            a = sosfilt(butter_sos("lowpass", 900), a, axis=0).astype(np.float32) * 1.3
+    a = a * (10 ** (seg.get("gain", 0) / 20))
+    f = min(240, n_out // 4)
+    if f:
+        ramp = np.linspace(0, 1, f, dtype=np.float32)[:, None]
+        a[:f] *= ramp
+        a[-f:] *= ramp[::-1]
+    return a
+
+
+def sfx(kind, dur, **kw):
+    n = round(dur * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(7)
+    if kind == "heartbeat":
+        out = np.zeros(n)
+        interval = kw.get("interval", 0.8)
+        for b in np.arange(0, dur, interval):
+            for off, amp in ((0.0, 1.0), (0.24, 0.65)):
+                s = round((b + off) * SR)
+                if s >= n:
+                    continue
+                tt = np.arange(n - s) / SR
+                out[s:] += amp * np.sin(2 * np.pi * 52 * tt) * np.exp(-tt / 0.09) * (1 - np.exp(-tt / 0.004))
+        y = out * 0.9
+    elif kind == "riser":
+        f = 140 + 900 * (t / dur) ** 2
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        noise = sosfilt(butter_sos("bandpass", [800, 5000]), rng.standard_normal(n))
+        y = (0.5 * np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.35 * noise) * (t / dur) ** 2.2
+    elif kind == "boom":
+        f = 35 + 70 * np.exp(-t / 0.12)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        crack = sosfilt(butter_sos("lowpass", 3500), rng.standard_normal(n)) * np.exp(-t / 0.035)
+        y = (np.sin(ph) * np.exp(-t / 0.55) * 1.1 + crack * 0.9) * (1 - np.exp(-t / 0.002))
+    elif kind == "whoosh":
+        noise = rng.standard_normal(n)
+        lo = sosfilt(butter_sos("bandpass", [300, 2500]), noise)
+        hi = sosfilt(butter_sos("bandpass", [2500, 9000]), noise)
+        k = t / dur
+        y = (lo * (1 - k) + hi * k) * np.sin(np.pi * k) ** 2 * 1.6
+    elif kind == "pop":
+        f = 900 * np.exp(-t / 0.03) + 300
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        y = np.sin(ph) * np.exp(-t / 0.035) * 0.6
+    else:
+        raise ValueError(kind)
+    return np.stack([y, y], 1).astype(np.float32) * kw.get("level", 1.0)
+
+
+def write_wav(path, a):
+    a = np.clip(a, -1, 1)
+    pcm = (a * 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+# ---------------------------------------------------------------- main render
+def render(clip_name, out_path, sfx_level=0.28, preview=False):
+    clip = CLIPS[clip_name]
+    footage = {k: os.path.join(ROOT, v) for k, v in SOURCES.items()}
+    for k, p in footage.items():
+        if not os.path.exists(p):
+            sys.exit(f"missing footage {p} (see popdarts/README.md)")
+        SOURCES_SIZE[p] = probe_size(p)
+    audios = {k: load_audio(p) for k, p in footage.items()}
+
+    segs = clip["segments"]
+    starts, total = [], 0
+    for s in segs:
+        starts.append(total)
+        total += seg_frames(s)
+    n_samples = round(total / FPS * SR)
+
+    # ---- audio
+    track = np.zeros((n_samples + SR, 2), np.float32)
+    fx_track = np.zeros_like(track)
+    for s, f0 in zip(segs, starts):
+        a = seg_audio(s, audios[s["src"]])
+        i = round(f0 / FPS * SR)
+        track[i:i + len(a)] += a
+        for ev in s.get("sfx", []):
+            kind, off = ev[0], ev[1]
+            dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12}.get(kind, 1.0)
+            kw = ev[3] if len(ev) > 3 else {}
+            y = sfx(kind, dur, **kw)
+            j = i + round(off * SR)
+            fx_track[j:j + len(y)] += y[:len(fx_track) - j]
+    # caption pops
+    for s, f0 in zip(segs, starts):
+        for ov in s.get("overlays", []):
+            if ov.get("kind", "cap") == "cap" and ov.get("pop_sfx", True):
+                j = round((f0 / FPS + ov["t"]) * SR)
+                y = sfx("pop", 0.12, level=0.35)
+                fx_track[j:j + len(y)] += y[:len(fx_track) - j]
+    mix = track[:n_samples] + fx_track[:n_samples] * sfx_level / max(1e-6, np.abs(fx_track).max())
+    peak = np.abs(mix).max()
+    if peak > 0.97:
+        mix *= 0.97 / peak
+
+    # ---- overlays in absolute time
+    timed = []
+    for s, f0 in zip(segs, starts):
+        for ov in s.get("overlays", []):
+            im, pos = make_overlay(ov)
+            t0 = f0 / FPS + ov["t"]
+            timed.append((t0, t0 + ov["d"], im, pos, ov.get("pop", True)))
+    corner = corner_cta(clip["corner_cta"])
+    corner_pos = (24 + corner.width / 2, BOX_Y + BOX_H - 24 - corner.height / 2)
+
+    base = build_base(clip)
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "a.wav")
+        write_wav(wav, mix)
+        cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+               "-r", str(FPS), "-i", "-", "-i", wav, "-map", "0:v", "-map", "1:a",
+               "-c:v", "libx264", "-preset", "veryfast" if preview else "slow", "-crf", "18",
+               "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+               "-shortest", out_path]
+        enc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for s, f0 in zip(segs, starts):
+            src = footage[s["src"]]
+            frames = source_frames(s, src)
+            n = len(frames)
+            for i, fr in enumerate(frames):
+                tabs = (f0 + i) / FPS
+                frame = base.copy()
+                frame[BOX_Y:BOX_Y + BOX_H] = render_box(fr, s, i, n)
+                img = Image.fromarray(frame).convert("RGBA")
+                paste_center(img, corner, corner_pos)
+                for t0, t1, im, pos, pop in timed:
+                    if t0 <= tabs < t1:
+                        sc = pop_scale(tabs - t0) if pop else 1.0
+                        al = 1.0 if t1 - tabs > 0.08 else max(0.0, (t1 - tabs) / 0.08)
+                        paste_center(img, im, pos, sc, al)
+                enc.stdin.write(img.convert("RGB").tobytes())
+        enc.stdin.close()
+        enc.wait()
+        if enc.returncode:
+            sys.exit("ffmpeg failed")
+    print(f"wrote {out_path} ({total / FPS:.1f}s)")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--clip", help="clip name from clips.py")
+    ap.add_argument("--out")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--preview", action="store_true", help="fast encode")
+    ap.add_argument("--sfx-level", type=float, default=0.28, help="peak level of the added SFX (0-1)")
+    a = ap.parse_args()
+    if a.list or not a.clip:
+        for k, c in CLIPS.items():
+            print(k, "-", "".join(r[0] for r in c["title"]))
+        return
+    render(a.clip, a.out or os.path.join(ROOT, "out", "popdarts", f"{a.clip}.mp4"), a.sfx_level, a.preview)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,5 @@
+> **New: Popdarts Christmas CTA campaign** – see [`popdarts/README.md`](popdarts/README.md).
+
 # Warzone Season 1 clipping
 
 Makes 9:16 clips in the reference style: black canvas, bold white hook text, official footage in the
