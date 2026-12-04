@@ -1,0 +1,60 @@
+# Trevor Lawrence shorts (Backyard Breaks)
+
+Renderer for the 5 Trevor Lawrence shorts. It follows the "whop ai" editing guideline and matches the 10 reference edits.
+
+## Videos
+
+| id | raw clip | length | song |
+|----|----------|--------|------|
+| v1 NBA GOAT → Delly | 02_nba_goat | 16.0 s | kai-cenat-suspense 0:00 |
+| v2 signed natty ticket | 08_natty_ticket | 15.9 s | wtf u tryna say 0:00 |
+| v3 Tiger Woods slab | 09_tiger_slab | 16.4 s | Ts Pmo 0:00 |
+| v4 20,000$ → 500$ redemption | 18_redemptions | 16.0 s | Say Goodbye 0:00 (extra −2 dB, vocals) |
+| v5 Davis Mills roast | 11_davis_mills | 15.9 s | joyful-chess 0:02 |
+
+## Output format
+
+- 1080x1920, 60 fps, H.264 CRF 19, AAC 192k.
+- Every video is longer than 15.5 s.
+- Masters are at −13 LUFS, true peak about −0.6 dBFS.
+
+## Style rules implemented (engine.py)
+
+**Layout and captions**
+- Black canvas.
+- 2-line white Montserrat title ending in 💀.
+- Square 1080 video box at y=417.
+- "Cuts" are punch-in crops of the static wide shot. Faces sit in the upper third so captions never cover them.
+- Captions show one word at a time, rotating white / yellow / cyan / green with a thick black outline.
+- A word is hidden as soon as it has been spoken, so captions never linger on screen.
+
+**Overlays**
+- Red `*TREVOR LAWRENCE*` label and curved arrow on Trevor's first appearance, together with a green flash.
+- Split-screen opener with arrows (v1).
+- Green flash with ding/correct on good moments.
+- Red flash with fah/shock on bad picks.
+- White flash on hard cuts.
+- Image pop-ups fill the box and enter with a white silhouette frame.
+- Keyed money-rain overlay with `+X$ USD` text and money sfx.
+- `*thinking*` / `*impressed*` action text.
+- Slow zoom with suspense sfx while someone is idle.
+- Something changes roughly every 3 s.
+
+**Finishing**
+- Footage: denoise (hqdn3d), contrast/saturation/warmth grade, unsharp sharpening. Image pop-ups get extra sharpening.
+- Dialogue: high-pass and denoise, a fixed gain measured on the spoken words only, then a gated leveller. Silences are not pumped up.
+- Music bed sits about 13 dB under the speech.
+
+## Run
+
+Inputs live in `$TL_WORK`: `raw/`, `res/`, `tx/` (faster-whisper word timestamps), `fonts/` (Montserrat variable fonts).
+
+```
+python3 trevor/render.py            # all five -> out/trevor/
+python3 trevor/render.py v3 --preview
+```
+
+Each edit is a spec in `specs.py`:
+- source-time segments, each with a crop or a split;
+- overlays and sfx, timed with `tl.snap(source_time)`;
+- title, song and caption fixes.

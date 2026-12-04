@@ -1,0 +1,636 @@
+#!/usr/bin/env python3
+"""Backyard Breaks / Trevor Lawrence short-form renderer.
+
+Rebuilds the house style seen in the reference shorts:
+  * 1080x1920 black canvas, 2-line white Montserrat title with a skull emoji on top
+  * square 1080x1080 video box at y=417 (punch-in crops of the 16:9 raw stream = "cuts")
+  * one-word-at-a-time captions in the centre of the box (white / yellow / cyan / green, black outline),
+    shown only while the word is being spoken
+  * *action text*, red "*TREVOR LAWRENCE*" label with curved arrow, split-screen opener with arrows
+  * green / red / white flashes, image pop-ups (white silhouette entry), keyed money-rain overlay
+  * graded (contrast / saturation / warmth), denoised and sharpened footage
+  * original dialogue up front, background song underneath, SFX on visual events
+
+A video is described by a spec dict (see specs.py) and rendered with render(spec).
+"""
+import json, math, os, random, re, subprocess, sys, tempfile
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SCR = os.environ.get("TL_WORK", "/tmp/claude-0/s/472689347689/scratchpad")
+RAW = os.path.join(SCR, "raw")
+RES = os.path.join(SCR, "res")
+TX = os.path.join(SCR, "tx")
+FONT = os.path.join(SCR, "fonts", "Montserrat_wght_.ttf")
+FONT_I = os.path.join(SCR, "fonts", "Montserrat-Italic_wght_.ttf")
+EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
+
+W, H = 1080, 1920
+BOX_Y, BOX = 417, 1080
+FPS = 60
+SRC_W, SRC_H = 1920, 1080
+
+PALETTE = [(255, 255, 255), (255, 236, 30), (60, 240, 240), (80, 240, 85)]
+LIME = np.array([170, 247, 0], np.float32)   # same colour as the green.png flash plate
+RED = np.array([255, 20, 30], np.float32)
+GRADE = ("hqdn3d=1.2:1.2:5:5,"
+         "eq=contrast=1.08:brightness=0.02:saturation=1.30:gamma=0.97,"
+         "colorbalance=rs=0.03:gs=-0.01:bs=-0.02:rm=0.02:bm=-0.01")
+
+
+# ----------------------------------------------------------------------------- text helpers
+_font_cache = {}
+
+
+def font(size, weight=800, italic=False):
+    key = (size, weight, italic)
+    if key not in _font_cache:
+        f = ImageFont.truetype(FONT_I if italic else FONT, size)
+        f.set_variation_by_axes([weight])
+        _font_cache[key] = f
+    return _font_cache[key]
+
+
+def emoji_img(ch, size):
+    f = ImageFont.truetype(EMOJI, 109)
+    im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((10, 10), ch, font=f, embedded_color=True)
+    im = im.crop(im.getbbox())
+    return im.resize((round(im.width * size / im.height), size), Image.LANCZOS)
+
+
+def text_img(text, size, fill=(255, 255, 255), stroke=0, stroke_fill=(0, 0, 0), weight=800,
+             italic=False, shadow=None, outer=0, outer_fill=(0, 0, 0)):
+    """Render one line of text to a tight RGBA image (optionally with a 2nd outer stroke + shadow)."""
+    f = font(size, weight, italic)
+    pad = stroke + outer + 20
+    bb = f.getbbox(text, stroke_width=stroke + outer)
+    w, h = bb[2] - bb[0] + 2 * pad, bb[3] - bb[1] + 2 * pad
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    xy = (pad - bb[0], pad - bb[1])
+    if shadow:
+        sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((xy[0] + shadow[0], xy[1] + shadow[1]), text, font=f, fill=(0, 0, 0, shadow[2]),
+                                stroke_width=stroke + outer, stroke_fill=(0, 0, 0, shadow[2]))
+        sh = sh.filter(ImageFilter.GaussianBlur(shadow[3] if len(shadow) > 3 else 3))
+        im.alpha_composite(sh)
+    if outer:
+        d.text(xy, text, font=f, fill=outer_fill, stroke_width=stroke + outer, stroke_fill=outer_fill)
+    d.text(xy, text, font=f, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
+    return im.crop(im.getbbox())
+
+
+def title_layer(lines, emoji="\U0001F480"):
+    """Static title layer (white, Montserrat Bold, skull emoji after the last line)."""
+    lay = Image.new("RGBA", (W, BOX_Y), (0, 0, 0, 0))
+    size, lh = 58, 64
+    ims = []
+    for i, ln in enumerate(lines):
+        t = text_img(ln, size, weight=700)
+        if i == len(lines) - 1 and emoji:
+            e = emoji_img(emoji, 50)
+            c = Image.new("RGBA", (t.width + e.width + 4, max(t.height, e.height)), (0, 0, 0, 0))
+            c.alpha_composite(t, (0, c.height - t.height))
+            c.alpha_composite(e, (t.width + 4, c.height - e.height + 2))
+            t = c
+        ims.append(t)
+    bottom = BOX_Y - 22
+    y = bottom - lh * (len(ims) - 1) - ims[-1].height
+    for t in ims:
+        lay.alpha_composite(t, ((W - t.width) // 2, y))
+        y += lh
+    return lay
+
+
+# ----------------------------------------------------------------------------- arrows
+def _bez(p0, p1, p2, n=60):
+    return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+             (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1]) for t in np.linspace(0, 1, n)]
+
+
+def arrow_img(points, width=34):
+    """Thick red arrow along a polyline (last point = tip), white border + thin black edge, like the refs."""
+    S = 2
+    pts = [(x * S, y * S) for x, y in points]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    pad = 140 * S
+    ox, oy = min(xs) - pad, min(ys) - pad
+    im = Image.new("RGBA", (int(max(xs) - ox + pad), int(max(ys) - oy + pad)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = [(x - ox, y - oy) for x, y in pts]
+    tip, prev = pts[-1], pts[-6]
+    ang = math.atan2(tip[1] - prev[1], tip[0] - prev[0])
+    hl, hw = 70 * S, 62 * S
+    base = (tip[0] - hl * math.cos(ang), tip[1] - hl * math.sin(ang))
+    head = [tip, (base[0] + hw * math.cos(ang + math.pi / 2), base[1] + hw * math.sin(ang + math.pi / 2)),
+            (base[0] - hw * math.cos(ang + math.pi / 2), base[1] - hw * math.sin(ang + math.pi / 2))]
+    shaft = [p for p in pts if math.hypot(p[0] - tip[0], p[1] - tip[1]) > hl * 0.8]
+    for col, extra in (((0, 0, 0, 255), 16 * S), ((255, 255, 255, 255), 11 * S), ((232, 22, 40, 255), 0)):
+        wdt = width * S + extra
+        d.line(shaft, fill=col, width=int(wdt), joint="curve")
+        r = wdt / 2
+        d.ellipse([shaft[0][0] - r, shaft[0][1] - r, shaft[0][0] + r, shaft[0][1] + r], fill=col)
+        if extra:
+            d.polygon(head, fill=col, outline=col, width=int(extra))
+        else:
+            d.polygon(head, fill=col)
+    im = im.resize((im.width // S, im.height // S), Image.LANCZOS)
+    return im, (ox / S, oy / S)
+
+
+def curved_arrow(tip, length=260, side="left"):
+    """Curved arrow that rises from below and hooks into `tip` (box coords)."""
+    tx, ty = tip
+    sgn = -1 if side == "left" else 1
+    p0 = (tx + sgn * length * 0.55, ty + length)
+    p1 = (tx + sgn * length * 0.85, ty + length * 0.15)
+    p2 = (tx, ty)
+    return arrow_img(_bez(p0, p1, p2))
+
+
+def straight_arrow(tail, tip):
+    return arrow_img([(tail[0] + (tip[0] - tail[0]) * t, tail[1] + (tip[1] - tail[1]) * t)
+                      for t in np.linspace(0, 1, 30)], width=30)
+
+
+# ----------------------------------------------------------------------------- media readers
+class SegReader:
+    """Reads graded frames of a source time range at FPS."""
+
+    def __init__(self, src, t0, nframes, vf=GRADE, size=(SRC_W, SRC_H), pix="rgb24"):
+        self.n = nframes
+        self.size = size
+        self.bpp = 4 if pix == "rgba" else 3
+        dur = nframes / FPS + 0.5
+        self.p = subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-ss", f"{t0:.4f}", "-i", src, "-t", f"{dur:.4f}",
+             "-vf", f"{vf},fps={FPS}" if vf else f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", pix, "-"],
+            stdout=subprocess.PIPE)
+        self.last = None
+
+    def read(self):
+        nb = self.size[0] * self.size[1] * self.bpp
+        buf = self.p.stdout.read(nb)
+        if len(buf) == nb:
+            self.last = np.frombuffer(buf, np.uint8).reshape(self.size[1], self.size[0], self.bpp)
+        return self.last
+
+    def close(self):
+        self.p.stdout.close()
+        self.p.kill()
+        self.p.wait()
+
+
+def load_words(name):
+    return json.load(open(os.path.join(TX, name + ".words.json")))
+
+
+# ----------------------------------------------------------------------------- timeline
+class Timeline:
+    def __init__(self, segments):
+        self.segs = []
+        t = 0.0
+        for s in segments:
+            d = (s["out"] - s["in"]) / s.get("speed", 1.0)
+            self.segs.append(dict(s, t0=t, t1=t + d))
+            t += d
+        self.dur = t
+
+    def o(self, src_t):
+        """Map a source time to output time (first segment that contains it)."""
+        for s in self.segs:
+            if s["in"] - 1e-6 <= src_t <= s["out"] + 1e-6:
+                return s["t0"] + (src_t - s["in"]) / s.get("speed", 1.0)
+        return None
+
+    def snap(self, src_t):
+        """Like o(), but a time inside a cut gap snaps to the start of the next kept segment."""
+        r = self.o(src_t)
+        if r is not None:
+            return r
+        nxt = [s for s in self.segs if s["in"] > src_t]
+        return nxt[0]["t0"] if nxt else self.dur
+
+    def at(self, t):
+        for s in self.segs:
+            if s["t0"] <= t < s["t1"]:
+                return s
+        return self.segs[-1]
+
+
+def ease(p, kind="inout"):
+    p = min(max(p, 0.0), 1.0)
+    if kind == "linear":
+        return p
+    if kind == "out":
+        return 1 - (1 - p) ** 3
+    return p * p * (3 - 2 * p)
+
+
+def crop_box(img, cx, cy, S, out=(BOX, BOX)):
+    ar = out[0] / out[1]
+    w, h = S, S / ar
+    w = min(w, SRC_W)
+    h = min(h, SRC_H)
+    x0 = min(max(cx - w / 2, 0), SRC_W - w)
+    y0 = min(max(cy - h / 2, 0), SRC_H - h)
+    return img.resize(out, Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
+
+
+def tint(arr, color, k):
+    """Flash: push the frame towards a flat colour while keeping some luminance detail."""
+    a = arr.astype(np.float32)
+    lum = a.mean(axis=2, keepdims=True) / 255.0
+    flashed = color[None, None, :] * (0.55 + 0.45 * lum)
+    return np.clip(a * (1 - k) + flashed * k, 0, 255).astype(np.uint8)
+
+
+def white_flash(arr, k):
+    a = arr.astype(np.float32)
+    out = 255 - (255 - a) * (1 - k) * 0.6
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+# ----------------------------------------------------------------------------- render
+def render(spec, out_path, preview=False):
+    tl = Timeline(spec["segments"])
+    dur = tl.dur
+    nfr = int(round(dur * FPS))
+    src = os.path.join(RAW, spec["src"] + ".mp4")
+    rng = random.Random(spec.get("seed", 7))
+    overlays = spec.get("overlays", [])
+
+    # ---- captions (one word at a time, hidden as soon as the speaker stops)
+    caps = []
+    if spec.get("captions", True):
+        words = load_words(spec["src"])
+        fixes = spec.get("word_fix", {})
+        skip = spec.get("caption_skip", [])
+        prev_col = None
+        for i, (a, b, w) in enumerate(words):
+            if any(s0 <= a <= s1 for s0, s1 in skip):
+                continue
+            ta, tb = tl.o(a), tl.o(min(b, a + 0.9))
+            if ta is None:
+                continue
+            if tb is None or tb < ta:
+                tb = ta + 0.25
+            nxt = words[i + 1][0] if i + 1 < len(words) else b + 1
+            tn = tl.o(nxt)
+            end = min(tb + 0.12, tn) if tn is not None and tn > ta else tb + 0.12
+            end = max(end, ta + 0.14)
+            txt = fixes.get(w, w).strip(" ,.?!\"")
+            if not txt:
+                continue
+            col = rng.choice([c for c in PALETTE if c != prev_col])
+            prev_col = col
+            caps.append((ta, end, txt, col))
+        for o in spec.get("caption_add", []):
+            caps.append((o[0], o[1], o[2], o[3] if len(o) > 3 else (255, 255, 255)))
+    cap_cache = {}
+
+    def cap_img(txt, col):
+        k = (txt, col)
+        if k not in cap_cache:
+            cap_cache[k] = text_img(txt, 64, fill=col, stroke=7, shadow=(0, 5, 150, 4))
+        return cap_cache[k]
+
+    # ---- static layers
+    canvas_bg = Image.new("RGB", (W, H), (0, 0, 0))
+    title = title_layer(spec["title"])
+
+    # ---- prepare overlay assets
+    prepared = []
+    for ov in overlays:
+        ov = dict(ov)
+        k = ov["type"]
+        if k == "image":
+            im = Image.open(os.path.join(RES, ov["file"])).convert("RGBA")
+            fx, fy = ov.get("focus", (0.5, 0.5))
+            if ov.get("fit", "cover") == "cover":
+                sc = max(BOX / im.width, BOX / im.height) * ov.get("zoom", 1.0)
+                im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+                x0 = int((im.width - BOX) * fx)
+                y0 = int((im.height - BOX) * fy)
+                im = im.crop((x0, y0, x0 + BOX, y0 + BOX))
+            else:
+                sc = ov.get("scale", 0.8) * BOX / max(im.width, im.height)
+                im = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+            im = im.filter(ImageFilter.UnsharpMask(radius=2.2, percent=130, threshold=2))  # popups get extra sharpening
+            ov["img"] = im
+            sil = Image.new("RGBA", im.size, (255, 255, 255, 255))
+            sil.putalpha(im.getchannel("A"))
+            ov["sil"] = sil
+        elif k == "trevor":
+            ov["label"] = text_img(ov.get("text", "*TREVOR LAWRENCE*"), ov.get("size", 70), fill=(236, 28, 44),
+                                   stroke=5, stroke_fill=(255, 255, 255), outer=2, outer_fill=(30, 0, 0),
+                                   shadow=(0, 5, 140, 4))
+            ov["arrow"] = curved_arrow(ov["tip"], ov.get("len", 250), ov.get("side", "left"))
+        elif k == "split_arrows":
+            ov["arrows"] = [straight_arrow(a, b) for a, b in ov["arrows"]]
+        elif k == "action":
+            ov["img"] = text_img(ov["text"], ov.get("size", 62), fill=ov.get("color", (80, 235, 85)), stroke=7,
+                                 italic=ov.get("italic", False), shadow=(0, 5, 150, 4))
+        elif k == "bigtext":
+            ov["img"] = text_img(ov["text"], ov.get("size", 78), fill=ov.get("color", (70, 235, 70)), stroke=7,
+                                 shadow=(0, 6, 160, 5))
+        elif k == "lowtext":
+            lines = ov["text"].split("\n")
+            ov["imgs"] = [text_img(l, ov.get("size", 54), fill=(255, 255, 255), stroke=6, italic=True,
+                                   shadow=(0, 5, 150, 4)) for l in lines]
+        elif k == "emoji":
+            im = Image.open(os.path.join(RES, ov["file"])).convert("RGBA")
+            sc = ov.get("size", 300) / max(im.size)
+            ov["img"] = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+        elif k == "money":
+            n = int(round((ov["t1"] - ov["t0"]) * FPS)) + 2
+            ov["reader"] = None
+            ov["n"] = n
+        elif k == "meme":
+            ov["n"] = int(round((ov["t1"] - ov["t0"]) * FPS)) + 2
+            ov["reader"] = None
+        prepared.append(ov)
+
+    def active(kind, t):
+        return [o for o in prepared if o["type"] == kind and o["t0"] <= t < o["t1"]]
+
+    # ---- encoder
+    tmpd = tempfile.mkdtemp(prefix="tl_", dir=SCR)
+    audio = os.path.join(tmpd, "mix.wav")
+    build_audio(spec, tl, audio, src)
+    vf = "unsharp=5:5:0.45:5:5:0.0"
+    enc = subprocess.Popen(
+        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+         "-i", "-", "-i", audio, "-vf", vf, "-c:v", "libx264", "-preset", "medium" if not preview else "ultrafast",
+         "-crf", "19", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+         "-t", f"{dur:.4f}", "-movflags", "+faststart", out_path],
+        stdin=subprocess.PIPE)
+
+    reader, cur_seg = None, None
+    for fi in range(nfr):
+        t = fi / FPS
+        seg = tl.at(t)
+        if seg is not cur_seg:
+            if reader:
+                reader.close()
+            n = int(round((seg["t1"] - seg["t0"]) * FPS)) + 3
+            speed = seg.get("speed", 1.0)
+            vf_seg = GRADE + (f",setpts=PTS/{speed}" if speed != 1.0 else "")
+            reader = SegReader(src, seg["in"], n, vf=vf_seg)
+            cur_seg = seg
+        frame = reader.read()
+        fimg = Image.fromarray(frame)
+        p = (t - seg["t0"]) / max(seg["t1"] - seg["t0"], 1e-6)
+
+        # -- framing
+        if "split" in seg:
+            box = Image.new("RGB", (BOX, BOX))
+            (tx, ty, tw), (bx, by, bw) = seg["split"]
+            box.paste(crop_box(fimg, tx, ty, tw, (BOX, BOX // 2)), (0, 0))
+            box.paste(crop_box(fimg, bx, by, bw, (BOX, BOX // 2)), (0, BOX // 2))
+            ImageDraw.Draw(box).rectangle([0, BOX // 2 - 4, BOX, BOX // 2 + 4], fill=(255, 255, 255))
+        else:
+            c0 = seg["crop"]
+            c1 = seg.get("crop_end", c0)
+            e = ease(p, seg.get("ease", "inout"))
+            cx, cy, S = [c0[i] + (c1[i] - c0[i]) * e for i in range(3)]
+            box = crop_box(fimg, cx, cy, S)
+
+        # -- intro: zoom-blur in over the first 0.3 s
+        if t < 0.3:
+            k = 1 - t / 0.3
+            z = 1 + 0.35 * k
+            bw = BOX / z
+            box = box.resize((BOX, BOX), Image.BICUBIC, box=((BOX - bw) / 2, (BOX - bw) / 2, (BOX + bw) / 2, (BOX + bw) / 2))
+            box = box.filter(ImageFilter.GaussianBlur(14 * k))
+
+        # -- meme clip replaces the box
+        for o in active("meme", t):
+            if o["reader"] is None:
+                o["reader"] = SegReader(os.path.join(SCR, o["file"]), o["src_in"], o["n"],
+                                        vf=GRADE + ",scale=1080:1920,crop=1080:1080:0:" + str(o.get("y", 420)),
+                                        size=(BOX, BOX))
+            fr = o["reader"].read()
+            if fr is not None:
+                box = Image.fromarray(fr)
+
+        boxa = box.convert("RGBA")
+
+        # -- image pop-ups
+        for o in active("image", t):
+            lt = t - o["t0"]
+            im = o["img"]
+            if o.get("entry", "white") == "white" and lt < 0.05:
+                im = o["sil"]
+            sc = 1.0 + 0.07 * (1 - ease(lt / 0.15, "out")) if o.get("pop", True) else 1.0
+            sc *= 1 + o.get("drift", 0.04) * (lt / max(o["t1"] - o["t0"], 0.1))
+            if sc != 1.0:
+                im = im.resize((round(im.width * sc), round(im.height * sc)), Image.BICUBIC)
+            if o.get("fit", "cover") == "cover":
+                x, y = (BOX - im.width) // 2, (BOX - im.height) // 2
+            else:
+                cx, cy = o.get("pos", (BOX // 2, BOX // 2))
+                x, y = int(cx - im.width / 2), int(cy - im.height / 2)
+            boxa.alpha_composite(im, (x, y)) if x >= 0 and y >= 0 else _paste(boxa, im, x, y)
+
+        # -- money rain (green-screen plate keyed out)
+        for o in active("money", t):
+            if o["reader"] is None:
+                o["reader"] = SegReader(os.path.join(RES, "ov_money_fall.mp4"), o.get("src_in", 3.0), o["n"],
+                                        vf="crop=1080:1080:0:420,colorkey=0x00FF00:0.32:0.12,despill=type=green",
+                                        size=(BOX, BOX), pix="rgba")
+            fr = o["reader"].read()
+            if fr is not None:
+                m = Image.fromarray(fr, "RGBA")
+                lt, ld = t - o["t0"], o["t1"] - o["t0"]
+                fade = min(1.0, lt / 0.1, (ld - lt) / 0.25)
+                if fade < 1:
+                    a = np.array(m.getchannel("A"), np.float32) * max(fade, 0)
+                    m.putalpha(Image.fromarray(a.astype(np.uint8)))
+                if o.get("behind_image"):
+                    pass
+                boxa.alpha_composite(m)
+
+        # -- flashes
+        arr = np.array(boxa.convert("RGB"))
+        for o in prepared:
+            if o["type"] != "flash":
+                continue
+            d = o.get("dur", 0.15)
+            lt = t - o["t0"]
+            if 0 <= lt < d:
+                k = 0.9 * (1 - lt / d) ** 0.6
+                if o["color"] == "green":
+                    arr = tint(arr, LIME, k)
+                elif o["color"] == "red":
+                    arr = tint(arr, RED, k)
+                else:
+                    arr = white_flash(arr, k)
+        boxa = Image.fromarray(arr).convert("RGBA")
+
+        # -- emoji / sticker pop-ups
+        for o in active("emoji", t):
+            lt = t - o["t0"]
+            sc = 0.6 + 0.4 * ease(lt / 0.12, "out")
+            im = o["img"].resize((max(1, round(o["img"].width * sc)), max(1, round(o["img"].height * sc))), Image.BICUBIC)
+            cx, cy = o.get("pos", (BOX // 2, BOX // 2))
+            _paste(boxa, im, int(cx - im.width / 2), int(cy - im.height / 2))
+
+        # -- arrows + labels
+        for o in active("split_arrows", t):
+            lt = t - o["t0"]
+            wob = 10 * math.sin(lt * 9)
+            for im, (ox, oy) in o["arrows"]:
+                _paste(boxa, im, int(ox + wob), int(oy + wob))
+        for o in active("trevor", t):
+            lt = t - o["t0"]
+            im, (ox, oy) = o["arrow"]
+            sc = 0.7 + 0.3 * ease(lt / 0.12, "out")
+            a2 = im.resize((round(im.width * sc), round(im.height * sc)), Image.BICUBIC)
+            tip = o["tip"]
+            _paste(boxa, a2, int(tip[0] + (ox - tip[0]) * sc), int(tip[1] + (oy - tip[1]) * sc))
+            lab = o["label"]
+            if lt < 0.1:
+                s2 = 0.8 + 2 * lt
+                lab = lab.resize((round(lab.width * s2), round(lab.height * s2)), Image.BICUBIC)
+            _paste(boxa, lab, (BOX - lab.width) // 2, int(o.get("label_y", 900) - lab.height / 2))
+
+        # -- texts
+        acts = active("action", t)
+        for o in acts:
+            im = o["img"]
+            _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BOX // 2) - im.height / 2))
+        for o in active("bigtext", t):
+            lt = t - o["t0"]
+            im = o["img"]
+            s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
+            im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
+            _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BOX // 2) - im.height / 2))
+        for o in active("lowtext", t):
+            y = o.get("y", 760)
+            for im in o["imgs"]:
+                _paste(boxa, im, (BOX - im.width) // 2, y)
+                y += im.height + 4
+        if not any(o.get("y", BOX // 2) == BOX // 2 for o in acts):
+            for (a, b, txt, col) in caps:
+                if a <= t < b:
+                    im = cap_img(txt, col)
+                    lt = t - a
+                    if lt < 0.06:
+                        s2 = 1.12 - 2 * lt
+                        im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
+                    _paste(boxa, im, (BOX - im.width) // 2, int(spec.get("cap_y", BOX // 2) - im.height / 2))
+                    break
+
+        # -- compose canvas
+        canvas = canvas_bg.copy()
+        canvas.paste(boxa.convert("RGB"), (0, BOX_Y))
+        if t < 0.25:
+            k = 1 - t / 0.25
+            s2 = 1 + 0.12 * k
+            tt = title.resize((round(W * s2), round(BOX_Y * s2)), Image.BICUBIC)
+            canvas.paste(tt, ((W - tt.width) // 2, BOX_Y - tt.height + int(10 * k)), tt)
+        else:
+            canvas.paste(title, (0, 0), title)
+        enc.stdin.write(canvas.tobytes())
+        if fi % 120 == 0:
+            print(f"  {spec['name']}: {t:5.1f}/{dur:.1f}s", flush=True)
+
+    reader.close()
+    for o in prepared:
+        if o.get("reader"):
+            o["reader"].close()
+    enc.stdin.close()
+    enc.wait()
+    return dur
+
+
+def _paste(base, im, x, y):
+    """alpha_composite that tolerates negative / out-of-bounds offsets."""
+    x0, y0 = max(x, 0), max(y, 0)
+    x1, y1 = min(x + im.width, base.width), min(y + im.height, base.height)
+    if x1 <= x0 or y1 <= y0:
+        return
+    base.alpha_composite(im.crop((x0 - x, y0 - y, x1 - x, y1 - y)), (x0, y0))
+
+
+# ----------------------------------------------------------------------------- audio
+def build_audio(spec, tl, out, src):
+    """Dialogue (segments, denoised, levelled) + background song + SFX, then loud master like the refs."""
+    inputs = ["-i", src]
+    parts, labels = [], []
+    for i, s in enumerate(tl.segs):
+        sp = s.get("speed", 1.0)
+        f = f"[0:a]atrim={s['in']:.4f}:{s['out']:.4f},asetpts=PTS-STARTPTS"
+        if sp != 1.0:
+            f += f",atempo={sp}"
+        prev = tl.segs[i - 1] if i else None
+        if prev is None or abs(prev["out"] - s["in"]) > 0.02:
+            f += ",afade=t=in:d=0.012"
+        nxt = tl.segs[i + 1] if i + 1 < len(tl.segs) else None
+        if nxt is None or abs(nxt["in"] - s["out"]) > 0.02:
+            f += f",afade=t=out:st={max((s['out'] - s['in']) / sp - 0.015, 0):.4f}:d=0.015"
+        parts.append(f + f"[v{i}]")
+        labels.append(f"[v{i}]")
+    vol_duck = []
+    for o in spec.get("overlays", []):
+        if o["type"] == "meme" and o.get("duck", True):
+            vol_duck.append(f"volume=enable='between(t,{o['t0']:.3f},{o['t1']:.3f})':volume=0.15")
+    duck = ("," + ",".join(vol_duck)) if vol_duck else ""
+    # pass 1: dialogue alone -> measure integrated loudness, so a fixed gain (not a riding AGC that
+    # pumps room tone up in pauses) brings speech to the reference level (~ -13 LUFS before the master)
+    vpre = "".join(labels) + f"concat=n={len(labels)}:v=0:a=1,highpass=f=70,afftdn=nr=10:nf=-44"
+    spans = []
+    for a, b, _w in load_words(spec["src"]):
+        ta, tb = tl.o(a), tl.o(b)
+        if ta is not None and tb is not None and tb > ta:
+            spans.append(f"between(t,{ta:.2f},{tb:.2f})")
+    gate = f",volume=0:enable='not({'+'.join(spans)})'" if spans else ""
+    meas = subprocess.run(["ffmpeg", "-nostats", "-i", src, "-filter_complex", ";".join(parts + [vpre + gate + ",ebur128[o]"]),
+                           "-map", "[o]", "-f", "null", "-"], capture_output=True, text=True).stderr
+    I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", meas)[-1])
+    gain = max(min(-13.0 - I, 24.0), -12.0)
+    print(f"  dialogue {I:.1f} LUFS -> gain {gain:+.1f} dB", flush=True)
+    parts.append(vpre + f",volume={gain:.2f}dB,dynaudnorm=f=200:g=9:p=0.6:m=3:t=0.04,volume=-1dB"
+                 + duck + f",apad=whole_dur={tl.dur + 0.2:.3f}[voice]")
+    mix = ["[voice]"]
+    idx = 1
+    m = spec["music"]
+    inputs += ["-i", os.path.join(RES, m["file"])]
+    md = tl.dur + 0.1
+    parts.append(f"[{idx}:a]atrim={m['start']:.3f}:{m['start'] + md:.3f},asetpts=PTS-STARTPTS,"
+                 f"aformat=channel_layouts=stereo,loudnorm=I=-24:TP=-3:LRA=11,volume={m.get('gain_db', -6)}dB,"
+                 f"afade=t=in:d=0.08,afade=t=out:st={max(md - 0.45, 0):.3f}:d=0.45[mus]")
+    mix.append("[mus]")
+    idx += 1
+    for j, s in enumerate(spec.get("sfx", [])):
+        inputs += ["-i", os.path.join(RES, s["file"])]
+        trim = f"atrim=0:{s['len']}," if "len" in s else ""
+        fade = f"afade=t=out:st={max(s['len'] - 0.15, 0)}:d=0.15," if "len" in s else ""
+        d_ms = int(max(s["t"], 0) * 1000)
+        parts.append(f"[{idx}:a]{trim}{fade}aformat=channel_layouts=stereo,volume={s.get('gain_db', -8)}dB,"
+                     f"adelay={d_ms}|{d_ms}[s{j}]")
+        mix.append(f"[s{j}]")
+        idx += 1
+    for j, o in enumerate([o for o in spec.get("overlays", []) if o["type"] == "meme" and o.get("audio", True)]):
+        inputs += ["-i", os.path.join(SCR, o["file"])]
+        d_ms = int(o["t0"] * 1000)
+        parts.append(f"[{idx}:a]atrim={o['src_in']:.3f}:{o['src_in'] + o['t1'] - o['t0']:.3f},asetpts=PTS-STARTPTS,"
+                     f"aformat=channel_layouts=stereo,volume={o.get('gain_db', -3)}dB,adelay={d_ms}|{d_ms}[m{j}]")
+        mix.append(f"[m{j}]")
+        idx += 1
+    parts.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=first,"
+                 "volume=1dB,alimiter=limit=0.93:attack=3:release=60,aresample=48000[out]")
+    pre = out + ".pre.wav"
+    cmd = ["ffmpeg", "-v", "error", "-y"] + inputs + ["-filter_complex", ";".join(parts), "-map", "[out]",
+                                                      "-t", f"{tl.dur:.4f}", "-ac", "2", pre]
+    subprocess.run(cmd, check=True)
+    # master: one static gain to -13 LUFS integrated (the refs are loud), brick-wall limiter at ~-0.6 dBFS
+    m = subprocess.run(["ffmpeg", "-nostats", "-i", pre, "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", m)[-1])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af",
+                    f"volume={-13.0 - I:.2f}dB,alimiter=limit=0.93:attack=2:release=50:level=disabled", out], check=True)
+    print(f"  master {I:.1f} -> -13 LUFS", flush=True)
