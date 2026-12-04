@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Render a 9:16 Aspire x IShowSpeed short from a clip spec (aspire/clips/*.json).
+
+Look (same subtitle form as the reference edits, own grade and framing):
+  - full-frame 9:16 crop that follows the face in each camera shot
+  - softer grade: LESS saturated than the reference edits
+  - ASPIRE logo (official white logo) top right, always on
+  - 2-line ALL CAPS hook title at the top, key words in colour
+  - ALL CAPS word-by-word subtitles, Montserrat ExtraBold, soft dark glow,
+    key words in colour with a matching glow, small "pop" on each new word
+  - optional *ITALIC NOTE* above the subtitle, like the reference
+
+Spec format (times are seconds in the full episode):
+{
+  "source": "footage/speed_2160.mp4",
+  "segs": [[start, end], ...],              # joined in order
+  "hook": ["HOW SPEED {y:HIT 1 MILLION}", "IN {r:ONE WEEK}"],
+  "words": [[start, end, "WORD"], ...],      # from tools/words.py, edited by hand
+  "notes": [[start, end, "*IN 7 DAYS*", "y"]],
+  "crop": {"<shot start>": x_center_0_to_1}  # optional manual crop overrides
+}
+In "words", add a colour with "WORD|g" (g y r c p), and end a word with "/" to
+force a new subtitle chunk after it.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+FONT = os.path.join(HERE, "assets", "fonts", "Montserrat-ExtraBold.ttf")
+FONT_I = os.path.join(HERE, "assets", "fonts", "Montserrat-ExtraBoldItalic.ttf")
+LOGO = os.path.join(HERE, "assets", "aspire-logo-white.png")
+W, H, FPS = 1080, 1920, 30
+
+COLORS = {  # fill, glow
+    "w": ((255, 255, 255), (0, 0, 0)),
+    "y": ((255, 214, 10), (255, 170, 0)),
+    "g": ((80, 230, 90), (20, 200, 40)),
+    "r": ((255, 64, 64), (230, 20, 20)),
+    "c": ((60, 205, 255), (0, 150, 255)),
+    "p": ((255, 90, 210), (230, 40, 190)),
+}
+
+CAP_SIZE = 62          # subtitle font size
+CAP_Y = 1395           # top of subtitle block
+CAP_MAXW = 860
+HOOK_SIZE = 50
+HOOK_Y = 175
+NOTE_SIZE = 44
+
+
+# ---------------------------------------------------------------- text drawing
+def parse_markup(line):
+    """'SPEED MADE {y:6 FIGURES} AT 15' -> [('SPEED','w'),('MADE','w'),('6','y'),('FIGURES','y'),...]"""
+    out, i = [], 0
+    while i < len(line):
+        if line[i] == "{":
+            j = line.index("}", i)
+            col, txt = line[i + 1:j].split(":", 1)
+            out += [(t, col) for t in txt.split()]
+            i = j + 1
+        else:
+            j = line.find("{", i)
+            j = len(line) if j < 0 else j
+            out += [(t, "w") for t in line[i:j].split()]
+            i = j
+    return out
+
+
+def draw_words(layer, words, font, cx, y, line_h, scales=None, maxw=CAP_MAXW, shadow=10, glow=True):
+    """Draw centred, wrapped words [(text, colour)] on an RGBA layer.
+    scales: optional per-word scale (for the pop of the newest word)."""
+    d = ImageDraw.Draw(layer)
+    space = d.textlength(" ", font=font)
+    # wrap
+    lines, cur, curw = [], [], 0
+    for idx, (t, c) in enumerate(words):
+        tw = d.textlength(t, font=font)
+        if cur and curw + space + tw > maxw:
+            lines.append(cur)
+            cur, curw = [], 0
+        cur.append((idx, t, c, tw))
+        curw += (space if len(cur) > 1 else 0) + tw
+    if cur:
+        lines.append(cur)
+
+    shadow_l = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    glow_l = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    text_l = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+    sd, gd, td = ImageDraw.Draw(shadow_l), ImageDraw.Draw(glow_l), ImageDraw.Draw(text_l)
+    for li, ln in enumerate(lines):
+        lw = sum(w for *_, w in ln) + space * (len(ln) - 1)
+        x = cx - lw / 2
+        ly = y + li * line_h
+        for idx, t, c, tw in ln:
+            s = scales[idx] if scales else 1.0
+            f = font if s == 1.0 else font.font_variant(size=max(8, round(font.size * s)))
+            fw = d.textlength(t, font=f)
+            ox = x + tw / 2 - fw / 2
+            oy = ly + (font.size - f.size) * 0.55
+            fill, gcol = COLORS[c]
+            sd.text((ox, oy), t, font=f, fill=(0, 0, 0, 255))
+            if glow and c != "w":
+                gd.text((ox, oy), t, font=f, fill=gcol + (255,))
+            td.text((ox, oy), t, font=f, fill=fill + (255,))
+            x += tw + space
+    sh = shadow_l.filter(ImageFilter.GaussianBlur(shadow))
+    sh = Image.alpha_composite(sh, sh)  # denser shadow
+    layer.alpha_composite(sh)
+    if glow:
+        g = glow_l.filter(ImageFilter.GaussianBlur(9))
+        a = g.getchannel("A").point(lambda v: int(v * 0.75))
+        g.putalpha(a)
+        layer.alpha_composite(g)
+    layer.alpha_composite(text_l)
+    return len(lines)
+
+
+def static_layer(hook_lines):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # ASPIRE logo, top right, clearly visible
+    logo = Image.open(LOGO).convert("RGBA")
+    lw = 250
+    logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
+    a = logo.getchannel("A").point(lambda v: min(255, int(v * 2.3)))  # source alpha is 40%
+    logo.putalpha(a)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lx, ly = W - lw - 52, 58
+    sh.paste((0, 0, 0, 255), (lx, ly), a)
+    sh = sh.filter(ImageFilter.GaussianBlur(6))
+    sh.putalpha(sh.getchannel("A").point(lambda v: int(v * 0.6)))
+    img.alpha_composite(sh)
+    img.alpha_composite(logo, (lx, ly))
+    # hook title
+    font = ImageFont.truetype(FONT, HOOK_SIZE)
+    for i, line in enumerate(hook_lines):
+        draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * int(HOOK_SIZE * 1.2),
+                   HOOK_SIZE * 1.2, maxw=980, shadow=8)
+    return img
+
+
+# ---------------------------------------------------------------- captions
+def build_chunks(words, max_words=4, max_chars=18):
+    chunks, cur = [], []
+    for i, (s, e, raw) in enumerate(words):
+        brk = raw.endswith("/")
+        raw = raw.rstrip("/")
+        t, _, col = raw.partition("|")
+        cur.append((s, e, t.upper(), col or "w"))
+        nxt = words[i + 1] if i + 1 < len(words) else None
+        chars = sum(len(w[2]) + 1 for w in cur)
+        end_punct = t[-1:] in ".?!,"
+        gap = nxt and nxt[0] - e > 0.45
+        if brk or not nxt or end_punct or gap or len(cur) >= max_words or chars >= max_chars:
+            chunks.append(cur)
+            cur = []
+    return chunks
+
+
+def map_time(t, segs):
+    """episode time -> clip time (None if outside the segments)"""
+    acc = 0.0
+    for s, e in segs:
+        if s - 0.05 <= t <= e + 0.05:
+            return acc + min(max(t - s, 0), e - s)
+        acc += e - s
+    return None
+
+
+def caption_states(spec, dur):
+    """list of (t0, t1, words_shown[(text,col)], newest_index, note)"""
+    segs = spec["segs"]
+    words = []
+    for s, e, t in spec["words"]:
+        cs, ce = map_time(s, segs), map_time(e, segs)
+        if cs is None:
+            continue
+        words.append((cs, ce if ce is not None else cs + 0.3, t))
+    chunks = build_chunks(words)
+    events = []  # (time, chunk_idx, n_words)
+    for ci, ch in enumerate(chunks):
+        for k, w in enumerate(ch):
+            events.append((w[0], ci, k + 1))
+    states = []
+    for i, (t, ci, n) in enumerate(events):
+        ch = chunks[ci]
+        if i + 1 < len(events):
+            t_next = events[i + 1][0]
+        else:
+            t_next = dur
+        if n == len(ch):  # chunk complete: hold until the next chunk or a short tail
+            t_end = min(t_next, ch[-1][1] + 0.6)
+        else:
+            t_end = t_next
+        states.append((t, max(t_end, t + 1 / FPS), [(w[2], w[3]) for w in ch[:n]], n - 1))
+    notes = []
+    for s, e, txt, col in spec.get("notes", []):
+        cs, ce = map_time(s, segs), map_time(e, segs)
+        if cs is not None:
+            notes.append((cs, ce if ce is not None else dur, txt, col))
+    return states, notes
+
+
+def render_overlay(spec, dur, tmp):
+    """Writes PNG states + an ffconcat list; returns the list path."""
+    base = static_layer(spec["hook"])
+    font = ImageFont.truetype(FONT, CAP_SIZE)
+    nfont = ImageFont.truetype(FONT_I, NOTE_SIZE)
+    states, notes = caption_states(spec, dur)
+
+    # timeline of (t0, t1, state_or_None) covering [0, dur]
+    timeline, t = [], 0.0
+    for st in states:
+        if st[0] > t + 1e-3:
+            timeline.append((t, st[0], None))
+        timeline.append((max(st[0], t), st[1], st))
+        t = st[1]
+    if t < dur:
+        timeline.append((t, dur, None))
+
+    cache = {}
+    entries = []
+
+    def frame(st, pop, note):
+        key = (id(st) if st else None, pop, note[2] if note else None)
+        if key in cache:
+            return cache[key]
+        img = base.copy()
+        if st:
+            words, newest = st[2], st[3]
+            scales = [1.0] * len(words)
+            scales[newest] = pop
+            draw_words(img, words, font, W / 2, CAP_Y, CAP_SIZE * 1.08, scales=scales)
+        if note:
+            ntxt = note[2].upper()
+            draw_words(img, [(ntxt, note[3])], nfont, W / 2, CAP_Y - NOTE_SIZE - 26,
+                       NOTE_SIZE, maxw=1000, shadow=8)
+        p = os.path.join(tmp, f"o{len(cache):05d}.png")
+        img.save(p, compress_level=1)
+        cache[key] = p
+        return p
+
+    def note_at(t):
+        for n in notes:
+            if n[0] <= t < n[1]:
+                return n
+        return None
+
+    pops = [1.12, 1.05, 1.0]
+    for t0, t1, st in timeline:
+        # split on note boundaries
+        cuts = sorted({t0, t1} | {x for n in notes for x in n[:2] if t0 < x < t1})
+        for a, b in zip(cuts, cuts[1:]):
+            note = note_at((a + b) / 2)
+            if st and a == t0:
+                for i, pscale in enumerate(pops):
+                    fa = a + i / FPS
+                    if fa >= b:
+                        break
+                    fb = b if pscale == 1.0 else min(b, a + (i + 1) / FPS)
+                    entries.append((frame(st, pscale, note), fb - fa))
+                    if pscale == 1.0:
+                        break
+            else:
+                entries.append((frame(st, 1.0, note), b - a))
+
+    lst = os.path.join(tmp, "overlay.ffconcat")
+    with open(lst, "w") as f:
+        f.write("ffconcat version 1.0\n")
+        for p, d in entries:
+            if d > 1e-4:
+                f.write(f"file '{p}'\nduration {d:.4f}\n")
+        f.write(f"file '{entries[-1][0]}'\n")
+    return lst
+
+
+# ---------------------------------------------------------------- framing
+def probe(path):
+    out = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v:0",
+        "-show_entries", "stream=width,height", "-of", "json", path]))
+    return out["streams"][0]["width"], out["streams"][0]["height"]
+
+
+def analyse_shots(src, s, e, sw, sh):
+    """Find camera cuts in [s,e] and the face x-centre (0..1) of each shot."""
+    import cv2
+    step = 0.1
+    aw = 640
+    ah = round(sh * aw / sw)
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-ss", f"{s:.3f}", "-i", src, "-t", f"{e - s:.3f}",
+        "-vf", f"fps={1 / step},scale={aw}:{ah}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"])
+    frames = np.frombuffer(raw, np.uint8).reshape(-1, ah, aw, 3)
+    casc = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    prof = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_profileface.xml")
+    cuts, prev = [0], None
+    faces = []
+    for i, fr in enumerate(frames):
+        small = cv2.resize(fr, (64, 36)).astype(np.float32)
+        if prev is not None and np.mean(np.abs(small - prev)) > 22:
+            cuts.append(i)
+        prev = small
+        g = cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
+        det = list(casc.detectMultiScale(g, 1.1, 5, minSize=(40, 40)))
+        if not det:
+            det = list(prof.detectMultiScale(g, 1.1, 5, minSize=(40, 40)))
+            det += [(aw - x - w, y, w, h) for x, y, w, h in prof.detectMultiScale(cv2.flip(g, 1), 1.1, 5, minSize=(40, 40))]
+        if det:
+            x, y, w, h = max(det, key=lambda r: r[2] * r[3])
+            faces.append(((x + w / 2) / aw, (y + h / 2) / ah, w / aw))
+        else:
+            faces.append(None)
+    cuts.append(len(frames))
+    shots = []
+    for a, b in zip(cuts, cuts[1:]):
+        fs = [f for f in faces[a:b] if f]
+        cx = float(np.median([f[0] for f in fs])) if fs else None
+        cy = float(np.median([f[1] for f in fs])) if fs else None
+        shots.append([s + a * step, s + b * step, cx, cy])
+    shots[-1][1] = e
+    # fill shots with no face from neighbours
+    for i, sh_ in enumerate(shots):
+        if sh_[2] is None:
+            nb = [x for x in shots if x[2] is not None]
+            sh_[2], sh_[3] = (nb[0][2], nb[0][3]) if nb else (0.5, 0.4)
+    # merge tiny shots (detector flicker)
+    merged = []
+    for sh_ in shots:
+        if merged and sh_[1] - sh_[0] < 0.35:
+            merged[-1][1] = sh_[1]
+        else:
+            merged.append(sh_)
+    return merged
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("spec")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--zoom", type=float, default=1.22, help="crop tighter than full height (default 1.22)")
+    ap.add_argument("--sat", type=float, default=0.86, help="saturation (1 = source; reference edits are boosted)")
+    ap.add_argument("--preview", action="store_true", help="fast low-quality encode")
+    a = ap.parse_args()
+
+    spec = json.load(open(a.spec))
+    src = spec["source"]
+    if not os.path.isabs(src):
+        src = os.path.join(ROOT, src)
+    segs = spec["segs"]
+    dur = sum(e - s for s, e in segs)
+    sw, sh = probe(src)
+    overrides = {float(k): v for k, v in spec.get("crop", {}).items()}
+
+    ch = round(sh / a.zoom / 2) * 2
+    cw = round(ch * 9 / 16 / 2) * 2
+
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        parts, vl, al = [], "", ""
+        n = 0
+        for si, (s, e) in enumerate(segs):
+            shots = analyse_shots(src, s, e, sw, sh)
+            for ss, se, cx, cy in shots:
+                for k, v in overrides.items():
+                    if ss - 0.2 <= k < se:
+                        cx = v
+                x = int(min(max(cx * sw - cw / 2, 0), sw - cw))
+                y = int(min(max(cy * sh - ch * 0.38, 0), sh - ch))
+                print(f"  shot {ss:8.2f}-{se:8.2f}  face x={cx:.2f}", file=sys.stderr)
+                parts.append(f"[0:v]trim={ss:.3f}:{se:.3f},setpts=PTS-STARTPTS,"
+                             f"crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
+                vl += f"[v{n}]"
+                n += 1
+            parts.append(f"[0:a]atrim={s:.3f}:{e:.3f},asetpts=PTS-STARTPTS[a{si}]")
+            al += f"[a{si}]"
+        parts.append(f"{vl}concat=n={n}:v=1:a=0[cv]")
+        parts.append(f"{al}concat=n={len(segs)}:v=0:a=1[ca]")
+        fo = max(dur - 0.25, 0)
+        parts.append(f"[cv]eq=saturation={a.sat}:contrast=1.03:gamma=1.04,"
+                     f"unsharp=5:5:0.35,fade=t=in:st=0:d=0.15[g]")
+        parts.append("[g][1:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
+        parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
+                     "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+
+        lst = render_overlay(spec, dur, tmp)
+        # Seek near the first segment to avoid decoding the whole file.
+        pre = max(min(s for s, _ in segs) - 5, 0)
+        filt = ";".join(parts)
+        cmd = ["ffmpeg", "-y", "-v", "error", "-stats"]
+        cmd += ["-ss", f"{pre:.3f}", "-i", src]
+        cmd += ["-f", "concat", "-safe", "0", "-i", lst]
+        # shift trim times by `pre`
+        filt = re.sub(r"(a?trim=)([\d.]+):([\d.]+)",
+                      lambda m: f"{m.group(1)}{float(m.group(2)) - pre:.3f}:{float(m.group(3)) - pre:.3f}", filt)
+        cmd += ["-filter_complex", filt, "-map", "[v]", "-map", "[a]"]
+        if a.preview:
+            cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26"]
+        else:
+            cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high"]
+        cmd += ["-c:a", "aac", "-b:a", "192k", "-r", str(FPS), "-t", f"{dur:.3f}",
+                "-movflags", "+faststart", a.out]
+        subprocess.run(cmd, check=True)
+    print(f"wrote {a.out} ({dur:.1f}s)")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
