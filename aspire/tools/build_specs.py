@@ -68,6 +68,47 @@ CLIPS = {
         fixes={"-": None, "like@823": "like/"},
         notes=[[818.7, 821.6, "*AGE 11*", "r"]],
     ),
+    "07_kicked_out": dict(
+        style="v2",
+        segs=[[327.1, 331.4], [332.1, 354.9]],
+        hook=["SPEED GOT {r:KICKED OUT}", "OF SCHOOL AT {y:16}"],
+        colors={"FAME": "y", "NORMAL": "c", "TEENAGE": "c", "LIFE.": "c", "SCHOOL": "y", "16": "y",
+                "KICKED": "r", "OUT.": "r", "WEIRD,": "p", "FAMOUS": "y", "PERSON.": "y", "REGULAR": "g",
+                "KID,": "g", "ISOLATED.": "c", "NOBODY": "r", "FRIENDS": "g", "HERE.": "g"},
+        fixes={},
+        notes=[[337.2, 341.9, "*BACK TO SCHOOL AT 16*", "y"], [349.3, 351.55, "*FELT ISOLATED*", "c"]],
+    ),
+    "08_one_month_off": dict(
+        style="v2",
+        segs=[[394.2, 411.2], [488.5, 494.45], [495.5, 496.4]],
+        hook=["SPEED'S LONGEST BREAK", "FROM STREAMING? {r:1 MONTH}"],
+        colors={"DISCIPLINED.": "g", "FORGET": "r", "EVERY": "y", "DAY,": "y", "SINGLE": "y",
+                "TENNESSEE": "c", "GATLINBURG": "c", "FAMILY": "p", "TRIP.": "p", "SETUP": "g", "STREAM.": "g",
+                "LONGEST": "y", "BREAK": "y", "ONE": "r", "MONTH": "r", "CAREER.": "r", "13": "y", "CRAZY.": "p"},
+        fixes={"Galingburg": "Gatlinburg"},
+        notes=[[400.5, 403.0, "*STREAMED DAILY*", "y"], [404.4, 411.2, "*EVEN ON A FAMILY TRIP*", "c"],
+               [488.5, 491.6, "*IN HIS WHOLE CAREER*", "r"]],
+    ),
+    "09_fifa_not_money": dict(
+        style="v2",
+        segs=[[1672.1, 1685.6], [1689.6, 1690.95], [1694.7, 1699.75], [1709.6, 1719.8]],
+        hook=["SPEED CAN STREAM {g:FIFA GAMES}", "BUT IT'S {r:NOT ABOUT MONEY}"],
+        colors={"REACHED": "y", "CRAZY.": "r", "STREAM": "c", "GAMES?": "c", "WHAT?": "y", "CONTENT": "y",
+                "CREATOR": "y", "DREAM.": "g", "MONEY,": "r", "STREAMS.": "c", "FAR.": "y", "SATISFYING": "g",
+                "PEOPLE,": "g", "GOOD": "g", "CONTENT.": "g", "FIRST?": "p"},
+        fixes={"t": None, "-t": None, "-t?": None, "like,@1696.77": "like.../"},
+        notes=[[1679.9, 1681.4, "*FIFA x FOX x YOUTUBE*", "g"], [1709.6, 1714.0, "*NOT ABOUT THE MONEY*", "r"]],
+    ),
+    "10_not_scared": dict(
+        style="v2",
+        segs=[[3223.3, 3237.73], [3240.8, 3258.4]],
+        hook=["WHY SPEED ISN'T {r:SCARED}", "OF HIS BRAND {y:FAILING}"],
+        colors={"CONCERNED": "c", "WRONG,": "r", "CONSISTENT,": "y", "PERSISTENT.": "y", "SUCCESSFUL": "g",
+                "YEARS.": "c", "PREPARED": "g", "MENTAL": "p", "FAILING": "r", "STREAMS,": "r", "KEEP": "g",
+                "GOING,": "g", "GOOD": "g", "SCARED": "r", "NOTHING,": "r", "NOTHING": None},
+        fixes={},
+        notes=[[3235.5, 3237.6, "*READY TO WAIT YEARS*", "c"], [3254.4, 3258.4, "*ZERO FEAR*", "r"]],
+    ),
 }
 
 
@@ -88,7 +129,7 @@ def build(name, c):
             part = part.rstrip("/")
             words.append([a, b, part + (f"|{col}" if col else "") + ("/" if brk else "")])
     return {"source": "footage/speed_2160.mp4", "segs": c["segs"], "hook": c["hook"],
-            "words": words, "notes": c["notes"], "crop": c.get("crop", {})}
+            "words": words, "notes": c["notes"], "crop": c.get("crop", {}), "style": c.get("style", "v1")}
 
 
 if __name__ == "__main__":

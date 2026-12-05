@@ -69,3 +69,47 @@ Emma asks if Speed and Darren are different people. Nope, same person. He's been
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #funny #bark #fyp #foryou #viral`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #funny #reels #podcastclips #comedy`
 - YouTube Shorts: `@emmagrede #ishowspeed #funny #shorts`
+
+---
+
+# Batch 2 (v2 style)
+
+## 07_kicked_out.mp4
+**Title:** Speed Got Kicked Out Of School At 16 😳
+
+**Caption:**
+Emma asks how fame changed as he grew up. Speed says he never had a normal teenage life. He tried to go back to school at 16 while streaming and got kicked out. Everyone treated him like a famous person, not a regular kid, so he felt isolated. "I'm just trying to make friends here." Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #school #relatable #fyp #foryou #viral`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #school #reels #podcastclips #realtalk`
+- YouTube Shorts: `@emmagrede #ishowspeed #school #shorts`
+
+## 08_one_month_off.mp4
+**Title:** Speed's Longest Break From Streaming? Just 1 Month 🤯
+
+**Caption:**
+Speed says discipline is what people forget about streaming. He streamed every single day, no matter where he was. Even on a family trip to Gatlinburg, Tennessee, he brought his setup and still streamed. His longest break in his whole career? One month. Emma: "That is crazy." 🔥
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #discipline #streamer #grind #motivation #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #discipline #grind #motivation #reels #contentcreator`
+- YouTube Shorts: `@emmagrede #ishowspeed #discipline #motivation #shorts`
+
+## 09_fifa_not_money.mp4
+**Title:** Speed Can Stream FIFA Games… And He Wasn't Thinking About The Money ⚽
+
+**Caption:**
+When the broadcasters reached out, Speed says he went crazy: "I can stream games?!" He calls it the content creator dream. Emma asks if he was imagining all the money. Nope, he was thinking about the streams. He says that's how he got this far: not thinking about money, but about satisfying people and making good content. Watch the full conversation on YouTube.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #fifa #football #contentcreator #fyp #foryou #viral`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #fifa #football #contentcreator #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #fifa #football #shorts`
+
+## 10_not_scared.mp4
+**Title:** Why Speed Isn't Scared His Brand Could Fail 💪
+
+**Caption:**
+Emma asks what worries him most about his new business. Speed: nothing. Even if it goes wrong, he's so consistent and persistent it will work out, and he knows it might take years. After failing streams and tough moments, he learned one thing: just keep going and something good will happen. "I'm not really scared of nothing." 🙌
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #mindset #entrepreneur #motivation #fyp #foryou #success`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #mindset #entrepreneur #motivation #reels #business`
+- YouTube Shorts: `@emmagrede #ishowspeed #mindset #motivation #shorts`

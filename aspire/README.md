@@ -20,6 +20,15 @@
 | 04_after_the_stream | lonely in the hotel room after the stream | 29 s |
 | 05_rules | his rules to make it as a creator | 37 s |
 | 06_barking | barking since he was a kid, Darren and Speed are the same person | 27 s |
+| 07_kicked_out *(v2)* | kicked out of school at 16, felt isolated | 27 s |
+| 08_one_month_off *(v2)* | streams every day, longest break in his career is one month | 24 s |
+| 09_fifa_not_money *(v2)* | streaming FIFA games, thinking about content not money | 30 s |
+| 10_not_scared *(v2)* | not scared of his brand failing, just keep going | 32 s |
+
+**v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
+big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
+colour flashes / light leaks to our own **zoom punch + quick shake** on every cut, plus a slow push-in.
+Still less saturated than the reference. Set with `"style": "v2"` in a clip spec.
 
 Captions per platform: `CAPTIONS.md`.
 

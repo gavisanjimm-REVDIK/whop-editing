@@ -54,6 +54,21 @@ CAP_MAXW = 860
 HOOK_SIZE = 50
 HOOK_Y = 175
 NOTE_SIZE = 44
+GLOW_R, GLOW_A, WHITE_GLOW = 9, 0.75, 0.0
+STYLE = "v1"
+
+
+def apply_style(name):
+    """v1: first campaign look. v2: second reference look (narrow bold italic font,
+    big colour glow, dark bottom, vignette, grain) with our own zoom-punch transition."""
+    global FONT, FONT_I, CAP_SIZE, CAP_Y, HOOK_SIZE, HOOK_Y, NOTE_SIZE, GLOW_R, GLOW_A, WHITE_GLOW, STYLE
+    STYLE = name
+    if name == "v2":
+        FONT = FONT_I = os.path.join(HERE, "assets", "fonts", "BarlowSemiCondensed-ExtraBoldItalic.ttf")
+        CAP_SIZE, CAP_Y = 86, 1240
+        HOOK_SIZE, HOOK_Y = 70, 165
+        NOTE_SIZE = 62
+        GLOW_R, GLOW_A, WHITE_GLOW = 13, 1.0, 0.35
 
 
 # ---------------------------------------------------------------- text drawing
@@ -107,14 +122,16 @@ def draw_words(layer, words, font, cx, y, line_h, rises=None, maxw=CAP_MAXW, sha
             sd.text((ox, oy), t, font=f, fill=(0, 0, 0, 255))
             if glow and c != "w":
                 gd.text((ox, oy), t, font=f, fill=gcol + (255,))
+            elif glow and WHITE_GLOW:
+                gd.text((ox, oy), t, font=f, fill=(255, 255, 255, int(255 * WHITE_GLOW)))
             td.text((ox, oy), t, font=f, fill=fill + (255,))
             x += tw + space
     sh = shadow_l.filter(ImageFilter.GaussianBlur(shadow))
     sh = Image.alpha_composite(sh, sh)  # denser shadow
     layer.alpha_composite(sh)
     if glow:
-        g = glow_l.filter(ImageFilter.GaussianBlur(9))
-        a = g.getchannel("A").point(lambda v: int(v * 0.75))
+        g = glow_l.filter(ImageFilter.GaussianBlur(GLOW_R))
+        a = g.getchannel("A").point(lambda v: min(255, int(v * GLOW_A * (1.6 if STYLE == "v2" else 1))))
         g.putalpha(a)
         layer.alpha_composite(g)
     layer.alpha_composite(text_l)
@@ -123,6 +140,11 @@ def draw_words(layer, words, font, cx, y, line_h, rises=None, maxw=CAP_MAXW, sha
 
 def static_layer(hook_lines):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if STYLE == "v2":  # dark bottom so the subtitles pop
+        grad = np.zeros((H, W, 4), np.uint8)
+        ys = np.clip((np.arange(H) - H * 0.5) / (H * 0.5), 0, 1) ** 1.4
+        grad[..., 3] = (ys * 170).astype(np.uint8)[:, None]
+        img.alpha_composite(Image.fromarray(grad, "RGBA"))
     # ASPIRE logo, top right, clearly visible
     logo = Image.open(LOGO).convert("RGBA")
     lw = 250
@@ -139,8 +161,8 @@ def static_layer(hook_lines):
     # hook title
     font = ImageFont.truetype(FONT, HOOK_SIZE)
     for i, line in enumerate(hook_lines):
-        draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * int(HOOK_SIZE * 1.2),
-                   HOOK_SIZE * 1.2, maxw=1040, shadow=8)
+        lh = int(HOOK_SIZE * (1.05 if STYLE == "v2" else 1.2))
+        draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * lh, lh, maxw=1040, shadow=8)
     return img
 
 
@@ -353,6 +375,7 @@ def main():
     a = ap.parse_args()
 
     spec = json.load(open(a.spec))
+    apply_style(spec.get("style", "v1"))
     src = spec["source"]
     if not os.path.isabs(src):
         src = os.path.join(ROOT, src)
@@ -381,8 +404,17 @@ def main():
                 print(f"  shot {ss:8.2f}-{se:8.2f}  face x={cx:.2f}", file=sys.stderr)
                 inputs += ["-ss", f"{ss:.3f}", "-t", f"{se - ss:.3f}", "-i", src]
                 k = len(inputs) // 6 - 1
-                parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
-                             f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
+                if STYLE == "v2":
+                    # our transition: zoom punch + quick shake on every cut, then a slow push-in
+                    z = "(1+0.16*max(0,1-t/0.22)+0.012*min(t,4))"
+                    sk = "max(0,1-t/0.22)"
+                    parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},fps={FPS},"
+                                 f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
+                                 f"crop={W}:{H}:x='(in_w-out_w)/2+22*sin(t*75)*{sk}':y='(in_h-out_h)/2+12*cos(t*60)*{sk}',"
+                                 f"setsar=1[v{n}]")
+                else:
+                    parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
+                                 f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
                 vl += f"[v{n}]"
                 n += 1
             inputs += ["-ss", f"{s:.3f}", "-t", f"{e - s:.3f}", "-i", src]
@@ -393,8 +425,10 @@ def main():
         parts.append(f"{vl}concat=n={n}:v=1:a=0[cv]")
         parts.append(f"{al}concat=n={len(segs)}:v=0:a=1[ca]")
         fo = max(dur - 0.25, 0)
-        parts.append(f"[cv]eq=saturation={a.sat}:contrast=1.03:gamma=1.04,"
-                     f"unsharp=5:5:0.35,fade=t=in:st=0:d=0.15[g]")
+        look = (f"eq=saturation={a.sat}:contrast=1.07:gamma=1.0,vignette=angle=PI/4.2,"
+                "unsharp=5:5:0.35,noise=alls=5" if STYLE == "v2" else  # static grain (moving grain bloats files)
+                f"eq=saturation={a.sat}:contrast=1.03:gamma=1.04,unsharp=5:5:0.35")
+        parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
         parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
         parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
                      "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
@@ -407,7 +441,8 @@ def main():
         if a.preview:
             cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26"]
         else:
-            cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high"]
+            cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
+                    "-maxrate", "16M", "-bufsize", "32M"]
         cmd += ["-c:a", "aac", "-b:a", "192k", "-r", str(FPS), "-t", f"{dur:.3f}",
                 "-movflags", "+faststart", a.out]
         subprocess.run(cmd, check=True)
