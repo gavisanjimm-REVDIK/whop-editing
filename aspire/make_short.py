@@ -69,6 +69,11 @@ def apply_style(name):
         HOOK_SIZE, HOOK_Y = 70, 165
         NOTE_SIZE = 62
         GLOW_R, GLOW_A, WHITE_GLOW = 13, 1.0, 0.35
+    elif name == "v3":
+        # third reference: same font + same on-screen animation (see v3text.py)
+        CAP_SIZE, CAP_Y = 78, 940
+        HOOK_SIZE, HOOK_Y = 58, 165
+        NOTE_SIZE = 40
 
 
 # ---------------------------------------------------------------- text drawing
@@ -145,7 +150,17 @@ def static_layer(hook_lines):
         ys = np.clip((np.arange(H) - H * 0.5) / (H * 0.5), 0, 1) ** 1.4
         grad[..., 3] = (ys * 170).astype(np.uint8)[:, None]
         img.alpha_composite(Image.fromarray(grad, "RGBA"))
-    # ASPIRE logo, top right, clearly visible
+    logo_layer(img)
+    # hook title
+    font = ImageFont.truetype(FONT, HOOK_SIZE)
+    for i, line in enumerate(hook_lines):
+        lh = int(HOOK_SIZE * (1.05 if STYLE == "v2" else 1.2))
+        draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * lh, lh, maxw=1040, shadow=8)
+    return img
+
+
+def logo_layer(img):
+    """ASPIRE logo, top right, clearly visible"""
     logo = Image.open(LOGO).convert("RGBA")
     lw = 250
     logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
@@ -158,11 +173,14 @@ def static_layer(hook_lines):
     sh.putalpha(sh.getchannel("A").point(lambda v: int(v * 0.6)))
     img.alpha_composite(sh)
     img.alpha_composite(logo, (lx, ly))
-    # hook title
-    font = ImageFont.truetype(FONT, HOOK_SIZE)
+
+
+def static_layer_v3(hook_lines):
+    import v3text
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    logo_layer(img)
     for i, line in enumerate(hook_lines):
-        lh = int(HOOK_SIZE * (1.05 if STYLE == "v2" else 1.2))
-        draw_words(img, parse_markup(line), font, W / 2, HOOK_Y + i * lh, lh, maxw=1040, shadow=8)
+        v3text.draw_line(img, parse_markup(line), HOOK_SIZE, W / 2, HOOK_Y + i * int(HOOK_SIZE * 1.12))
     return img
 
 
@@ -192,6 +210,43 @@ def map_time(t, segs):
             return acc + min(max(t - s, 0), e - s)
         acc += e - s
     return None
+
+
+def clip_words(spec):
+    segs = spec["segs"]
+    words = []
+    for s, e, t in spec["words"]:
+        cs, ce = map_time(s, segs), map_time(e, segs)
+        if cs is None:
+            continue
+        words.append((cs, ce if ce is not None else cs + 0.3, t))
+    return words
+
+
+def clip_notes(spec):
+    segs = spec["segs"]
+    notes = []
+    for s, e, txt, col in spec.get("notes", []):
+        cs = map_time(s, segs)
+        if cs is None:
+            continue
+        # a note whose end falls in a cut-out gap stops at the end of its segment
+        seg_end = next(map_time(se_, segs) for ss_, se_ in segs if ss_ - 0.05 <= s <= se_ + 0.05)
+        ce = map_time(e, segs)
+        notes.append((cs, ce if ce is not None else seg_end, txt, col))
+    return notes
+
+
+def caption_chunks(spec, dur):
+    """v3: chunks [(start, end, [(t0, text, col), ...])] in clip time, plus notes"""
+    chunks = build_chunks(clip_words(spec), max_words=5, max_chars=24)
+    out = []
+    for i, ch in enumerate(chunks):
+        start = ch[0][0]
+        nxt = chunks[i + 1][0][0] if i + 1 < len(chunks) else dur
+        end = min(nxt, ch[-1][1] + 0.6, dur)
+        out.append((start, max(end, start + 0.2), [(w[0], w[2], w[3]) for w in ch]))
+    return out, clip_notes(spec)
 
 
 def caption_states(spec, dur):
@@ -234,6 +289,9 @@ def caption_states(spec, dur):
 
 def render_overlay(spec, dur, tmp):
     """Writes PNG states + an ffconcat list; returns the list path."""
+    if STYLE == "v3":
+        import v3text
+        return v3text.render_overlay(spec, dur, tmp, static_layer_v3(spec["hook"]), caption_chunks(spec, dur))
     base = static_layer(spec["hook"])
     font = ImageFont.truetype(FONT, CAP_SIZE)
     nfont = ImageFont.truetype(FONT_I, NOTE_SIZE)
@@ -313,6 +371,19 @@ def probe(path):
     return out["streams"][0]["width"], out["streams"][0]["height"]
 
 
+def refine_cut(src, t0, span, sw, sh, fps=24000 / 1001):
+    """exact time of a camera cut known to lie in (t0, t0+span]: the frame with the biggest change"""
+    aw, ah = 128, round(sh * 128 / sw)
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-ss", f"{t0 - 1 / fps:.3f}", "-i", src, "-t", f"{span + 2.5 / fps:.3f}",
+        "-vf", f"scale={aw}:{ah}", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, ah, aw).astype(np.float32)
+    if len(fr) < 2:
+        return t0 + span
+    k = int(np.argmax(np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2)))) + 1  # first frame of the new shot
+    return t0 - 1 / fps + (k - 0.3) / fps
+
+
 def analyse_shots(src, s, e, sw, sh):
     """Find camera cuts in [s,e] and the face x-centre (0..1) of each shot."""
     import cv2
@@ -343,12 +414,13 @@ def analyse_shots(src, s, e, sw, sh):
         else:
             faces.append(None)
     cuts.append(len(frames))
+    times = [s] + [refine_cut(src, s + (c - 1) * step, step, sw, sh) for c in cuts[1:-1]] + [e]
     shots = []
-    for a, b in zip(cuts, cuts[1:]):
+    for (a, b), ta, tb in zip(zip(cuts, cuts[1:]), times, times[1:]):
         fs = [f for f in faces[a:b] if f]
         cx = float(np.median([f[0] for f in fs])) if fs else None
         cy = float(np.median([f[1] for f in fs])) if fs else None
-        shots.append([s + a * step, s + b * step, cx, cy])
+        shots.append([ta, tb, cx, cy])
     shots[-1][1] = e
     # fill shots with no face from neighbours
     for i, sh_ in enumerate(shots):
@@ -412,6 +484,16 @@ def main():
                                  f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
                                  f"crop={W}:{H}:x='(in_w-out_w)/2+22*sin(t*75)*{sk}':y='(in_h-out_h)/2+12*cos(t*60)*{sk}',"
                                  f"setsar=1[v{n}]")
+                elif STYLE == "v3":
+                    # our transition: the new shot whips in from above (eased, motion-blurred),
+                    # then a slow push-in. The first shot just fades in.
+                    ease = "0" if n == 0 else "pow(max(0,1-t/0.2),2)"
+                    z = f"(1.04+0.14*{ease}+0.008*min(t,5))"
+                    mb = "" if n == 0 else ",tmix=frames=3:enable='lt(t,0.2)'"
+                    parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},fps={FPS},"
+                                 f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
+                                 f"crop={W}:{H}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*{ease})'{mb},"
+                                 f"setsar=1[v{n}]")
                 else:
                     parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
                                  f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
@@ -425,9 +507,14 @@ def main():
         parts.append(f"{vl}concat=n={n}:v=1:a=0[cv]")
         parts.append(f"{al}concat=n={len(segs)}:v=0:a=1[ca]")
         fo = max(dur - 0.25, 0)
-        look = (f"eq=saturation={a.sat}:contrast=1.07:gamma=1.0,vignette=angle=PI/4.2,"
-                "unsharp=5:5:0.35,noise=alls=5" if STYLE == "v2" else  # static grain (moving grain bloats files)
-                f"eq=saturation={a.sat}:contrast=1.03:gamma=1.04,unsharp=5:5:0.35")
+        if STYLE == "v2":  # static grain (moving grain bloats files)
+            look = (f"eq=saturation={a.sat}:contrast=1.07:gamma=1.0,vignette=angle=PI/4.2,"
+                    "unsharp=5:5:0.35,noise=alls=5")
+        elif STYLE == "v3":  # soft, slightly cool, gentle top/bottom darkening
+            look = (f"eq=saturation={a.sat}:contrast=1.05:gamma=0.98,"
+                    "colorbalance=bs=0.03:rh=-0.015,vignette=angle=PI/5,unsharp=5:5:0.3")
+        else:
+            look = f"eq=saturation={a.sat}:contrast=1.03:gamma=1.04,unsharp=5:5:0.35"
         parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
         parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
         parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
@@ -450,4 +537,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("make_short", sys.modules[__name__])  # v3text reads the live style settings
     sys.exit(main())

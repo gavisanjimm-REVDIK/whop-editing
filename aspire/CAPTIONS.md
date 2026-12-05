@@ -113,3 +113,47 @@ Emma asks what worries him most about his new business. Speed: nothing. Even if 
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #mindset #entrepreneur #motivation #fyp #foryou #success`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #mindset #entrepreneur #motivation #reels #business`
 - YouTube Shorts: `@emmagrede #ishowspeed #mindset #motivation #shorts`
+
+---
+
+# Batch 3 (v3 style)
+
+## 11_class_clown.mp4
+**Title:** Speed Was The Class Clown Who Wrote Jokes At Home 😂
+
+**Caption:**
+Emma asks where Speed got the confidence to just be himself on camera. He says he was always the kid who had to make the class laugh. He'd go home and make up jokes just to make the class laugh every 30 minutes. That went hand in hand with streaming: just him being him, talking to chat and making people laugh. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #classclown #funny #fyp #foryou #school`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #classclown #funny #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #funny #school #shorts`
+
+## 12_hundred_countries.mp4
+**Title:** Speed Has Been To 100+ Countries… Here's What It Taught Him 🌍
+
+**Caption:**
+Emma asks what Speed learned from spending so much time in other cultures. He's been to over 100 countries: rural spots, the most populated spots, villages, tribes, different religions, different food, different everything. His answer? It taught him to stay humble 🙏
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #travel #humble #worldtour #fyp #foryou #mindset`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #travel #humble #worldtour #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #travel #humble #shorts`
+
+## 13_discipline.mp4
+**Title:** Speed's Goal Is 100 Million Subscribers. Here's His Plan 📈
+
+**Caption:**
+Speed says he freestyles it, but he does have a goal: 100 million subscribers on YouTube, his first dream. How does he get there? Keep doing what he does now, because if he doesn't stop, the business doesn't stop. "It's not even motivation. It's just discipline. Discipline beats motivation." 💯 Watch the full conversation on YouTube.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #discipline #motivation #youtube #fyp #foryou #mindset`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #discipline #motivation #mindset #reels #contentcreator`
+- YouTube Shorts: `@emmagrede #ishowspeed #discipline #motivation #shorts`
+
+## 14_like_ronaldo.mp4
+**Title:** Speed Wants To Be Like Ronaldo For The Next Generation ⚽✨
+
+**Caption:**
+Emma asks what Speed still aspires to be. He wants to be someone who always takes the first step, somebody like Ronaldo: disciplined and hardworking. He loves to explore, the grind and the play, and he wants kids to look up to him and be inspired, so they can inspire other kids. "I wanna be an aspiration, just like Aspire with Emma Grede." 🫶
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #ronaldo #cr7 #inspiration #fyp #foryou #football`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #ronaldo #inspiration #football #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #ronaldo #inspiration #shorts`
