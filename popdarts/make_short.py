@@ -44,6 +44,7 @@ FONTS = os.path.join(ROOT, "assets", "fonts")
 F_BLACK = os.path.join(FONTS, "Montserrat-Black.otf")
 F_XBOLD = os.path.join(FONTS, "Montserrat-ExtraBold.otf")
 F_BOLD = os.path.join(FONTS, "Montserrat-Bold.otf")
+F_COND = os.path.join(FONTS, "BebasNeue-Bold.otf")
 EMOJI = "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"
 F_VCR = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"  # has ◀ ▶
 
@@ -53,8 +54,12 @@ GREEN = (38, 178, 52)
 WHITE = (255, 255, 255)
 YELLOW = (255, 230, 0)
 LIME = (120, 255, 60)
+BLUE = (60, 140, 255)
+ORANGE = (255, 140, 30)
+PURPLE = (190, 110, 255)
+XRED = (255, 45, 45)
 COLORS = {"black": BLACK, "red": RED, "green": GREEN, "white": WHITE,
-          "yellow": YELLOW, "lime": LIME}
+          "yellow": YELLOW, "lime": LIME, "blue": BLUE, "orange": ORANGE, "purple": PURPLE, "xred": XRED}
 
 
 # ---------------------------------------------------------------- text helpers
@@ -266,6 +271,13 @@ def render_box(src, seg, i, n):
         a = amp * math.exp(-decay * sec)
         cx += a * math.sin(2 * math.pi * 13 * sec) / z
         cy += a * math.cos(2 * math.pi * 11 * sec + 1.3) / z
+    bb = seg.get("blurband")
+    if bb:  # smear + darken source rows (hides the reels' burned-in hook text)
+        a_, b_ = bb
+        src = src.copy()
+        lo = max(0, a_ - 40)
+        bl = cv2.GaussianBlur(src[lo:b_ + 40], (0, 0), 28)
+        src[a_:b_] = (bl[a_ - lo:b_ - lo] * 0.5).astype(np.uint8)
     sh_h, sw_w = src.shape[:2]
     cw, ch = BOX_W / z, BOX_H / z
     ymin = seg.get("ymin", 0)
@@ -347,8 +359,24 @@ def make_overlay(ov):
     if kind == "osd":  # VCR on-screen display, top-left of the box
         im = render_rich([(ov["text"], "white")], ov.get("size", 58), font=F_VCR, stroke=4)
         return im, (40 + im.width / 2, BOX_Y + 60 + im.height / 2)
-    if kind == "ring":
+    if kind in ("ring", "alert"):
         return None, None
+    if kind == "hook":  # 2-line hook, colored key words
+        lines = [render_rich(ln, ov.get("size", 70), font=F_BLACK, stroke=6) for ln in ov["lines"]]
+        lines = [fit_width(l, W - 70) for l in lines]
+        gap = 8
+        im = Image.new("RGBA", (max(l.width for l in lines), sum(l.height for l in lines) + gap * (len(lines) - 1)))
+        y = 0
+        for l in lines:
+            im.alpha_composite(l, ((im.width - l.width) // 2, y))
+            y += l.height + gap
+        return im, ov.get("pos", (540, 430))
+    if kind == "mid":  # context word(s) on the table, like a spoken aside
+        im = render_rich(ov["runs"], ov.get("size", 64), font=F_BLACK, stroke=6)
+        return fit_width(im, W - 80), ov.get("pos", (540, 1300))
+    if kind == "tag":  # small label pinned to a point in the footage
+        im = render_rich(ov["runs"], ov.get("size", 44), font=F_BLACK, stroke=5)
+        return im, None
     raise ValueError(kind)
 
 
@@ -418,6 +446,24 @@ def draw_ring(img, ov, tr, dt):
         paste_center(img, lab, (lx, cy))
 
 
+def src_to_canvas(pt, tr):
+    z, x0, y0 = tr
+    return (pt[0] - x0) * z, (pt[1] - y0) * z + BOX_Y
+
+
+def draw_alert(img, ov, tr, dt):
+    """Red circle with a '!' above it, pinned to a source point (reaction call-out)."""
+    cx, cy = src_to_canvas(ov["at"], tr)
+    r = ov.get("r", 60) * tr[0] * (1 + 0.05 * math.sin(dt * 2 * math.pi * 2.5))
+    r *= 0.5 + 0.5 * min(1.0, dt / 0.15)
+    d = ImageDraw.Draw(img)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(0, 0, 0, 110), width=11)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=XRED + (255,), width=7)
+    ex = ov.setdefault("_ex", render_rich([("!", "xred")], 70, font=F_BLACK, stroke=5, stroke_fill=WHITE))
+    bob = 6 * math.sin(dt * 2 * math.pi * 2.5)
+    paste_center(img, ex, (cx, cy - r - ex.height / 2 - 6 + bob), pop_scale(dt))
+
+
 def paste_center(frame_img, im, pos, scale=1.0, alpha=1.0):
     if scale != 1.0:
         im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.BILINEAR)
@@ -427,6 +473,78 @@ def paste_center(frame_img, im, pos, scale=1.0, alpha=1.0):
         im.putalpha(a)
     x, y = round(pos[0] - im.width / 2), round(pos[1] - im.height / 2)
     frame_img.alpha_composite(im, (x, y))
+
+
+# ---------------------------------------------------------------- full-screen layout extras
+class FullLayout:
+    """Full-bleed 9:16 look: dark top gradient, light-line reveal of the top CTA, light snow."""
+
+    def __init__(self, clip):
+        self.hook_until = clip.get("hook_until", 2.8)
+        f = ImageFont.truetype(F_COND, 70)
+        txt = "GET POPDARTS FOR CHRISTMAS"
+        tw = math.ceil(f.getlength(txt))
+        self.cta_y = 170
+        pad = 40
+        self.cta = Image.new("RGBA", (tw + 2 * pad, 110), (0, 0, 0, 0))
+        ImageDraw.Draw(self.cta).text((pad, 18), txt, font=f, fill=(238, 238, 238, 255))
+        from PIL import ImageFilter
+        sh = Image.new("RGBA", self.cta.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((pad + 3, 21), txt, font=f, fill=(0, 0, 0, 200))
+        self.cta_shadow = sh.filter(ImageFilter.GaussianBlur(3))
+        gl = Image.new("RGBA", self.cta.size, (0, 0, 0, 0))
+        ImageDraw.Draw(gl).text((pad, 18), txt, font=f, fill=(60, 255, 120, 255))
+        self.cta_glow = gl.filter(ImageFilter.GaussianBlur(9))
+        self.line_w = tw + 120
+        rng = np.random.default_rng(11)
+        self.snow = [(rng.uniform(0, W), rng.uniform(0, 420), rng.uniform(40, 110), rng.uniform(1.5, 3.5),
+                      rng.uniform(0, 6.28)) for _ in range(40)]
+        y = np.arange(H, dtype=np.float32)
+        self.grad_hook = np.clip(1 - y / 680, 0, 1)[:, None, None] ** 1.3 * 0.82
+        self.grad_main = np.clip(1 - y / 360, 0, 1)[:, None, None] ** 1.5 * 0.6
+
+    def shade(self, frame, t):
+        k = min(1.0, max(0.0, (t - self.hook_until) / 0.3))
+        g = self.grad_hook * (1 - k) + self.grad_main * k
+        return (frame.astype(np.float32) * (1 - g)).astype(np.uint8)
+
+    def draw(self, img, t):
+        d = ImageDraw.Draw(img)
+        for x, y0, v, r, ph in self.snow:  # light snow in the top band
+            y = (y0 + v * t) % 420
+            x2 = x + 14 * math.sin(t * 1.3 + ph)
+            a = int(170 * (1 - y / 420))
+            d.ellipse((x2 - r, y - r, x2 + r, y + r), fill=(255, 255, 255, a))
+        cx, cy = W / 2, self.cta_y
+        gold = (255, 205, 80)
+        if t < 1.7:  # light-line reveal
+            # dot
+            dr = 10 * min(1.0, t / 0.2)
+            line = min(1.0, max(0.0, (t - 0.15) / 0.35)) * self.line_w / 2
+            fade = 1.0 if t < 1.1 else max(0.0, 1 - (t - 1.1) / 0.6)
+            ly = cy + 52
+            for w_, a_ in ((14, 50), (8, 110), (3, 255)):
+                col = gold + (int(a_ * fade),)
+                if line > 0:
+                    d.line((cx - line, ly, cx + line, ly), fill=col, width=w_)
+                d.ellipse((cx - dr - w_ / 2, ly - dr - w_ / 2, cx + dr + w_ / 2, ly + dr + w_ / 2), fill=col)
+            reveal = min(1.0, max(0.0, (t - 0.4) / 0.45))
+            if reveal > 0:
+                wv = int(self.cta.width * reveal)
+                x0 = (self.cta.width - wv) // 2
+                box = (x0, 0, x0 + wv, self.cta.height)
+                pos = (int(cx - self.cta.width / 2) + x0, int(cy - self.cta.height / 2))
+                glow_a = 1.0 if t < 1.0 else max(0.0, 1 - (t - 1.0) / 0.7)
+                if glow_a > 0:
+                    g = self.cta_glow.crop(box)
+                    g.putalpha(g.getchannel("A").point(lambda p: int(p * glow_a)))
+                    img.alpha_composite(g, pos)
+                img.alpha_composite(self.cta_shadow.crop(box), pos)
+                img.alpha_composite(self.cta.crop(box), pos)
+        else:
+            pos = (int(cx - self.cta.width / 2), int(cy - self.cta.height / 2))
+            img.alpha_composite(self.cta_shadow, pos)
+            img.alpha_composite(self.cta, pos)
 
 
 # ---------------------------------------------------------------- audio
@@ -519,7 +637,12 @@ def write_wav(path, a):
 
 # ---------------------------------------------------------------- main render
 def render(clip_name, out_path, sfx_level=0.28, preview=False):
+    global BOX_Y, BOX_H, _vig
     clip = CLIPS[clip_name]
+    full = clip.get("layout") == "full"
+    BOX_Y, BOX_H = (0, H) if full else (240, 1440)
+    _vig = None
+    sfx_level = clip.get("sfx_level", sfx_level)
     footage = {k: os.path.join(ROOT, v) for k, v in SOURCES.items()}
     for k, p in footage.items():
         if not os.path.exists(p):
@@ -551,9 +674,9 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
     # caption pops
     for s, f0 in zip(segs, starts):
         for ov in s.get("overlays", []):
-            if ov.get("kind", "cap") in ("cap", "narr") and ov.get("pop_sfx", True):
+            if ov.get("kind", "cap") in ("cap", "narr", "mid", "tag") and ov.get("pop_sfx", True):
                 j = round((f0 / FPS + ov["t"]) * SR)
-                y = sfx("pop", 0.12, level=ov.get("pop_level", 0.35 if ov.get("kind", "cap") == "cap" else 0.2))
+                y = sfx("pop", 0.12, level=ov.get("pop_level", 0.35 if ov.get("kind", "cap") in ("cap", "mid") else 0.2))
                 fx_track[j:j + len(y)] += y[:len(fx_track) - j]
     mix = track[:n_samples] + fx_track[:n_samples] * sfx_level / max(1e-6, np.abs(fx_track).max())
     peak = np.abs(mix).max()
@@ -568,9 +691,10 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
             t0 = f0 / FPS + ov["t"]
             timed.append((t0, t0 + ov["d"], im, pos, ov.get("pop", True), ov))
     corner = corner_cta(clip["corner_cta"])
-    corner_pos = (24 + corner.width / 2, BOX_Y + BOX_H - 24 - corner.height / 2)
+    corner_pos = (24 + corner.width / 2, (1570 if full else BOX_Y + BOX_H - 24) - corner.height / 2)
 
-    base = build_base(clip)
+    base = np.zeros((H, W, 3), np.uint8) if full else build_base(clip)
+    fl = FullLayout(clip) if full else None
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, "a.wav")
@@ -589,12 +713,21 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
                 tabs = (f0 + i) / FPS
                 frame = base.copy()
                 frame[BOX_Y:BOX_Y + BOX_H], tr = render_box(fr, s, i, n)
+                if fl:
+                    frame = fl.shade(frame, tabs)
                 img = Image.fromarray(frame).convert("RGBA")
+                if fl:
+                    fl.draw(img, tabs)
                 paste_center(img, corner, corner_pos)
                 for t0, t1, im, pos, pop, ov in timed:
                     if t0 <= tabs < t1 and ov.get("kind") == "ring":
                         draw_ring(img, ov, tr, tabs - t0)
+                    if t0 <= tabs < t1 and ov.get("kind") == "alert":
+                        draw_alert(img, ov, tr, tabs - t0)
                 for t0, t1, im, pos, pop, ov in timed:
+                    if t0 <= tabs < t1 and ov.get("kind") == "tag":
+                        cx, cy = src_to_canvas(ov["at"], tr)
+                        pos = (cx + ov.get("dx", 0), cy + ov.get("dy", 0))
                     if t0 <= tabs < t1 and im is not None:
                         sc = pop_scale(tabs - t0) if pop else 1.0
                         al = 1.0 if t1 - tabs > 0.08 else max(0.0, (t1 - tabs) / 0.08)
@@ -617,7 +750,7 @@ def main():
     a = ap.parse_args()
     if a.list or not a.clip:
         for k, c in CLIPS.items():
-            print(k, "-", "".join(r[0] for r in c["title"]))
+            print(k, "-", c.get("name") or "".join(r[0] for r in c["title"]))
         return
     render(a.clip, a.out or os.path.join(ROOT, "out", "popdarts", f"{a.clip}.mp4"), a.sfx_level, a.preview)
 

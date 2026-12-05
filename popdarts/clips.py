@@ -228,3 +228,9 @@ CLIPS = {
         ],
     ),
 }
+
+
+# set 2: full-screen style
+from clips_full import FULL_CLIPS  # noqa: E402
+
+CLIPS.update(FULL_CLIPS)

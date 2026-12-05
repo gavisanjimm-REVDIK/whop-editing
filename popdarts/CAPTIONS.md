@@ -27,3 +27,30 @@ Red got close… then Blue did THIS 😳 A fan ripped his shirt off 💀 Give th
 STICK or MISS? 🤔 Comment your guess before it lands 👇 Add Popdarts to your Christmas list 🎁
 
 #popdarts #stickormiss #familygames #christmasgift #famous #shorts
+
+---
+# Set 2 – full-screen style
+
+## out/popdarts/04_red_vs_blue.mp4
+**Title:** Red Got Close… Blue Had Other Plans 🎯
+
+**Caption:**
+Red got close 😬 Blue answered with a T-nobber 🎯 $25,000 on the line. Give the gift of Popdarts this Christmas 🎄
+
+#popdarts #tnobber #redvsblue #christmasgift #famous #shorts
+
+## out/popdarts/05_crowd_lost_it.mp4
+**Title:** He Hit This With $25,000 On The Line 😱
+
+**Caption:**
+$25,000 on the line… watch the wobble 😱 The whole room lost it. Shop Popdarts this Christmas 🎯
+
+#popdarts #tnobber #clutch #partygames #famous #shorts
+
+## out/popdarts/06_twice.mp4
+**Title:** It Happened TWICE 😳🎯
+
+**Caption:**
+One T-nobber wasn't enough 😳 Then it happened AGAIN 🤯 Popdarts for Christmas 🎁
+
+#popdarts #tnobber #crowdreaction #familygames #famous #shorts
