@@ -274,6 +274,45 @@ BIG_Y = 715        # big money / name text (centre)
 LOW_BOTTOM = 1064  # italic lower text block is bottom-anchored here
 LABEL_Y = 995      # red *TREVOR LAWRENCE* label (centre)
 
+TOP_Y = 92         # speed-style *action* text at the top of the box
+BOT_Y = 985        # speed-style *action* text under the captions
+
+
+def styled(text, tok, preset, size, base_font, italic=False):
+    """One-line text in a TEXT_STYLE_GUIDE preset (back glow + core composited, tight crop)."""
+    from styletext import word_image
+    if italic and "italic" not in tok:
+        tok = tok + ":italic"
+    wi = word_image(text, tok, preset, size, base_font)
+    im = wi["back"].copy()
+    im.alpha_composite(wi["core"])
+    bb = im.getchannel("A").point(lambda v: 255 if v > 6 else 0).getbbox()
+    return im.crop(bb) if bb else im
+
+
+def fade_im(im, k):
+    im = im.copy()
+    a = np.asarray(im.getchannel("A"), np.float32) * max(0.0, min(1.0, k))
+    im.putalpha(Image.fromarray(a.astype(np.uint8)))
+    return im
+
+
+def glow_sticker(im, col):
+    """Emoji with the soft coloured glow + dark shadow seen in the speed-edit refs."""
+    pad = 60
+    a = Image.new("L", (im.width + 2 * pad, im.height + 2 * pad), 0)
+    a.paste(im.getchannel("A"), (pad, pad))
+    out = Image.new("RGBA", a.size, (0, 0, 0, 0))
+    sh = a.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.55))
+    out.paste(Image.new("RGBA", a.size, (0, 0, 0, 255)), (0, 8), sh)
+    g = a.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(255, int(v * 0.95)))
+    gl = Image.new("RGBA", a.size, col + (255,))
+    gl.putalpha(g)
+    out.alpha_composite(gl)
+    out.alpha_composite(im, (pad, pad))
+    return out
+
+
 FLICK_OUT, FLICK_IN, FLICK_DIST, FLICK_BLUR = 0.10, 0.14, 0.45, 110
 
 
@@ -328,6 +367,11 @@ def render(spec, out_path, preview=False):
         for o in spec.get("caption_add", []):
             caps.append((o[0], o[1], o[2], o[3] if len(o) > 3 else (255, 255, 255)))
     cap_cache = {}
+    speed = spec.get("style") == "speed"
+    if speed:  # TEXT_STYLE_GUIDE phrase captions replace the one-word captions
+        from captions import build_captions
+        caps = []
+        pcaps = build_captions(spec, tl, load_words(spec["src"])) if spec.get("captions", True) else []
 
     def cap_img(txt, col):
         k = (txt, col)
@@ -361,6 +405,10 @@ def render(spec, out_path, preview=False):
             sil = Image.new("RGBA", im.size, (255, 255, 255, 255))
             sil.putalpha(im.getchannel("A"))
             ov["sil"] = sil
+        elif k == "trevor" and speed:
+            ov["label"] = styled(ov.get("text", "*TREVOR LAWRENCE*"), "red_outline", "vipfx_text_stroke",
+                                 ov.get("size", 64), "lemon")
+            ov["arrow"] = curved_arrow(ov["tip"], ov.get("len", 250), ov.get("side", "left"))
         elif k == "trevor":
             ov["label"] = text_img(ov.get("text", "*TREVOR LAWRENCE*"), ov.get("size", 70), fill=(236, 28, 44),
                                    stroke=5, stroke_fill=(255, 255, 255), outer=2, outer_fill=(30, 0, 0),
@@ -368,6 +416,15 @@ def render(spec, out_path, preview=False):
             ov["arrow"] = curved_arrow(ov["tip"], ov.get("len", 250), ov.get("side", "left"))
         elif k == "split_arrows":
             ov["arrows"] = [straight_arrow(a, b) for a, b in ov["arrows"]]
+        elif k == "action" and speed:
+            ov["subs"] = {}
+        elif k == "bigtext" and speed:
+            ov["img"] = styled(ov["text"], ov.get("tok", "green"), ov.get("preset", "vipfx_text_money"),
+                               ov.get("size", 92), ov.get("font", "lemon"))
+        elif k == "lowtext" and speed:
+            toks = ov.get("toks", ["white:italic", "yellow:italic"])
+            ov["imgs"] = [styled(l, toks[min(i, len(toks) - 1)], "se_text1", ov.get("size", 52), "mont")
+                          for i, l in enumerate(ov["text"].split("\n"))]
         elif k == "action":
             ov["img"] = text_img(ov["text"], ov.get("size", 62), fill=ov.get("color", (80, 235, 85)), stroke=7,
                                  italic=ov.get("italic", False), shadow=(0, 5, 150, 4))
@@ -384,6 +441,8 @@ def render(spec, out_path, preview=False):
             ov["img"] = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
         elif k == "emojichar":
             ov["img"] = emoji_img(ov["char"], ov.get("size", 200))
+            if speed and ov.get("glow", True):
+                ov["img"] = glow_sticker(ov["img"], ov.get("glow_color", (255, 196, 40)))
         elif k == "money":
             n = int(round((ov["t1"] - ov["t0"]) * FPS)) + 2
             ov["reader"] = None
@@ -421,8 +480,8 @@ def render(spec, out_path, preview=False):
             if reader:
                 reader.close()
             n = int(round((seg["t1"] - seg["t0"]) * FPS)) + 3
-            speed = seg.get("speed", 1.0)
-            vf_seg = GRADE + (f",setpts=PTS/{speed}" if speed != 1.0 else "")
+            spd = seg.get("speed", 1.0)
+            vf_seg = GRADE + (f",setpts=PTS/{spd}" if spd != 1.0 else "")
             reader = SegReader(src, seg["in"], n, vf=vf_seg)
             cur_seg = seg
         frame = reader.read()
@@ -548,25 +607,58 @@ def render(spec, out_path, preview=False):
             if lt < 0.1:
                 s2 = 0.8 + 2 * lt
                 lab = lab.resize((round(lab.width * s2), round(lab.height * s2)), Image.BICUBIC)
-            _paste(boxa, lab, (BOX - lab.width) // 2, int(LABEL_Y - lab.height / 2))
+            _paste(boxa, lab, (BOX - lab.width) // 2, int((1030 if speed else LABEL_Y) - lab.height / 2))
 
         # -- texts
         acts = active("action", t)
         for o in acts:
+            if speed:
+                lt = t - o["t0"]
+                txt = o["text"]
+                n = len(txt) if lt >= o.get("type_dur", min(0.45, 0.03 * len(txt))) else \
+                    max(1, int(len(txt) * lt / o.get("type_dur", min(0.45, 0.03 * len(txt)))) + 1)
+                if n not in o["subs"]:
+                    o["subs"][n] = styled(txt[:n], o.get("tok", "white"), o.get("preset", "se_text5"),
+                                          o.get("size", 62), "poppins", italic=True)
+                im = o["subs"][n]
+                full = o["subs"].get(len(txt))
+                if full is None:
+                    full = o["subs"][len(txt)] = styled(txt, o.get("tok", "white"), o.get("preset", "se_text5"),
+                                                        o.get("size", 62), "poppins", italic=True)
+                rem = o["t1"] - t
+                if rem < 0.12:
+                    im = fade_im(im, rem / 0.12)
+                y = {"top": TOP_Y, "bottom": BOT_Y}.get(o.get("pos", "cap"), CAP_Y)
+                _paste(boxa, im, (BOX - full.width) // 2, int(y - full.height / 2))
+                continue
             im = o["img"]
             _paste(boxa, im, (BOX - im.width) // 2, int(CAP_Y - im.height / 2))
         for o in active("bigtext", t):
             lt = t - o["t0"]
             im = o["img"]
-            s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
+            if speed:
+                from styletext import preset_enter
+                s2, _ = preset_enter(o.get("preset", "vipfx_text_money"), lt, o["t1"] - o["t0"])
+            else:
+                s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
             im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
             _paste(boxa, im, (BOX - im.width) // 2, int(BIG_Y - im.height / 2))
         for o in active("lowtext", t):
             y = LOW_BOTTOM - sum(im.height + 4 for im in o["imgs"]) + 4
+            step = 4
+            if o.get("cy"):  # glow padding makes the images tall: overlap them so the lines read as one block
+                step = -40
+                y = int(o["cy"] - (sum(im.height for im in o["imgs"]) + step * (len(o["imgs"]) - 1)) / 2)
             for im in o["imgs"]:
                 _paste(boxa, im, (BOX - im.width) // 2, y)
-                y += im.height + 4
-        if not acts:  # *action* text takes the caption slot while it is up
+                y += im.height + step
+        if speed and not any(o.get("pos", "cap") == "cap" for o in acts):
+            cur = [c for c in pcaps if c.t0 <= t < c.t1]
+            if cur:
+                c = cur[-1]
+                im, fx, fy, cy = c.frame(t)
+                _paste(boxa, im, int((BOX - im.width) / 2 + fx), int(CAP_Y - cy + fy))
+        if not acts and not speed:  # *action* text takes the caption slot while it is up
             for (a, b, txt, col) in caps:
                 if a <= t < b:
                     im = cap_img(txt, col)

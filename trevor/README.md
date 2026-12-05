@@ -83,3 +83,14 @@ Each edit is a spec in `specs.py`:
   - Opens on the reference split-screen: asker on top, Trevor below, red arrows aimed at their faces.
   - A hook question sits under the faces.
   - A riser plays under the first sentence.
+
+## Batch 4 (v14-v17): speed-edit text style
+Specs with `style="speed"` use `styletext.py` + `captions.py` (from TEXT_STYLE_GUIDE.md and the 4 preset sheets):
+- phrase captions (max 6 words, 2 lines, ~18 chars/line, 76 px) that build word by word on the spoken frame;
+  every caption takes the next preset in the a7 order (vipfx / poori / se) with its glow, bevel, stroke, shine and entrance curve
+- base font Montserrat ExtraBold, every 4th caption in LEMON MILK Bold; key words (`keys` in the spec) get a colour and
+  optional font switch (`:italic:poppins`, `:poppinsblack`, `:montblack`, `:lemon`)
+- `*action*` text is typed on in Poppins ExtraBold Italic at the top / bottom of the box; emojis get a soft glow
+- hook text sits on the top panel of the split screen so it never covers faces or captions
+Fonts expected in `$TL_WORK/fonts`: Montserrat (variable), Poppins ExtraBold / ExtraBoldItalic / BlackItalic (Google Fonts),
+LEMON MILK Bold / BoldItalic (marsnev, free for personal use; donation for commercial use).

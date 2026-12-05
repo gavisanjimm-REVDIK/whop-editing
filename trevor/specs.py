@@ -589,3 +589,181 @@ def v13():
 
 
 SPECS.update({"v10": v10, "v11": v11, "v12": v12, "v13": v13})
+
+
+# =========================================================================== batch 4 (v14-v17)
+# Speed-edit text style (TEXT_STYLE_GUIDE.md): phrase captions that build word by word, a new preset per
+# caption, glowing key words, typed *action* text (Poppins ExtraBold Italic), glowing emojis.
+# Same rules as batch 3: split-screen hook, cuts / flicks only at sentence ends, every line finishes.
+SPEED = dict(style="speed", transition="flick")
+EMO_Y = (540, 625)  # emoji spot: under the chin, above the captions
+
+
+def hook4(text, t1):
+    """Split-screen hook for the speed style: sits on the shirts of the top panel, clear of faces and captions."""
+    return {"type": "lowtext", "text": text, "t0": 0.25, "t1": t1, "cy": 410, "size": 50}
+
+
+def act(text, t0, t1, pos="top", tok="white", **kw):
+    d = {"type": "action", "text": text, "t0": t0, "t1": t1, "pos": pos, "tok": tok}
+    d.update(kw)
+    return d
+
+
+# --------------------------------------------------------------------------- V14 Traveling Trevors: "whack" -> "funny"
+def v14():
+    LW, TL, RW = (420, 470), (1000, 420), (1560, 470)
+    TREV = F(*TL, 760)
+    segs = [
+        S(59.40, 63.05, split=split2(RW, TL)),
+        S(64.15, 66.62, crop=TREV, crop_end=F(*TL, 680)),
+        S(77.85, 83.65, crop=F(*TL, 900), crop_end=F(*TL, 620), ease="linear"),
+        S(90.80, 98.45, crop=F(1280, 450, 1000), crop_end=F(*TL, 720)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(63.05), RW, TL),
+        hook4("*Trevor's HONEST opinion\non the Traveling Trevors*", o(63.05)),
+        dict(trev(TL, TREV), t0=o(64.15), t1=o(65.60)),
+        act("*THE FIRST VIDEO*", o(77.90), o(80.00)),
+        {"type": "flash", "color": "red", "t0": o(83.08), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F480", "t0": o(83.08), "t1": o(83.65), "size": 170, "pos": EMO_Y},
+        act("*THE SECOND VIDEO*", o(91.76), o(93.40)),
+        {"type": "flash", "color": "green", "t0": o(97.94), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F602", "t0": o(97.94), "t1": o(98.45), "size": 170, "pos": EMO_Y},
+        act("*W TRAVELING TREVORS*", o(97.94), o(98.45), pos="bottom", tok="green"),
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_typing.mp3", o(77.90), -14, 0.5),
+        sfx("sfx_fah.mp3", o(83.06), -9),
+        sfx("sfx_typing.mp3", o(91.76), -14, 0.5),
+        sfx("sfx_correct.mp3", o(97.92), -9),
+    ]
+    return dict(name="v14_traveling_trevors_whack_to_funny", src="06_traveling_trevors", segments=segs, overlays=ov,
+                sfx=fx, title=["Trevor Lawrence's HONEST take", "on the Traveling Trevors"],
+                word_fix={"traveling": "Traveling", "Trevor's.": "Trevors."},
+                keys={"TRAVELING": "yellow:italic:poppins", "TREVORS": "yellow:italic:poppins", "VIDEOS": "yellow:montblack",
+                      "FOLLOW": "cyan", "FIRST": "cyan:lemon", "WHACK": "red_outline:lemon", "SECOND": "green:lemon",
+                      "FUNNY": "green:italic:poppins", "PLAYING": "yellow"},
+                music={"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V15 National Treasures rip -> Dan Marino
+def v15():
+    ST, TL, RW = (760, 220), (1000, 430), (1400, 460)
+    HANDS = (1000, 610, 900)
+    TWO = (1200, 620, 1000)
+    segs = [
+        S(50.55, 54.45, split=split2(ST, TL)),
+        S(55.40, 59.95, crop=HANDS, crop_end=(1000, 600, 780)),
+        S(61.95, 64.35, crop=TWO),
+        S(64.70, 66.75, crop=(1200, 630, 900)),
+        S(66.90, 71.45, crop=TWO, crop_end=(1200, 600, 820)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(54.45), ST, TL),
+        hook4("*Ripping NATIONAL TREASURES\nwith Trevor Lawrence*", o(54.45)),
+        dict(trev(TL, HANDS), t0=o(55.40), t1=o(56.90)),
+        {"type": "emojichar", "char": "\U0001F633", "t0": o(59.54), "t1": o(59.95), "size": 160, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(62.06), "dur": 0.2},
+        {"type": "bigtext", "text": "DAN MARINO", "tok": "#24eeff", "t0": o(62.06), "t1": o(62.90)},
+        {"type": "emojichar", "char": "\U0001F410", "t0": o(65.26), "t1": o(66.75), "size": 170, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(67.56), "dur": 0.2},
+        act("*CANNON ARM*", o(67.56), o(71.45), pos="top", tok="yellow"),
+        {"type": "emojichar", "char": "\U0001F525", "t0": o(68.66), "t1": o(71.45), "size": 170, "pos": EMO_Y},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_shock.mp3", o(59.52), -11),
+        sfx("sfx_ding.mp3", o(62.04), -10, 1.2),
+        sfx("sfx_correct.mp3", o(67.54), -9),
+    ]
+    return dict(name="v15_national_treasures_dan_marino", src="16_national_treasures", segments=segs, overlays=ov,
+                sfx=fx, title=["Ripping National Treasures", "with Trevor Lawrence"],
+                keys={"ROOKIE": "green:italic:poppins", "ATWATER": "yellow", "TREVOR": "yellow:italic:poppins",
+                      "ALEXANDER": "cyan", "GOD": "red_outline:lemon", "MARINO": "cyan:lemon", "TIME": "yellow",
+                      "TOP": "green:lemon", "10": "green:lemon", "SLING": "yellow:italic:poppinsblack",
+                      "RIP": "red_outline:lemon"},
+                caption_add=[], music={"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V16 Dream golf foursome -> Tiger
+def v16():
+    LW, TL, RW = (430, 470), (1000, 420), (1560, 470)
+    TREV = F(*TL, 760)
+    segs = [
+        S(11.20, 13.95, split=split2(RW, TL)),
+        S(17.05, 19.90, crop=F(*TL, 900), crop_end=F(*TL, 800)),
+        S(23.60, 28.60, crop=TREV, crop_end=F(*TL, 660)),
+        S(45.05, 53.70, crop=F(*TL, 880), crop_end=F(*TL, 600), ease="linear"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(13.95), RW, TL),
+        hook4("*Trevor Lawrence's DREAM\ngolf foursome?*", o(13.95)),
+        act("*TREVOR THINKING*", o(17.10), o(19.90)),
+        dict(trev(TL, TREV), t0=o(23.60), t1=o(25.00)),
+        {"type": "emojichar", "char": "\U0001F914", "t0": o(26.48), "t1": o(28.60), "size": 160, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(48.02), "dur": 0.2},
+        {"type": "emojichar", "char": "⛳", "t0": o(48.02), "t1": o(51.30), "size": 160, "pos": EMO_Y},
+        {"type": "emojichar", "char": "\U0001F410", "t0": o(51.32), "t1": o(53.70), "size": 170, "pos": EMO_Y},
+        act("*GOAT OF GOLF*", o(51.32), o(53.70), pos="top", tok="green"),
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_typing.mp3", o(17.10), -14, 0.5),
+        sfx("sfx_ding.mp3", o(48.00), -10, 1.2),
+        sfx("sfx_correct.mp3", o(51.30), -9),
+    ]
+    return dict(name="v16_dream_golf_foursome_tiger", src="05_golf_scramble", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence picks his", "DREAM golf foursome"],
+                word_fix={"for": "foursome,", "some": "", "side,": "wise,"},
+                keys={"DREAM": "yellow:italic:poppins", "FOURSOME": "yellow:italic:poppins", "HUMANS": "green",
+                      "ANYBODY": "cyan", "QUESTION": "cyan", "WEEK": "yellow:montblack", "TIGER": "green:lemon",
+                      "GOAT": "yellow:italic:poppinsblack", "SICK": "green:italic:poppins", "COOL": "cyan"},
+                music={"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V17 What Liam Coen taught him
+def v17():
+    LW, TL, RW = (420, 500), (1000, 410), (1420, 460)
+    TREV = F(*TL, 760)
+    segs = [
+        S(4.60, 7.95, split=split2(LW, TL)),
+        S(11.60, 15.55, split=split2(LW, TL), cut="hard"),  # drops the Kurt Warner aside, same framing
+        S(18.25, 22.95, crop=TREV, crop_end=F(*TL, 680)),
+        S(30.60, 37.45, crop=F(*TL, 880), crop_end=F(*TL, 620), ease="linear"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(15.55), LW, TL),
+        hook4("*What Liam Coen taught\nTrevor Lawrence*", o(15.55)),
+        dict(trev(TL, TREV), t0=o(18.25), t1=o(19.60)),
+        {"type": "flash", "color": "green", "t0": o(18.74), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F9E0", "t0": o(32.60), "t1": o(37.45), "size": 160, "pos": EMO_Y},
+        act("*QB KNOWLEDGE*", o(32.60), o(37.45), pos="top", tok="green"),
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_correct.mp3", o(18.72), -9),
+        sfx("sfx_typing.mp3", o(32.60), -14, 0.5),
+        sfx("sfx_ding.mp3", o(34.20), -11, 1.2),
+    ]
+    return dict(name="v17_liam_coen_taught_him", src="07_coen", segments=segs, overlays=ov, sfx=fx,
+                title=["What Liam Coen taught", "Trevor Lawrence in ONE year"],
+                word_fix={"Cohen": "Coen"},
+                keys={"LIAM": "cyan:lemon", "COEN": "cyan:lemon", "TAUGHT": "yellow:italic:poppins",
+                      "PAST": "yellow", "YEAR": "yellow", "FOOTBALL": "green:italic:poppins", "LIFE": "green",
+                      "DEFINITELY": "green:italic:poppins", "STAFF": "yellow:montblack", "HALF": "yellow",
+                      "DEFENSIVE": "yellow:italic:poppins", "RECOGNITION": "yellow:italic:poppins",
+                      "PROTECTIONS": "cyan:lemon", "STRUCTURES": "green"},
+                music={"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, **SPEED)
+
+
+SPECS.update({"v14": v14, "v15": v15, "v16": v16, "v17": v17})

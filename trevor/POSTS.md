@@ -128,3 +128,42 @@ T-Law packs. Every pack you open is a Trevor Lawrence. Unreal.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 4 (speed-edit text style)
+
+## v14_traveling_trevors_whack_to_funny.mp4
+**Title:** Trevor Lawrence's HONEST take on the Traveling Trevors💀
+
+```
+First video: "these guys are whack." Second video: "pretty funny." Trevor watches them all.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v15_national_treasures_dan_marino.mp4
+**Title:** Ripping National Treasures with Trevor Lawrence💀
+
+```
+National Treasures with Trevor Lawrence. Dan Marino came out. He could sling it.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v16_dream_golf_foursome_tiger.mp4
+**Title:** Trevor Lawrence picks his DREAM golf foursome💀
+
+```
+Dream foursome, all-time humans. Trevor goes straight to Tiger. The GOAT of golf.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v17_liam_coen_taught_him.mp4
+**Title:** What Liam Coen taught Trevor Lawrence in ONE year💀
+
+```
+A year and a half with this staff. Trevor breaks down what Liam Coen taught him.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
