@@ -131,7 +131,8 @@ CLIPS = {
     ),
     "13_discipline": dict(
         style="v3",
-        segs=[[1978.0, 1990.35], [2086.55, 2091.2], [2094.6, 2106.05]],
+        segs=[[1978.07, 1990.35], [2086.55, 2091.2], [2094.6, 2106.05]],
+        crop={"1984.0": 0.71},  # wide two-shot: reframe from Emma to Speed when he answers
         hook=["SPEED'S GOAL IS {r:100 MILLION}", "HERE'S HOW HE {g:GETS THERE}"],
         colors={"GOAL": "y", "GOAL.": "y", "FREESTYLING": "c", "100": "r", "MILLION": "r", "YOUTUBE.": "r",
                 "YOUTUBE": "r", "DREAM": "g", "IMPORTANT?": "c", "STOP,": "r", "STOP.": "r",

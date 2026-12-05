@@ -504,6 +504,13 @@ def main():
         whips, shot_starts, vt = [], [], 0.0  # v3: cut times on the joined timeline
         for si, (s, e) in enumerate(segs):
             shots = analyse_shots(src, s, e, sw, sh)
+            # a crop override that falls inside a shot (not at its start) reframes there: split the shot
+            split = []
+            for ss, se, cx, cy in shots:
+                ks = sorted(k for k in overrides if ss + 0.3 < k < se - 0.3) if STYLE == "v3" else []
+                for a_, b_ in zip([ss] + ks, ks + [se]):
+                    split.append([a_, b_, cx, cy])
+            shots = split
             for ss, se, cx, cy in shots:
                 for k, v in overrides.items():
                     if ss - 0.2 <= k < se:
