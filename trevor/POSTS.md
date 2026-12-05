@@ -88,3 +88,43 @@ Trevor Lawrence's pre-snap read hits 50-65% of the time. Inside a QB's head.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+
+# Batch 3 (cuts only at sentence ends, split-screen hooks)
+
+## v10_peyton_rookie_lifeline.mp4
+**Title:** Trevor Lawrence's rookie-year lifeline was PEYTON MANNING💀
+
+```
+Trevor's rookie year wasn't going well. So he called Peyton Manning.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v11_lair_stream_invite.mp4
+**Title:** Trevor Lawrence said YES to coming to the Lair💀
+
+```
+Trevor Lawrence is down to come rip product at the Lair. Unreal.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v12_traveling_trevors_vs_rodgers_realm.mp4
+**Title:** Traveling Trevors want SMOKE with Rodgers Realm💀
+
+```
+Traveling Trevors vs Rodgers Realm. We need to make that happen.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v13_tlaw_packs.mp4
+**Title:** Packs where EVERY card is Trevor Lawrence💀
+
+```
+T-Law packs. Every pack you open is a Trevor Lawrence. Unreal.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

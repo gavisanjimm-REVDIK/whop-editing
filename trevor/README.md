@@ -15,6 +15,10 @@ Renderer for the Trevor Lawrence shorts. New batches are 4 videos each. It follo
 | v7 PSA 10 celly | 14_celly | 16.5 s | joyful-chess 0:02 |
 | v8 goated pen / Peyton | 04_tiger_auto | 16.2 s | wtf u tryna say 0:00 |
 | v9 pre-snap reads | 03_presnap | 16.1 s | kai-cenat-suspense 0:00 |
+| v10 Peyton rookie-year lifeline | 19_peyton | 18.1 s | Say Goodbye 0:00 |
+| v11 Lair stream invite | 12_lair_stream | 16.4 s | joyful-chess 0:02 |
+| v12 Traveling Trevors vs Rodgers Realm | 13_rogers_realm | 16.2 s | wtf u tryna say 0:00 |
+| v13 T-Law packs | 15_backyard_packs | 16.1 s | Ts Pmo 0:00 |
 
 Batch 2 (v6–v9) sets `transition="flick"`. Every cut becomes a camera flick:
 - the outgoing shot whips sideways with motion blur and a 7% zoom punch (0.10 s);
@@ -68,3 +72,14 @@ Each edit is a spec in `specs.py`:
 - source-time segments, each with a crop or a split;
 - overlays and sfx, timed with `tl.snap(source_time)`;
 - title, song and caption fixes.
+
+## Batch 3 rules (client feedback: fewer transitions, let people finish, stronger hook)
+
+- **Cuts and flicks only after a sentence ends.** Each video has 3–4 cuts.
+- **A long answer stays one shot**, with a slow zoom.
+- **Mid-sentence dead-air trims are hard punch-ins** (`cut="hard"`): no flick.
+- **Every speaker finishes their thought.** Length follows the message: 16–18 s.
+- **Hook:**
+  - Opens on the reference split-screen: asker on top, Trevor below, red arrows aimed at their faces.
+  - A hook question sits under the faces.
+  - A riser plays under the first sentence.

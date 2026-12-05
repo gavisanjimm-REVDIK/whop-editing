@@ -423,3 +423,169 @@ def v9():
 
 
 SPECS.update({"v6": v6, "v7": v7, "v8": v8, "v9": v9})
+
+
+# =========================================================================== batch 3 (chill cuts, strong hooks)
+# Rules: a cut (with flick) only lands after a sentence is finished; a long answer stays one shot with a slow
+# zoom. Mid-sentence dead-air trims are hard punch-ins (cut="hard", no flick). Every video opens on the
+# reference split-screen (asker top / Trevor bottom, red arrows) with a hook question and a riser.
+
+def hook(text, t1, y=905):
+    return {"type": "lowtext", "text": text, "t0": 0.25, "t1": t1, "y": y}
+
+
+def split2(top_head, bot_head):
+    """Split-screen framing (faces in the upper quarter of each panel, so the hook text sits below them)."""
+    return ((top_head[0], top_head[1] + 125, 1000), (bot_head[0], bot_head[1] + 125, 1000))
+
+
+def split_arrows(t1, top_head, bot_head):
+    """Red arrows whose tips land just right of each face in its panel."""
+    arrows = []
+    for (hx, hy), py in ((top_head, 0), (bot_head, BOX // 2)):
+        x0 = min(max(hx - 500, 0), 920)
+        fx = (hx - x0) * BOX / 1000
+        tip = (fx + 120, py + 150)
+        arrows.append(((tip[0] + 250, tip[1] - 60), tip))
+    return {"type": "split_arrows", "t0": 0, "t1": t1, "arrows": arrows}
+
+
+# --------------------------------------------------------------------------- V10 Peyton: rookie-year lifeline
+def v10():
+    GR, TL, RT = (420, 430), (990, 410), (1540, 450)
+    TREV = F(*TL, 700)
+    segs = [
+        S(20.50, 25.35, split=split2(RT, TL)),
+        S(25.55, 26.80, crop=TREV),
+        S(37.55, 46.65, crop=F(*TL, 860), crop_end=F(*TL, 600), ease="linear"),
+        S(47.15, 50.05, crop=F(*RT, 780), crop_end=F(*RT, 660)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(25.35), RT, TL),
+        hook("*Who does Trevor call when\nit's NOT going well?*", o(25.35)),
+        {"type": "flash", "color": "green", "t0": o(25.78), "dur": 0.2},
+        dict(trev(TL, TREV), t0=o(25.62), t1=o(26.80)),
+        {"type": "bigtext", "text": "PEYTON MANNING", "t0": o(25.78), "t1": o(26.80), "y": 760},
+        {"type": "lowtext", "text": "*his rookie season...*", "t0": o(39.18), "t1": o(41.70), "y": 850},
+        {"type": "emojichar", "char": "\U0001F62C", "t0": o(40.86), "t1": o(43.10), "size": 190, "pos": (860, 220)},
+        {"type": "emojichar", "char": "\U0001F4AF", "t0": o(45.30), "t1": o(46.65), "size": 190, "pos": (860, 220)},
+        {"type": "flash", "color": "red", "t0": o(48.68), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F480", "t0": o(48.68), "t1": o(50.05), "size": 200, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_ding.mp3", o(25.78), -10, 1.2),
+        sfx("sfx_pop.mp3", o(40.86), -13, 0.5),
+        sfx("sfx_shock.mp3", o(48.68), -9),
+    ]
+    return dict(name="v10_peyton_rookie_lifeline", src="19_peyton", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence's rookie-year", "lifeline was PEYTON MANNING"],
+                word_fix={"Indy.": "Indy"},
+                music={"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V11 Lair stream invite
+def v11():
+    GR, TL = (340, 440), (980, 400)
+    segs = [
+        S(2.50, 5.55, split=split2(GR, TL)),
+        S(5.55, 9.70, crop=F(*GR, 760), crop_end=F(*GR, 640)),
+        S(9.70, 15.00, crop=(660, 600, 1000), crop_end=(880, 560, 760)),
+        S(15.35, 19.20, crop=F(*TL, 720), crop_end=F(*TL, 600)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    two = (660, 600, 1000)
+    ov = [
+        split_arrows(o(5.55), GR, TL),
+        hook("*Would Trevor Lawrence come\nback to the LAIR?*", o(5.55)),
+        dict(trev(TL, two), t0=o(9.86), t1=o(11.40)),
+        {"type": "flash", "color": "green", "t0": o(14.46), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F91D", "t0": o(14.46), "t1": o(15.00), "size": 190, "pos": (860, 220)},
+        {"type": "emojichar", "char": "\U0001F64F", "t0": o(18.24), "t1": o(19.20), "size": 190, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_ding.mp3", o(9.86), -11, 1.0),
+        sfx("sfx_correct.mp3", o(14.44), -9),
+    ]
+    return dict(name="v11_lair_stream_invite", src="12_lair_stream", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence said YES", "to coming to the Lair"],
+                word_fix={"layer": "Lair", "100%.": "100%"},
+                music={"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V12 Traveling Trevors vs Rodgers Realm
+def v12():
+    GR, TL, RT = (330, 440), (990, 400), (1470, 470)
+    two = (660, 600, 1000)
+    segs = [
+        S(0.00, 4.85, split=split2(GR, TL)),  # camera rig blocks RT here
+        S(9.15, 12.75, crop=F(*RT, 760), crop_end=F(*RT, 660)),
+        S(12.80, 17.10, crop=two, crop_end=(700, 580, 900)),
+        S(17.55, 20.95, crop=(780, 480, 960), crop_end=(800, 470, 860)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(4.85), GR, TL),
+        hook("*Traveling Trevors vs\nRodgers Realm?!*", o(4.85)),
+        {"type": "flash", "color": "green", "t0": o(11.26), "dur": 0.2},
+        {"type": "lowtext", "text": "*Traveling Trevors\nvs Rodgers Realm*", "t0": o(11.26), "t1": o(12.75), "y": 820},
+        dict(trev(TL, two), t0=o(12.80), t1=o(14.20)),
+        {"type": "emojichar", "char": "\U0001F94A", "t0": o(14.72), "t1": o(17.10), "size": 210, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(19.72), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F525", "t0": o(19.72), "t1": o(20.95), "size": 200, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_ding.mp3", o(11.26), -10, 1.2),
+        sfx("sfx_minecraft_hit.mp3", o(14.72), -9),
+        sfx("sfx_correct.mp3", o(19.70), -9),
+    ]
+    return dict(name="v12_traveling_trevors_vs_rodgers_realm", src="13_rogers_realm", segments=segs, overlays=ov,
+                sfx=fx, title=["Traveling Trevors want SMOKE", "with Rodgers Realm"],
+                word_fix={"Rogers": "Rodgers", "realm": "Realm", "realm.": "Realm", "of": "vs",
+                          "traveling": "Traveling", "Trevor.": "Trevors", "Trevor": "Trevors"},
+                caption_skip=[(23.0, 24.2)],
+                music={"file": "song_wtf.mp3", "start": 0.0, "gain_db": -5}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V13 T-Law packs / Backyard Packs
+def v13():
+    GR, TL = (400, 440), (990, 400)
+    two = (690, 600, 1000)
+    segs = [
+        S(17.30, 22.25, split=split2(GR, TL)),
+        S(22.55, 23.85, crop=two),
+        S(0.00, 1.45, crop=F(*GR, 780)),
+        S(2.55, 7.25, crop=F(*GR, 720), crop_end=F(*GR, 640), cut="hard"),
+        S(8.30, 11.95, crop=two, crop_end=(760, 590, 880), cut="hard"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(22.25), GR, TL),
+        hook("*Packs where EVERY card\nis Trevor Lawrence?!*", o(22.25)),
+        {"type": "flash", "color": "green", "t0": o(20.74), "dur": 0.2},
+        dict(trev(TL, two), t0=o(22.55), t1=o(23.85)),
+        {"type": "emojichar", "char": "\U0001F633", "t0": o(22.72), "t1": o(23.85), "size": 190, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(4.54), "dur": 0.2},
+        {"type": "bigtext", "text": "BACKYARDPACKS.COM", "t0": o(4.54), "t1": o(7.25), "y": 840},
+        {"type": "emojichar", "char": "\U0001F4E6", "t0": o(8.74), "t1": o(11.20), "size": 190, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_ding.mp3", o(20.74), -10, 1.2),
+        sfx("sfx_huh.mp3", o(22.70), -12),
+        sfx("sfx_correct.mp3", o(4.52), -9),
+    ]
+    return dict(name="v13_tlaw_packs", src="15_backyard_packs", segments=segs, overlays=ov, sfx=fx,
+                title=["Packs where EVERY card", "is Trevor Lawrence"],
+                word_fix={"T": "T-LAW", "-law": "", "backyardpacks": "backyardpacks.com", ".com": ""},
+                music={"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -5}, **FLICK)
+
+
+SPECS.update({"v10": v10, "v11": v11, "v12": v12, "v13": v13})
