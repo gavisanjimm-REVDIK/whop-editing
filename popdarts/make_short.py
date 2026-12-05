@@ -176,7 +176,9 @@ def load_audio(path):
 def read_frames(path, t0, t1, slow=None):
     """Decode [t0,t1) at 30 fps as RGB arrays. slow=0.35 gives motion-interpolated slow motion."""
     vf = "fps=30"
-    if slow:
+    if slow and SOURCES_FPS.get(path, 30) * slow >= 29.5:  # high-fps source: real frames, no interpolation
+        vf = f"setpts=PTS/{slow},fps=30"
+    elif slow:
         vf = (f"setpts=PTS/{slow},minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:"
               f"me_mode=bidir:vsbmc=1")
     cmd = ["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", path,
@@ -195,6 +197,14 @@ def read_frames(path, t0, t1, slow=None):
 
 
 SOURCES_SIZE = {}
+SOURCES_FPS = {}
+
+
+def probe_fps(path):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                                   "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", path])
+    a, b = out.decode().strip().split("/")
+    return float(a) / float(b)
 
 
 def probe_size(path):
@@ -664,11 +674,13 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
     BOX_Y, BOX_H = (0, H) if full else (240, 1440)
     _vig = None
     sfx_level = clip.get("sfx_level", sfx_level)
-    footage = {k: os.path.join(ROOT, v) for k, v in SOURCES.items()}
+    used = {s["src"] for s in clip["segments"]}
+    footage = {k: os.path.join(ROOT, v) for k, v in SOURCES.items() if k in used}
     for k, p in footage.items():
         if not os.path.exists(p):
             sys.exit(f"missing footage {p} (see popdarts/README.md)")
         SOURCES_SIZE[p] = probe_size(p)
+        SOURCES_FPS[p] = probe_fps(p)
     audios = {k: load_audio(p) for k, p in footage.items()}
 
     segs = clip["segments"]

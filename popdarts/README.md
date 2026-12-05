@@ -29,6 +29,12 @@ Almost no other text. Audio is the reels' own audio only, plus a soft camera-shu
 - `crowd_lost_it`: He hit this with $25,000 on the line (orange vs purple).
 - `twice`: It happened TWICE – both T-nobbers back to back (#1, #2).
 
+## Set 3 – West Coast Wild Card highlight (`clips_hl.py`)
+New footage: the 5-min highlight ("Ryan Longform YouTube Deliverables", user's own Drive copy) saved as
+`footage/src/hl5.mp4` (1920x1080, 60 fps, cropped to 9:16). Same simple style as set 2; 60 fps slow motion
+uses real frames. Six videos: `final_tied`, `ten_k`, `wiggle`, `dad_and_son`, `first_dart`, `champion`.
+Every score, name and quote comes from the highlight's own scoreboard, lower thirds or commentary.
+
 ### Text safe zone (full layout)
 All text stays inside x 60–940, y 270–1440 of the 1080x1920 frame, so the app UI never covers it
 (top tabs, bottom caption/username, right-side like/comment/share buttons):

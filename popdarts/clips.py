@@ -24,6 +24,7 @@ Only facts visible/audible in the reels are stated: the event (West Coast Wildca
 SOURCES = {
     "r1": "footage/reel1.mp4",  # orange vs purple, "PLAYING FOR $25,000"
     "r2": "footage/reel2.mp4",  # blue vs red, "WHAT WOULD YOU DO FOR $25,000?", fan rips shirt
+    "hl": "footage/src/hl5.mp4",  # 2026 West Coast Wild Card 5-min highlight (Ryan longform), 1920x1080 60 fps
 }
 
 TXT = 460              # first source row below the burned-in hook text of both reels
@@ -234,3 +235,5 @@ CLIPS = {
 from clips_full import FULL_CLIPS  # noqa: E402
 
 CLIPS.update(FULL_CLIPS)
+from clips_hl import HL_CLIPS  # noqa: E402
+CLIPS.update(HL_CLIPS)
