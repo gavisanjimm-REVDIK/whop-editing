@@ -20,15 +20,14 @@ No AI voice-over: the SOP does not allow it. A human voice-over can be recorded 
   Two rounds; each freezes mid-air with a 3-2-1 countdown (clock ticks, heartbeat) before the reveal.
   Ends with "How many did you get right? 👇" to drive comments.
 
-## Set 2 – full-screen style (`clips_full.py`)
+## Set 2 – full-screen style, simple (`clips_full.py`)
 Inspired by a full-screen Popdarts edit, not copied: full-bleed 9:16, dark top gradient,
-"GET POPDARTS FOR CHRISTMAS" revealed by a gold light line with a green glow, light snow,
-2-line coloured hook over three quick intro cuts, white flash into the gameplay, small labels pinned
-to players and darts ("close…", "not on top", "on top?!"), red "!" call-outs, a speed ramp into the
-landing and a close-up zoom to finish.
+"GET POPDARTS FOR CHRISTMAS" revealed by a gold light line, one 2-line hook over quick intro cuts,
+camera-flash cuts, slow motion into the landing, camera flash on the landing, close-up zoom to finish.
+Almost no other text. Audio is the reels' own audio only, plus a soft camera-shutter click on each flash.
 - `red_vs_blue`: Red got close… Blue had other plans.
 - `crowd_lost_it`: He hit this with $25,000 on the line (orange vs purple).
-- `twice`: It happened TWICE – both T-nobbers back to back, "THEN… 👀" bridge, "AGAIN?! 🤯".
+- `twice`: It happened TWICE – both T-nobbers back to back (#1, #2).
 
 ## Rules followed (from the SOP)
 - Footage: 2026 West Coast Wildcard → "6. Jhay Edit Deliverables" (Reel 1, Reel 2) only.

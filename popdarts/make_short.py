@@ -306,6 +306,13 @@ def render_box(src, seg, i, n):
     if fl:
         a = fl * math.exp(-sec / 0.10)
         box = box * (1 - a) + 255 * a
+    cf = seg.get("camflash")
+    if cf:  # camera flash: double strobe that over-exposes the frame
+        a = math.exp(-sec / 0.05)
+        if sec >= 0.11:
+            a += 0.7 * math.exp(-(sec - 0.11) / 0.07)
+        a *= cf
+        box = box * (1 + 1.6 * a) + 255 * 0.75 * a
     return np.clip(box, 0, 255).astype(np.uint8), (z, x0, y0)
 
 
@@ -481,6 +488,7 @@ class FullLayout:
 
     def __init__(self, clip):
         self.hook_until = clip.get("hook_until", 2.8)
+        self.with_snow = clip.get("snow", True)
         f = ImageFont.truetype(F_COND, 70)
         txt = "GET POPDARTS FOR CHRISTMAS"
         tw = math.ceil(f.getlength(txt))
@@ -510,7 +518,7 @@ class FullLayout:
 
     def draw(self, img, t):
         d = ImageDraw.Draw(img)
-        for x, y0, v, r, ph in self.snow:  # light snow in the top band
+        for x, y0, v, r, ph in (self.snow if self.with_snow else ()):  # light snow in the top band
             y = (y0 + v * t) % 420
             x2 = x + 14 * math.sin(t * 1.3 + ph)
             a = int(170 * (1 - y / 420))
@@ -616,6 +624,14 @@ def sfx(kind, dur, **kw):
     elif kind == "tick":  # clock tick for countdowns
         y = (np.sin(2 * np.pi * 1800 * t) * 0.6 + rng.standard_normal(n) * 0.4) * np.exp(-t / 0.012)
         y += np.sin(2 * np.pi * 60 * t) * np.exp(-t / 0.08) * 0.8
+    elif kind == "shutter":  # camera shutter: two short clicks
+        y = np.zeros(n)
+        for off, amp in ((0.0, 1.0), (0.055, 0.7)):
+            j = round(off * SR)
+            tt = np.arange(n - j) / SR
+            click = sosfilt(butter_sos("highpass", 2500), rng.standard_normal(n - j)) * np.exp(-tt / 0.004)
+            thunk = np.sin(2 * np.pi * 180 * tt) * np.exp(-tt / 0.012) * 0.5
+            y[j:] += amp * (click + thunk)
     elif kind == "pop":
         f = 900 * np.exp(-t / 0.03) + 300
         ph = 2 * np.pi * np.cumsum(f) / SR
@@ -664,9 +680,12 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
         a = seg_audio(s, audios[s["src"]])
         i = round(f0 / FPS * SR)
         track[i:i + len(a)] += a
-        for ev in s.get("sfx", []):
+        events = list(s.get("sfx", []))
+        if clip.get("audio") == "original":  # only the game audio + a shutter click on camera flashes
+            events = [("shutter", 0.0, 0.15, {"level": 0.6 * s["camflash"]})] if s.get("camflash") else []
+        for ev in events:
             kind, off = ev[0], ev[1]
-            dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12, "tick": 0.15}.get(kind, 1.0)
+            dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12, "tick": 0.15, "shutter": 0.15}.get(kind, 1.0)
             kw = ev[3] if len(ev) > 3 else {}
             y = sfx(kind, dur, **kw)
             j = i + round(off * SR)
@@ -674,7 +693,8 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
     # caption pops
     for s, f0 in zip(segs, starts):
         for ov in s.get("overlays", []):
-            if ov.get("kind", "cap") in ("cap", "narr", "mid", "tag") and ov.get("pop_sfx", True):
+            if ov.get("kind", "cap") in ("cap", "narr", "mid", "tag") and ov.get("pop_sfx", True) \
+                    and clip.get("audio") != "original":
                 j = round((f0 / FPS + ov["t"]) * SR)
                 y = sfx("pop", 0.12, level=ov.get("pop_level", 0.35 if ov.get("kind", "cap") in ("cap", "mid") else 0.2))
                 fx_track[j:j + len(y)] += y[:len(fx_track) - j]
