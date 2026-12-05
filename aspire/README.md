@@ -27,7 +27,7 @@
 | 11_class_clown *(v3)* | the kid who made the class laugh every 30 minutes | 27 s |
 | 12_hundred_countries *(v3)* | over 100 countries taught him to stay humble | 27 s |
 | 13_discipline *(v3)* | goal of 100M subscribers, discipline beats motivation | 28 s |
-| 14_like_ronaldo *(v3)* | wants to be like Ronaldo, someone kids look up to | 34 s |
+| 14_like_ronaldo *(v3)* | wants to be like Ronaldo, someone kids look up to | 33 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
