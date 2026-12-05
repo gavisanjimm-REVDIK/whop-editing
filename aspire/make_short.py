@@ -180,8 +180,14 @@ def static_layer_v3(hook_lines):
     import v3text
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     logo_layer(img)
+    # one size for all lines, shrunk so every line fits on one row
+    size = HOOK_SIZE
+    for line in hook_lines:
+        ws = parse_markup(line)
+        lw = sum(v3text.text_w(t, c, HOOK_SIZE) for t, c in ws) + v3text.font(HOOK_SIZE, False).getlength(" ") * (len(ws) - 1)
+        size = min(size, int(HOOK_SIZE * 1000 / lw))
     for i, line in enumerate(hook_lines):
-        v3text.draw_line(img, parse_markup(line), HOOK_SIZE, W / 2, HOOK_Y + i * int(HOOK_SIZE * 1.12))
+        v3text.draw_line(img, parse_markup(line), size, W / 2, HOOK_Y + i * int(size * 1.12))
     return img
 
 
