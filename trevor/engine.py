@@ -268,6 +268,12 @@ def flick(arr, off, blur, zoom):
     return np.clip(a, 0, 255).astype(np.uint8)
 
 
+# Text layout inside the 1080 box: everything lives in the lower third so faces stay clear.
+CAP_Y = 850        # word captions + *action* text (centre)
+BIG_Y = 715        # big money / name text (centre)
+LOW_BOTTOM = 1064  # italic lower text block is bottom-anchored here
+LABEL_Y = 995      # red *TREVOR LAWRENCE* label (centre)
+
 FLICK_OUT, FLICK_IN, FLICK_DIST, FLICK_BLUR = 0.10, 0.14, 0.45, 110
 
 
@@ -542,25 +548,25 @@ def render(spec, out_path, preview=False):
             if lt < 0.1:
                 s2 = 0.8 + 2 * lt
                 lab = lab.resize((round(lab.width * s2), round(lab.height * s2)), Image.BICUBIC)
-            _paste(boxa, lab, (BOX - lab.width) // 2, int(o.get("label_y", 900) - lab.height / 2))
+            _paste(boxa, lab, (BOX - lab.width) // 2, int(LABEL_Y - lab.height / 2))
 
         # -- texts
         acts = active("action", t)
         for o in acts:
             im = o["img"]
-            _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BOX // 2) - im.height / 2))
+            _paste(boxa, im, (BOX - im.width) // 2, int(CAP_Y - im.height / 2))
         for o in active("bigtext", t):
             lt = t - o["t0"]
             im = o["img"]
             s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
             im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
-            _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BOX // 2) - im.height / 2))
+            _paste(boxa, im, (BOX - im.width) // 2, int(BIG_Y - im.height / 2))
         for o in active("lowtext", t):
-            y = o.get("y", 760)
+            y = LOW_BOTTOM - sum(im.height + 4 for im in o["imgs"]) + 4
             for im in o["imgs"]:
                 _paste(boxa, im, (BOX - im.width) // 2, y)
                 y += im.height + 4
-        if not any(o.get("y", BOX // 2) == BOX // 2 for o in acts):
+        if not acts:  # *action* text takes the caption slot while it is up
             for (a, b, txt, col) in caps:
                 if a <= t < b:
                     im = cap_img(txt, col)
@@ -568,7 +574,7 @@ def render(spec, out_path, preview=False):
                     if lt < 0.06:
                         s2 = 1.12 - 2 * lt
                         im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
-                    _paste(boxa, im, (BOX - im.width) // 2, int(spec.get("cap_y", BOX // 2) - im.height / 2))
+                    _paste(boxa, im, (BOX - im.width) // 2, int(CAP_Y - im.height / 2))
                     break
 
         # -- compose canvas
