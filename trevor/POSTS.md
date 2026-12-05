@@ -167,3 +167,42 @@ A year and a half with this staff. Trevor breaks down what Liam Coen taught him.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 5
+
+## v18_nfl_playbook_explained.mp4
+**Title:** Trevor Lawrence explains how an NFL playbook REALLY works💀
+
+```
+Hundreds of plays installed. Then 8-10 new ones a week. Inside an NFL QB's brain.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v19_throws_better_rolling_left.mp4
+**Title:** Why Trevor Lawrence throws BETTER rolling LEFT💀
+
+```
+Coaches only wanted rollouts right. So Trevor kept going left. Now he throws it better.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v20_national_treasures_patch_lesson.mp4
+**Title:** How to rip National Treasures like a PRO with Trevor Lawrence💀
+
+```
+A nice patch? $15,000+. Sweat it slow. Don't touch the corners. Hit a Trevor, we go electric.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v21_all_hail_the_king.mp4
+**Title:** Trevor Lawrence walks in to ALL HAIL THE KING💀
+
+```
+The Traveling Trevors greeted the King the only way they know. All hail the King.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

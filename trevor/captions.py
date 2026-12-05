@@ -189,6 +189,11 @@ def build_captions(spec, tl, words):
         txt = _clean(raw)
         if not _bare(txt):
             continue
+        if txt.startswith("-") and toks and toks[-1]["seg"] == id(seg):  # "week" "-to" "-week" -> WEEK-TO-WEEK
+            toks[-1]["txt"] += txt
+            toks[-1]["tb"] = tb
+            toks[-1]["end"] = raw.rstrip()[-1:] in ".?!"
+            continue
         toks.append(dict(a=a, ta=ta, tb=tb, seg=id(seg), seg_t1=seg["t1"], txt=txt, end=raw.rstrip()[-1:] in ".?!"))
     groups, cur = [], []
     for k, tk in enumerate(toks):

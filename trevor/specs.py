@@ -767,3 +767,163 @@ def v17():
 
 
 SPECS.update({"v14": v14, "v15": v15, "v16": v16, "v17": v17})
+
+
+# =========================================================================== batch 5 (v18-v21)
+# --------------------------------------------------------------------------- V18 How the NFL playbook works
+def v18():
+    LW, TL, RW = (430, 430), (1000, 400), (1540, 450)
+    TREV = F(*TL, 760)
+    segs = [
+        S(0.00, 3.40, split=split2(LW, TL)),
+        S(3.50, 4.25, crop=TREV),
+        S(14.20, 18.30, crop=F(*TL, 800), crop_end=F(*TL, 660), cut="hard"),
+        S(36.75, 41.45, crop=F(*TL, 880), crop_end=F(*TL, 640), ease="linear"),
+        S(48.80, 54.95, crop=F(*TL, 760), crop_end=F(*TL, 620)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(3.40), LW, TL),
+        hook4("*How much does an NFL\nplaybook change EVERY week?*", o(3.40)),
+        dict(trev(TL, TREV), t0=o(3.50), t1=o(4.25)),
+        {"type": "flash", "color": "green", "t0": o(17.02), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F92F", "t0": o(17.02), "t1": o(18.30), "size": 165, "pos": EMO_Y},
+        act("*THE WHOLE INVENTORY*", o(38.82), o(41.45)),
+        {"type": "emojichar", "char": "\U0001F4CB", "t0": o(39.06), "t1": o(41.45), "size": 160, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(52.60), "dur": 0.2},
+        act("*8-10 NEW PLAYS A WEEK*", o(52.60), o(54.95), tok="green"),
+        {"type": "emojichar", "char": "\U0001F3C8", "t0": o(52.60), "t1": o(54.95), "size": 160, "pos": EMO_Y},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_ding.mp3", o(17.00), -10, 1.2),
+        sfx("sfx_typing.mp3", o(38.82), -14, 0.5),
+        sfx("sfx_correct.mp3", o(52.58), -9),
+    ]
+    return dict(name="v18_nfl_playbook_explained", src="01_playbook", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence explains how", "an NFL playbook REALLY works"],
+                word_fix={"eight": "8"},
+                keys={"PLAYBOOK": "yellow:italic:poppins", "WEEKTOWEEK": "cyan:lemon", "QUESTION": "green",
+                      "ENTIRE": "cyan", "OFFENSE": "yellow", "HUNDREDS": "green:lemon", "COACHES": "cyan",
+                      "INVENTORY": "yellow:italic:poppins", "SYSTEM": "green", "NEW": "green:italic:poppins",
+                      "8": "green:lemon", "10": "green:lemon", "WEEK": "yellow:montblack"},
+                music={"file": "song_wtf.mp3", "start": 0.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V19 Throws better rolling left
+def v19():
+    LW, TL, RW = (420, 470), (1000, 420), (1560, 470)
+    TREV = F(*TL, 820)
+    segs = [
+        S(4.30, 10.95, split=split2(LW, TL)),
+        S(32.00, 39.25, crop=TREV, crop_end=F(*TL, 660)),
+        S(46.60, 50.86, crop=F(*TL, 700), crop_end=F(*TL, 620)),
+        S(50.86, 52.95, crop=F(1000, 450, 1080)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(10.95), LW, TL),
+        hook4("*Is Trevor's throwing on\nthe move GOD-GIVEN?*", o(10.95)),
+        dict(trev(TL, TREV), t0=o(32.00), t1=o(33.40)),
+        {"type": "flash", "color": "red", "t0": o(32.92), "dur": 0.18},
+        {"type": "emojichar", "char": "\U0001F624", "t0": o(32.92), "t1": o(34.40), "size": 160, "pos": EMO_Y},
+        act("*ALWAYS ROLLING LEFT*", o(35.52), o(39.25), tok="green"),
+        {"type": "emojichar", "char": "⬅️", "t0": o(35.80), "t1": o(39.25), "size": 150, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(48.62), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F3AF", "t0": o(48.62), "t1": o(50.86), "size": 160, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(51.00), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F410", "t0": o(51.00), "t1": o(52.95), "size": 165, "pos": EMO_Y},
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_fah.mp3", o(32.90), -12),
+        sfx("sfx_typing.mp3", o(35.52), -14, 0.5),
+        sfx("sfx_correct.mp3", o(48.60), -9),
+        sfx("sfx_wow.mp3", o(51.00), -10),
+    ]
+    return dict(name="v19_throws_better_rolling_left", src="06_traveling_trevors", segments=segs, overlays=ov,
+                sfx=fx, title=["Why Trevor Lawrence throws", "BETTER rolling LEFT"],
+                keys={"GODGIVEN": "yellow:italic:poppins", "DRILLS": "cyan", "ROLLOUTS": "green:lemon",
+                      "DISTANCES": "cyan", "HATED": "red_outline:lemon", "LEFT": "green:lemon", "RIGHT": "red",
+                      "BETTER": "green:italic:poppins", "MOVING": "cyan", "BEST": "yellow:italic:poppinsblack",
+                      "QUARTERBACK": "yellow", "LIFE": "green"},
+                music={"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V20 National Treasures patch lesson
+def v20():
+    LW, TL = (408, 432), (984, 408)
+    TWO = F(700, 420, 1000)
+    segs = [
+        S(0.00, 3.95, split=split2(LW, TL)),
+        S(4.00, 7.45, crop=TWO),
+        S(20.90, 23.65, crop=(700, 600, 1000)),
+        S(28.10, 32.10, crop=(760, 560, 1000), crop_end=(760, 540, 880)),
+        S(36.80, 41.60, crop=(720, 560, 900), crop_end=(720, 600, 780)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        split_arrows(o(3.95), LW, TL),
+        hook4("*How much is a NICE\nNational Treasures patch?*", o(3.95)),
+        {"type": "flash", "color": "green", "t0": o(4.00), "dur": 0.2},
+        {"type": "bigtext", "text": "$15,000+", "tok": "green", "t0": o(4.00), "t1": o(5.30)},
+        {"type": "money", "t0": o(4.00), "t1": o(5.60)},
+        {"type": "emojichar", "char": "\U0001F406", "t0": o(5.32), "t1": o(7.45), "size": 160, "pos": EMO_Y},
+        act("*SWEAT IT SLOW*", o(22.22), o(23.65), tok="yellow"),
+        {"type": "emojichar", "char": "\U0001F630", "t0": o(22.22), "t1": o(23.65), "size": 160, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(31.04), "dur": 0.2},
+        {"type": "emojichar", "char": "⚡", "t0": o(31.04), "t1": o(32.10), "size": 170, "pos": EMO_Y},
+        act("*DON'T TOUCH THE CORNERS*", o(39.92), o(41.60), tok="red"),
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -13),
+        sfx("sfx_money.mp3", o(4.00), -10),
+        sfx("sfx_typing.mp3", o(22.22), -14, 0.5),
+        sfx("sfx_correct.mp3", o(31.02), -9),
+        sfx("sfx_typing.mp3", o(39.92), -14, 0.5),
+    ]
+    return dict(name="v20_national_treasures_patch_lesson", src="16_national_treasures", segments=segs,
+                overlays=ov, sfx=fx, title=["How to rip National Treasures", "like a PRO with Trevor Lawrence"],
+                word_fix={"10": "$10,000,", ",000,": "", "15": "$15,000+", ",000": "", "plus.": "",
+                          "jaguars": "Jaguars"},
+                keys={"$10000": "green:lemon", "PATCH": "yellow:italic:poppins", "$15000+": "green:lemon",
+                      "JAGUARS": "cyan:lemon", "FACE": "cyan", "SWEAT": "yellow:italic:poppins",
+                      "NATIONAL": "yellow:lemon", "TREASURES": "yellow:lemon", "TREVOR": "green:italic:poppins",
+                      "ELECTRIC": "cyan:italic:poppinsblack", "CORNERS": "red_outline:lemon", "HOLD": "yellow"},
+                music={"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V21 All hail the king (entrance)
+def v21():
+    A, B = (790, 140), (1110, 150)
+    segs = [
+        S(0.00, 4.42, split=split2(A, B)),
+        S(4.42, 7.60, crop=(950, 305, 760)),
+        S(7.60, 13.76, crop=(1060, 540, 1080), crop_end=(1100, 470, 940), speed=0.7, ease="linear"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        hook4("*How the Traveling Trevors\ngreet Trevor Lawrence*", o(4.42)),
+        {"type": "emojichar", "char": "\U0001F451", "t0": o(4.42), "t1": o(7.60), "size": 170, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(8.40), "dur": 0.22},
+        act("*THE KING HAS ARRIVED*", o(8.40), o(11.50), tok="yellow"),
+        {"type": "emojichar", "char": "\U0001F451", "t0": o(8.40), "t1": o(13.76), "size": 170, "pos": EMO_Y},
+        act("*ALL HAIL THE KING*", o(11.60), o(13.76), pos="bottom", tok="green"),
+    ]
+    fx = [
+        sfx("sfx_riser.mp3", 0.0, -14),
+        sfx("sfx_ding.mp3", o(8.38), -10, 1.2),
+        sfx("sfx_typing.mp3", o(8.40), -14, 0.5),
+    ]
+    return dict(name="v21_all_hail_the_king", src="17_enters_room", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence walks in", "to ALL HAIL THE KING"],
+                caption_skip=[(6.90, 13.60)],
+                keys={"KING": "yellow:italic:poppinsblack", "HAIL": "green:lemon"},
+                music={"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -7}, **SPEED)
+
+
+SPECS.update({"v18": v18, "v19": v19, "v20": v20, "v21": v21})
