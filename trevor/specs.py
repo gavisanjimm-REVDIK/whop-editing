@@ -1,4 +1,4 @@
-"""Edit decisions for the five Trevor Lawrence shorts.
+"""Edit decisions for the Trevor Lawrence shorts (batch 1: v1-v5, batch 2: v6-v9).
 
 All times inside `segments` are SOURCE seconds of the raw clip; overlays / sfx use OUTPUT seconds,
 computed with tl.o(source_time) so the spec stays readable against the transcript.
@@ -260,3 +260,166 @@ def v5():
 
 
 SPECS = {"v1": v1, "v2": v2, "v3": v3, "v4": v4, "v5": v5}
+
+
+# =========================================================================== batch 2 (camera-flick cuts)
+FLICK = dict(transition="flick")
+
+
+# --------------------------------------------------------------------------- V6  teammate True Gold pull
+def v6():
+    TL = (1000, 380)
+    TREV = F(990, 440, 760)
+    segs = [
+        S(2.20, 4.45, crop=(1040, 600, 760), crop_end=(1050, 640, 620)),
+        S(10.40, 12.95, crop=(1030, 610, 680), crop_end=(1040, 650, 540), ease="linear"),
+        S(13.85, 16.70, crop=TREV, crop_end=F(990, 440, 640)),
+        S(16.80, 19.00, crop=(900, 450, 900)),
+        S(19.00, 20.65, crop=F(1000, 380, 680)),
+        S(20.70, 23.30, crop=(820, 440, 880), crop_end=(800, 440, 720)),
+        S(23.35, 25.62, crop=F(*TL, 760), crop_end=F(*TL, 620)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        {"type": "lowtext", "text": "*ripping Trevor's rookie year...*", "t0": o(2.20), "t1": o(4.45), "y": 830},
+        {"type": "flash", "color": "green", "t0": o(12.38), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F631", "t0": o(12.38), "t1": o(12.95), "size": 190, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(13.85) + 0.14, "dur": 0.16},
+        dict(trev((990, 440), TREV), t0=o(13.85), t1=o(15.30)),
+        {"type": "emojichar", "char": "\U0001F525", "t0": o(16.12), "t1": o(16.70), "size": 190, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(21.66), "dur": 0.2},
+        {"type": "bigtext", "text": "TEAMMATE PULL!", "t0": o(21.66), "t1": o(23.30), "y": 840},
+        {"type": "emojichar", "char": "\U0001F480", "t0": o(24.74), "t1": o(25.62), "size": 190, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_suspense.mp3", o(10.40), -7),
+        sfx("sfx_correct.mp3", o(12.36), -8),
+        sfx("sfx_ding.mp3", o(13.99), -11, 1.0),
+        sfx("sfx_pop.mp3", o(16.12), -12, 0.5),
+        sfx("sfx_money.mp3", o(21.66), -9, 1.6),
+        sfx("sfx_pop.mp3", o(24.74), -12, 0.5),
+    ]
+    return dict(name="v6_teammate_true_gold", src="10_ex_teammate", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor pulled his teammate's", "TRUE GOLD rookie"],
+                word_fix={"prison.": "prizm", "Heinz": "Hines", "Allen.": "Allen"},
+                music={"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -5}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V7  PSA 10 celly
+def v7():
+    GR, TL = (430, 430), (1000, 400)
+    TREV = F(*TL, 800)
+    segs = [
+        S(3.90, 6.00, crop=F(*GR, 780), crop_end=F(*GR, 680)),
+        S(6.00, 8.15, crop=TREV, crop_end=F(*TL, 700)),
+        S(8.40, 9.48, crop=F(*TL, 640)),
+        S(12.90, 15.30, crop=F(*TL, 760), crop_end=F(*TL, 620)),
+        S(22.65, 25.35, crop=F(*GR, 760), crop_end=F(*GR, 660)),
+        S(25.45, 28.85, crop=F(400, 400, 900), crop_end=F(420, 410, 800)),
+        S(28.90, 31.55, crop=F(990, 420, 720), crop_end=F(990, 420, 600)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        {"type": "flash", "color": "green", "t0": o(6.00) + 0.14, "dur": 0.16},
+        dict(trev(TL, TREV), t0=o(6.00), t1=o(7.40)),
+        {"type": "emojichar", "char": "\U0001F914", "t0": o(9.06), "t1": o(9.48), "size": 180, "pos": (860, 220)},
+        {"type": "emojichar", "char": "\U0001F645", "t0": o(14.98), "t1": o(15.30), "size": 190, "pos": (860, 220)},
+        {"type": "bigtext", "text": "PSA 10", "t0": o(22.70), "t1": o(25.35), "y": 840},
+        {"type": "emojichar", "char": "\U0001F48E", "t0": o(22.70), "t1": o(25.35), "size": 170, "pos": (860, 220)},
+        {"type": "lowtext", "text": "*the PSA 10 celly*", "t0": o(26.30), "t1": o(28.85), "y": 860},
+        {"type": "flash", "color": "green", "t0": o(29.76), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F525", "t0": o(29.76), "t1": o(31.55), "size": 190, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_huh.mp3", o(15.00), -11),
+        sfx("sfx_ding.mp3", o(22.70), -10, 1.2),
+        sfx("sfx_camera_nice.mp3", o(27.58), -10),
+        sfx("sfx_correct.mp3", o(29.74), -8),
+    ]
+    return dict(name="v7_psa10_celly", src="14_celly", segments=segs, overlays=ov, sfx=fx,
+                title=["Bro gave Trevor Lawrence", "his new TD celly"],
+                word_fix={"Selly": "celly", "-10,": "10", "Tuddy.": "tuddy", "-10": "10"},
+                music={"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V8  goated pen / Peyton
+def v8():
+    GR, TL = (420, 450), (980, 420)
+    TREV0 = (990, 600, 760)
+    segs = [
+        S(1.20, 2.95, crop=TREV0, crop_end=(990, 610, 660)),
+        S(3.00, 4.95, crop=(1250, 620, 900), crop_end=(1200, 600, 780)),
+        S(10.35, 11.85, crop=F(*GR, 760)),
+        S(12.20, 14.95, crop=F(*GR, 720), crop_end=F(*GR, 600)),
+        S(15.15, 16.60, crop=F(420, 460, 640), crop_end=F(420, 460, 560)),
+        S(17.00, 20.30, crop=(700, 560, 1080), crop_end=(620, 560, 860)),
+        S(27.30, 29.45, crop=F(*TL, 860), crop_end=F(*TL, 620), ease="linear"),
+        S(30.80, 32.10, crop=F(*TL, 600)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        {"type": "flash", "color": "green", "t0": 0.30, "dur": 0.16},
+        dict(trev(TL, TREV0), t0=0.30, t1=o(2.95)),
+        {"type": "emojichar", "char": "\U0001F410", "t0": o(4.02), "t1": o(4.95), "size": 210, "pos": (860, 220)},
+        {"type": "flash", "color": "red", "t0": o(16.18), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F41C", "t0": o(16.18), "t1": o(16.60), "size": 260, "pos": (540, 250)},
+        {"type": "emojichar", "char": "\U0001F602", "t0": o(18.40), "t1": o(20.30), "size": 190, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(31.58), "dur": 0.2},
+        {"type": "bigtext", "text": "PEYTON MANNING", "t0": o(31.58), "t1": o(32.10), "y": 840},
+        {"type": "emojichar", "char": "\U0001F410", "t0": o(31.58), "t1": o(32.10), "size": 200, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_ding.mp3", 0.30, -11, 1.0),
+        sfx("sfx_correct.mp3", o(4.00), -9),
+        sfx("sfx_fah.mp3", o(16.18), -8),
+        sfx("sfx_suspense.mp3", o(27.30), -7),
+        sfx("sfx_wow.mp3", o(31.58), -12, 1.0),
+    ]
+    return dict(name="v8_goated_pen_peyton", src="04_tiger_auto", segments=segs, overlays=ov, sfx=fx,
+                title=["Peyton Manning told Trevor", "THIS about his autograph"],
+                word_fix={"Goated": "GOATED", "Richardson's?": "Richardson's"},
+                music={"file": "song_wtf.mp3", "start": 0.0, "gain_db": -5}, **FLICK)
+
+
+# --------------------------------------------------------------------------- V9  pre-snap reads
+def v9():
+    GR, TL = (370, 430), (1000, 440)
+    TREV = F(1010, 450, 760)
+    segs = [
+        S(0.00, 3.30, crop=F(*GR, 760), crop_end=F(*GR, 640)),
+        S(3.60, 5.70, crop=TREV),
+        S(9.70, 13.10, crop=F(*TL, 1000), crop_end=F(*TL, 540), ease="linear"),
+        S(16.70, 18.35, crop=F(*TL, 640)),
+        S(29.10, 32.62, crop=F(980, 440, 760), crop_end=F(980, 440, 640)),
+        S(32.85, 34.95, crop=(700, 560, 1080), crop_end=(800, 560, 900)),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        {"type": "flash", "color": "green", "t0": o(3.60) + 0.14, "dur": 0.16},
+        dict(trev((1010, 450), TREV), t0=o(3.60), t1=o(5.00)),
+        {"type": "action", "text": "*thinking*", "t0": o(10.80), "t1": o(13.10), "color": GREEN_TXT},
+        {"type": "lowtext", "text": "*How often is your\npre-snap read right?*", "t0": o(10.80), "t1": o(13.10), "y": 760},
+        {"type": "emojichar", "char": "\U0001F914", "t0": o(11.80), "t1": o(13.10), "size": 200, "pos": (860, 220)},
+        {"type": "flash", "color": "green", "t0": o(16.76), "dur": 0.2},
+        {"type": "bigtext", "text": "50-65%", "t0": o(16.76), "t1": o(18.35), "y": 840},
+        {"type": "bigtext", "text": "15%", "t0": o(29.34), "t1": o(30.70), "y": 840, "color": (255, 236, 30)},
+        {"type": "emojichar", "char": "\U0001F9E0", "t0": o(33.00), "t1": o(34.95), "size": 190, "pos": (860, 220)},
+    ]
+    fx = [
+        sfx("sfx_ding.mp3", o(3.74), -11, 1.0),
+        sfx("sfx_suspense.mp3", o(10.80), -6),
+        sfx("sfx_riser.mp3", o(13.10) - 2.0, -13),
+        sfx("sfx_correct.mp3", o(16.74), -9),
+        sfx("sfx_pop.mp3", o(29.34), -12, 0.5),
+    ]
+    return dict(name="v9_presnap_reads", src="03_presnap", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor Lawrence reveals how often", "his pre-snap read is RIGHT"],
+                word_fix={"-stamps": "snaps", "65": "65%", "15": "15%", "25": "25%", "%": ""},
+                music={"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, **FLICK)
+
+
+SPECS.update({"v6": v6, "v7": v7, "v8": v8, "v9": v9})

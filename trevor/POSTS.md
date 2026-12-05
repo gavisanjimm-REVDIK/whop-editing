@@ -48,3 +48,43 @@ Pulled Davis Mills live. "Ew." Trevor couldn't hold it in.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+
+# Batch 2 (camera-flick cuts)
+
+## v6_teammate_true_gold.mp4
+**Title:** Trevor pulled his teammate's TRUE GOLD rookie💀
+
+```
+Trevor pulled his own teammate's True Gold rookie live. Unreal.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v7_psa10_celly.mp4
+**Title:** Bro gave Trevor Lawrence his new TD celly💀
+
+```
+We gave Trevor Lawrence a PSA 10 celly. He said he likes it.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v8_goated_pen_peyton.mp4
+**Title:** Peyton Manning told Trevor THIS about his autograph💀
+
+```
+Trevor's auto is GOATED. Even Peyton Manning told him.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## v9_presnap_reads.mp4
+**Title:** Trevor Lawrence reveals how often his pre-snap read is RIGHT💀
+
+```
+Trevor Lawrence's pre-snap read hits 50-65% of the time. Inside a QB's head.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

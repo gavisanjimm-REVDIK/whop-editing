@@ -1,6 +1,6 @@
 # Trevor Lawrence shorts (Backyard Breaks)
 
-Renderer for the 5 Trevor Lawrence shorts. It follows the "whop ai" editing guideline and matches the 10 reference edits.
+Renderer for the Trevor Lawrence shorts. New batches are 4 videos each. It follows the "whop ai" editing guideline and matches the 10 reference edits.
 
 ## Videos
 
@@ -11,6 +11,16 @@ Renderer for the 5 Trevor Lawrence shorts. It follows the "whop ai" editing guid
 | v3 Tiger Woods slab | 09_tiger_slab | 16.4 s | Ts Pmo 0:00 |
 | v4 20,000$ → 500$ redemption | 18_redemptions | 16.0 s | Say Goodbye 0:00 (extra −2 dB, vocals) |
 | v5 Davis Mills roast | 11_davis_mills | 15.9 s | joyful-chess 0:02 |
+| v6 teammate True Gold pull | 10_ex_teammate | 16.4 s | Ts Pmo 0:00 |
+| v7 PSA 10 celly | 14_celly | 16.5 s | joyful-chess 0:02 |
+| v8 goated pen / Peyton | 04_tiger_auto | 16.2 s | wtf u tryna say 0:00 |
+| v9 pre-snap reads | 03_presnap | 16.1 s | kai-cenat-suspense 0:00 |
+
+Batch 2 (v6–v9) sets `transition="flick"`. Every cut becomes a camera flick:
+- the outgoing shot whips sideways with motion blur and a 7% zoom punch (0.10 s);
+- the next shot whips in from the other side (0.14 s);
+- a whoosh plays under the cut.
+
 
 ## Output format
 

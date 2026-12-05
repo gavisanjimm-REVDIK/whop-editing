@@ -86,6 +86,10 @@ def title_layer(lines, emoji="\U0001F480"):
     """Static title layer (white, Montserrat Bold, skull emoji after the last line)."""
     lay = Image.new("RGBA", (W, BOX_Y), (0, 0, 0, 0))
     size, lh = 58, 64
+    widest = max(font(size, 700).getbbox(ln)[2] for ln in lines) + 60  # + room for the emoji
+    if widest > 1010:  # long titles shrink to fit the 1080 canvas instead of running off the edge
+        size = int(size * 1010 / widest)
+        lh = int(size * 1.1)
     ims = []
     for i, ln in enumerate(lines):
         t = text_img(ln, size, weight=700)
@@ -247,6 +251,33 @@ def tint(arr, color, k):
     return np.clip(a * (1 - k) + flashed * k, 0, 255).astype(np.uint8)
 
 
+def flick(arr, off, blur, zoom):
+    """Camera-flick frame: whip-pan offset (wrapping), horizontal motion blur and a small zoom punch."""
+    if zoom > 1.001:
+        im = Image.fromarray(arr)
+        w = BOX / zoom
+        im = im.resize((BOX, BOX), Image.BILINEAR, box=((BOX - w) / 2, (BOX - w) / 2, (BOX + w) / 2, (BOX + w) / 2))
+        arr = np.asarray(im)
+    a = np.roll(arr, int(off), axis=1).astype(np.float32)
+    k = int(blur)
+    if k > 1:
+        pad = np.concatenate([a[:, -k:], a, a[:, :k]], axis=1)
+        c = np.cumsum(pad, axis=1)
+        c = np.concatenate([np.zeros_like(c[:, :1]), c], axis=1)
+        a = (c[:, 2 * k:2 * k + BOX] - c[:, 0:BOX]) / (2 * k)
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
+FLICK_OUT, FLICK_IN, FLICK_DIST, FLICK_BLUR = 0.10, 0.14, 0.45, 110
+
+
+def flick_cuts(spec, tl):
+    """Output times of cuts that get a camera flick (all cuts when spec['transition'] == 'flick')."""
+    if spec.get("transition") != "flick":
+        return []
+    return [(sg["t0"], 1 if i % 2 else -1) for i, sg in enumerate(tl.segs) if i and sg.get("cut") != "hard"]
+
+
 def white_flash(arr, k):
     a = arr.astype(np.float32)
     out = 255 - (255 - a) * (1 - k) * 0.6
@@ -281,6 +312,7 @@ def render(spec, out_path, preview=False):
             tn = tl.o(nxt)
             end = min(tb + 0.12, tn) if tn is not None and tn > ta else tb + 0.12
             end = max(end, ta + 0.14)
+            end = min(end, tl.at(ta)["t1"])  # never carry a word across a cut
             txt = fixes.get(w, w).strip(" ,.?!\"")
             if not txt:
                 continue
@@ -344,6 +376,8 @@ def render(spec, out_path, preview=False):
             im = Image.open(os.path.join(RES, ov["file"])).convert("RGBA")
             sc = ov.get("size", 300) / max(im.size)
             ov["img"] = im.resize((round(im.width * sc), round(im.height * sc)), Image.LANCZOS)
+        elif k == "emojichar":
+            ov["img"] = emoji_img(ov["char"], ov.get("size", 200))
         elif k == "money":
             n = int(round((ov["t1"] - ov["t0"]) * FPS)) + 2
             ov["reader"] = None
@@ -354,11 +388,16 @@ def render(spec, out_path, preview=False):
         prepared.append(ov)
 
     def active(kind, t):
-        return [o for o in prepared if o["type"] == kind and o["t0"] <= t < o["t1"]]
+        kinds = kind if isinstance(kind, tuple) else (kind,)
+        return [o for o in prepared if o["type"] in kinds and o["t0"] <= t < o["t1"]]
 
     # ---- encoder
     tmpd = tempfile.mkdtemp(prefix="tl_", dir=SCR)
     audio = os.path.join(tmpd, "mix.wav")
+    cuts = flick_cuts(spec, tl)
+    if cuts:
+        spec = dict(spec, sfx=list(spec.get("sfx", [])) + [
+            {"file": "sfx_swoosh.mp3", "t": max(c - 0.09, 0), "gain_db": spec.get("flick_gain_db", -10)} for c, _ in cuts])
     build_audio(spec, tl, audio, src)
     vf = "unsharp=5:5:0.45:5:5:0.0"
     enc = subprocess.Popen(
@@ -416,6 +455,14 @@ def render(spec, out_path, preview=False):
             if fr is not None:
                 box = Image.fromarray(fr)
 
+        for c, d in cuts:
+            if c - FLICK_OUT <= t < c:
+                q = (t - (c - FLICK_OUT)) / FLICK_OUT
+                box = Image.fromarray(flick(np.asarray(box), -d * BOX * FLICK_DIST * q * q, FLICK_BLUR * q, 1 + 0.07 * q))
+            elif c <= t < c + FLICK_IN:
+                q = 1 - (t - c) / FLICK_IN
+                box = Image.fromarray(flick(np.asarray(box), d * BOX * FLICK_DIST * q * q, FLICK_BLUR * q, 1 + 0.07 * q))
+
         boxa = box.convert("RGBA")
 
         # -- image pop-ups
@@ -471,7 +518,7 @@ def render(spec, out_path, preview=False):
         boxa = Image.fromarray(arr).convert("RGBA")
 
         # -- emoji / sticker pop-ups
-        for o in active("emoji", t):
+        for o in active(("emoji", "emojichar"), t):
             lt = t - o["t0"]
             sc = 0.6 + 0.4 * ease(lt / 0.12, "out")
             im = o["img"].resize((max(1, round(o["img"].width * sc)), max(1, round(o["img"].height * sc))), Image.BICUBIC)
