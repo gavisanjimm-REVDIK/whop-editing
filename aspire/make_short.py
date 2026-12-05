@@ -24,6 +24,7 @@ force a new subtitle chunk after it.
 """
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -372,16 +373,22 @@ def probe(path):
 
 
 def refine_cut(src, t0, span, sw, sh, fps=24000 / 1001):
-    """exact time of a camera cut known to lie in (t0, t0+span]: the frame with the biggest change"""
+    """exact time of a camera cut known to lie in (t0, t0+span]: the frame with the biggest change.
+    Returns a time a quarter frame before that frame starts: an input seeked (-ss) there starts on
+    that frame (ffmpeg keeps frames at or after the seek point), and the shot before ends just before it."""
+    import re
     aw, ah = 128, round(sh * 128 / sw)
-    raw = subprocess.check_output([
-        "ffmpeg", "-v", "error", "-ss", f"{t0 - 1 / fps:.3f}", "-i", src, "-t", f"{span + 2.5 / fps:.3f}",
-        "-vf", f"scale={aw}:{ah}", "-f", "rawvideo", "-pix_fmt", "gray", "-"])
-    fr = np.frombuffer(raw, np.uint8).reshape(-1, ah, aw).astype(np.float32)
-    if len(fr) < 2:
+    a = round(t0 - 1 / fps, 3)
+    p = subprocess.run([  # pts relative to the seek point = the same grid the shot inputs (-ss) use
+        "ffmpeg", "-hide_banner", "-ss", f"{a:.3f}", "-t", f"{span + 2.5 / fps:.3f}",
+        "-i", src, "-vf", f"scale={aw}:{ah},showinfo", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+        capture_output=True, check=True)
+    fr = np.frombuffer(p.stdout, np.uint8).reshape(-1, ah, aw).astype(np.float32)
+    pts = [float(x) for x in re.findall(rb"pts_time:([0-9.]+)", p.stderr)]
+    if len(fr) < 2 or len(pts) != len(fr):
         return t0 + span
     k = int(np.argmax(np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2)))) + 1  # first frame of the new shot
-    return t0 - 1 / fps + (k - 0.3) / fps
+    return a + pts[k] - 0.25 / fps
 
 
 def analyse_shots(src, s, e, sw, sh):
@@ -430,11 +437,34 @@ def analyse_shots(src, s, e, sw, sh):
     # merge tiny shots (detector flicker)
     merged = []
     for sh_ in shots:
-        if merged and sh_[1] - sh_[0] < 0.35:
+        if merged and sh_[1] - sh_[0] < (0.12 if STYLE == "v3" else 0.35):  # v3: cuts are frame-exact
             merged[-1][1] = sh_[1]
         else:
             merged.append(sh_)
     return merged
+
+
+SRC_FPS = 24000 / 1001
+
+
+def whip_chain(whips, starts):
+    """v3 transition on the joined timeline: at each cut in `whips` the new shot drops in from
+    above (eased over 0.2 s, zoomed in a bit) with a vertical motion blur that clears in 4 frames;
+    every shot also gets a slow push-in from its own start."""
+    fr = 1 / FPS
+    whips = [round(c * FPS) * fr for c in whips]  # the output frame where the new shot first shows
+    ease = "+".join(f"between(t,{c - 0.3 * fr:.4f},{c + 0.2:.4f})*pow(max(0,1-(t-{c:.4f})/0.2),2)"
+                    for c in whips) or "0"
+    bounds = starts + [1e9]
+    push = "+".join(f"between(t,{a:.4f},{b:.4f})*min(t-{a:.4f},5)" for a, b in zip(bounds, bounds[1:])) or "0"
+    z = f"(1.04+0.14*({ease})+0.008*({push}))"
+    chain = (f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
+             f"crop={W}:{H}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*({ease}))'")
+    for sig, a_, b_ in ((26, -0.4, 0.4), (11, 0.6, 2.4), (4, 2.6, 3.4)):  # by frame after the cut
+        en = "+".join(f"between(t,{c + a_ * fr:.4f},{c + b_ * fr:.4f})" for c in whips)
+        if en:
+            chain += f",gblur=sigma=0.5:sigmaV={sig}:enable='{en}'"
+    return chain + ",setsar=1"
 
 
 def main():
@@ -465,6 +495,7 @@ def main():
         # a whole 4K stream for many trim branches, which runs out of memory.
         inputs, parts, vl, al = [], [], "", ""
         n = 0
+        whips, shot_starts, vt = [], [], 0.0  # v3: cut times on the joined timeline
         for si, (s, e) in enumerate(segs):
             shots = analyse_shots(src, s, e, sw, sh)
             for ss, se, cx, cy in shots:
@@ -485,15 +516,16 @@ def main():
                                  f"crop={W}:{H}:x='(in_w-out_w)/2+22*sin(t*75)*{sk}':y='(in_h-out_h)/2+12*cos(t*60)*{sk}',"
                                  f"setsar=1[v{n}]")
                 elif STYLE == "v3":
-                    # our transition: the new shot whips in from above (eased, motion-blurred),
-                    # then a slow push-in. The first shot just fades in.
-                    ease = "0" if n == 0 else "pow(max(0,1-t/0.2),2)"
-                    z = f"(1.04+0.14*{ease}+0.008*min(t,5))"
-                    mb = "" if n == 0 else ",tmix=frames=3:enable='lt(t,0.2)'"
-                    parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},fps={FPS},"
-                                 f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
-                                 f"crop={W}:{H}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*{ease})'{mb},"
-                                 f"setsar=1[v{n}]")
+                    # exact source frames, no per-shot fps: the transition runs on the joined
+                    # timeline (see below), so it lands on the cut frame
+                    # input pts stay relative to the seek point (no STARTPTS shift), so the
+                    # joined video keeps the same timing as the audio segments
+                    if n > 0 and se - ss >= 0.5:  # no whip into a tiny shot
+                        whips.append(vt + 0.25 / SRC_FPS)
+                    shot_starts.append(vt)
+                    vt += se - ss
+                    parts.append(f"[{k}:v]trim=end={se - ss:.4f},"
+                                 f"crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1[v{n}]")
                 else:
                     parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
                                  f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
@@ -515,7 +547,11 @@ def main():
                     "colorbalance=bs=0.03:rh=-0.015,vignette=angle=PI/5,unsharp=5:5:0.3")
         else:
             look = f"eq=saturation={a.sat}:contrast=1.03:gamma=1.04,unsharp=5:5:0.35"
-        parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
+        if STYLE == "v3":
+            parts.append(f"[cv]fps={FPS}:start_time=0,{whip_chain(whips, shot_starts)}[cv3]")
+            parts.append(f"[cv3]{look},fade=t=in:st=0:d=0.15[g]")
+        else:
+            parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
         parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
         parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
                      "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
