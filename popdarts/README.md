@@ -29,6 +29,12 @@ Almost no other text. Audio is the reels' own audio only, plus a soft camera-shu
 - `crowd_lost_it`: He hit this with $25,000 on the line (orange vs purple).
 - `twice`: It happened TWICE – both T-nobbers back to back (#1, #2).
 
+### Text safe zone (full layout)
+All text stays inside x 60–940, y 270–1440 of the 1080x1920 frame, so the app UI never covers it
+(top tabs, bottom caption/username, right-side like/comment/share buttons):
+main CTA y≈315, small Christmas CTA right under it (y≈395, fades in after the reveal),
+hook y≈530 (above the players' heads), short mid words y≈1300 (below the target).
+
 ## Rules followed (from the SOP)
 - Footage: 2026 West Coast Wildcard → "6. Jhay Edit Deliverables" (Reel 1, Reel 2) only.
   The 2025 National Championship files could not be downloaded (Google Drive "quota exceeded").

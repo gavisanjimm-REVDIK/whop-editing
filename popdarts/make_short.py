@@ -37,6 +37,11 @@ from clips import CLIPS, SOURCES  # noqa: E402
 
 W, H = 1080, 1920
 BOX_Y, BOX_W, BOX_H = 240, 1080, 1440
+# Safe zone for Shorts/Reels/TikTok on 1080x1920: top ~260 px = tabs/search, bottom ~480 px =
+# caption/username/music, right ~140 px = like/comment/share buttons. All full-layout text stays inside.
+SAFE_X0, SAFE_X1, SAFE_Y0, SAFE_Y1 = 60, 940, 270, 1440
+SAFE_CX, SAFE_W = (SAFE_X0 + SAFE_X1) // 2, SAFE_X1 - SAFE_X0
+HEAD_Y, SUB_Y, HOOK_Y, MID_Y = 315, 395, 530, 1300   # main CTA, small CTA, hook, mid words
 FPS = 30
 SR = 48000
 
@@ -377,10 +382,10 @@ def make_overlay(ov):
         for l in lines:
             im.alpha_composite(l, ((im.width - l.width) // 2, y))
             y += l.height + gap
-        return im, ov.get("pos", (540, 430))
+        return fit_width(im, SAFE_W), ov.get("pos", (SAFE_CX, HOOK_Y))
     if kind == "mid":  # context word(s) on the table, like a spoken aside
         im = render_rich(ov["runs"], ov.get("size", 64), font=F_BLACK, stroke=6)
-        return fit_width(im, W - 80), ov.get("pos", (540, 1300))
+        return fit_width(im, SAFE_W), ov.get("pos", (SAFE_CX, MID_Y))
     if kind == "tag":  # small label pinned to a point in the footage
         im = render_rich(ov["runs"], ov.get("size", 44), font=F_BLACK, stroke=5)
         return im, None
@@ -492,7 +497,7 @@ class FullLayout:
         f = ImageFont.truetype(F_COND, 70)
         txt = "GET POPDARTS FOR CHRISTMAS"
         tw = math.ceil(f.getlength(txt))
-        self.cta_y = 170
+        self.cta_y = HEAD_Y
         pad = 40
         self.cta = Image.new("RGBA", (tw + 2 * pad, 110), (0, 0, 0, 0))
         ImageDraw.Draw(self.cta).text((pad, 18), txt, font=f, fill=(238, 238, 238, 255))
@@ -508,8 +513,8 @@ class FullLayout:
         self.snow = [(rng.uniform(0, W), rng.uniform(0, 420), rng.uniform(40, 110), rng.uniform(1.5, 3.5),
                       rng.uniform(0, 6.28)) for _ in range(40)]
         y = np.arange(H, dtype=np.float32)
-        self.grad_hook = np.clip(1 - y / 680, 0, 1)[:, None, None] ** 1.3 * 0.82
-        self.grad_main = np.clip(1 - y / 360, 0, 1)[:, None, None] ** 1.5 * 0.6
+        self.grad_hook = np.clip(1 - y / 820, 0, 1)[:, None, None] ** 1.3 * 0.82
+        self.grad_main = np.clip(1 - y / 500, 0, 1)[:, None, None] ** 1.4 * 0.62
 
     def shade(self, frame, t):
         k = min(1.0, max(0.0, (t - self.hook_until) / 0.3))
@@ -523,14 +528,14 @@ class FullLayout:
             x2 = x + 14 * math.sin(t * 1.3 + ph)
             a = int(170 * (1 - y / 420))
             d.ellipse((x2 - r, y - r, x2 + r, y + r), fill=(255, 255, 255, a))
-        cx, cy = W / 2, self.cta_y
+        cx, cy = SAFE_CX, self.cta_y
         gold = (255, 205, 80)
         if t < 1.7:  # light-line reveal
             # dot
             dr = 10 * min(1.0, t / 0.2)
             line = min(1.0, max(0.0, (t - 0.15) / 0.35)) * self.line_w / 2
             fade = 1.0 if t < 1.1 else max(0.0, 1 - (t - 1.1) / 0.6)
-            ly = cy + 52
+            ly = cy + 44
             for w_, a_ in ((14, 50), (8, 110), (3, 255)):
                 col = gold + (int(a_ * fade),)
                 if line > 0:
@@ -711,7 +716,10 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
             t0 = f0 / FPS + ov["t"]
             timed.append((t0, t0 + ov["d"], im, pos, ov.get("pop", True), ov))
     corner = corner_cta(clip["corner_cta"])
-    corner_pos = (24 + corner.width / 2, (1570 if full else BOX_Y + BOX_H - 24) - corner.height / 2)
+    if full:  # small CTA tucked under the main CTA, inside the safe zone, away from the action
+        corner_pos = (SAFE_CX, SUB_Y)
+    else:
+        corner_pos = (24 + corner.width / 2, BOX_Y + BOX_H - 24 - corner.height / 2)
 
     base = np.zeros((H, W, 3), np.uint8) if full else build_base(clip)
     fl = FullLayout(clip) if full else None
@@ -738,7 +746,8 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
                 img = Image.fromarray(frame).convert("RGBA")
                 if fl:
                     fl.draw(img, tabs)
-                paste_center(img, corner, corner_pos)
+                if not full or tabs >= 1.2:  # full layout: small CTA lands after the main CTA reveal
+                    paste_center(img, corner, corner_pos, alpha=min(1.0, (tabs - 1.2) / 0.3) if full else 1.0)
                 for t0, t1, im, pos, pop, ov in timed:
                     if t0 <= tabs < t1 and ov.get("kind") == "ring":
                         draw_ring(img, ov, tr, tabs - t0)
