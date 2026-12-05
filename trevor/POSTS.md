@@ -136,7 +136,7 @@ Watch the next break live on Whatnot 👇
 **Title:** Trevor Lawrence's HONEST take on the Traveling Trevors💀
 
 ```
-First video: "these guys are whack." Second video: "pretty funny." Trevor watches them all.
+Trevor follows the Traveling Trevors. First video: "whack." Second video: "pretty funny."
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
@@ -154,7 +154,7 @@ Watch the next break live on Whatnot 👇
 **Title:** Trevor Lawrence picks his DREAM golf foursome💀
 
 ```
-Dream foursome, all-time humans. Trevor goes straight to Tiger. The GOAT of golf.
+Dream foursome, any human ever. Trevor needs a week to think... then says Tiger. GOAT of golf.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
