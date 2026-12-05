@@ -157,3 +157,45 @@ Emma asks what Speed still aspires to be. He wants to be someone who always take
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #ronaldo #cr7 #inspiration #fyp #foryou #football`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #ronaldo #inspiration #football #reels #podcastclips`
 - YouTube Shorts: `@emmagrede #ishowspeed #ronaldo #inspiration #shorts`
+
+# Batch 4 (v4 style)
+
+## 15_six_figures.mp4
+**Title:** Speed Was Making Six Figures At 15. Here's What He Did With It 💰
+
+**Caption:**
+Speed has been dealing with money since he was 15, when he was making around six figures. He didn't splurge. He bought a better PC so he could stream better, and kept putting the money back into his career. He says he's only bought two cars in his whole career. The rest goes into the tours and the big moments: "The only thing I do with my money is invest into my career." 📈
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #money #investing #mindset #fyp #foryou #contentcreator`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #money #investing #mindset #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #money #investing #shorts`
+
+## 16_moms_house.mp4
+**Title:** Speed's First Big Purchase Was A House For His Mom 🏠❤️
+
+**Caption:**
+Emma asks Speed if he's bought a house or paid for things for his family. His first big purchase? A house for his mom. Then a car for his dad, then a house for his dad, and another car for his mom. For himself, not much: he was just a nerd who loved the game and anime, never into jewelry. "Money does not turn me on." Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #family #mom #wholesome #fyp #foryou #podcast`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #family #mom #wholesome #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #family #wholesome #shorts`
+
+## 17_three_barriers.mp4
+**Title:** Speed Explains The 3 Barriers Between Him And His Fans 🎯
+
+**Caption:**
+Speed says his fans need quality time with him, and he sees three barriers. The outside: people who just know of him. The second: people who watch his TikTok clips. The inner one: the fans who watch his streams and keep up with him. When he doesn't stream for a long time, he says fans kind of lose that connection with him.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #streaming #fans #community #fyp #foryou #contentcreator`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #streaming #community #contentcreator #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #streaming #community #shorts`
+
+## 18_mirrors.mp4
+**Title:** Speed Says His Streams Are Mirrors To The World 🌎
+
+**Caption:**
+Emma asks what Speed understands about connecting with people that traditional media companies don't. His answer: a lot of people just don't watch traditional TV anymore, and he's part of that generation. His streams are like mirrors to the world. Whether you're a 70-year-old in Ghana or a 10-year-old in Peru, you can relate, because he shows it natural and he shows it raw. Watch the full conversation on YouTube.
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #streaming #media #worldtour #fyp #foryou #creatoreconomy`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #streaming #media #creatoreconomy #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #streaming #media #shorts`

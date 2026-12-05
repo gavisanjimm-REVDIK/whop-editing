@@ -28,6 +28,10 @@
 | 12_hundred_countries *(v4)* | over 100 countries taught him to stay humble | 41 s |
 | 13_discipline *(v4)* | goal of 100M subscribers, discipline beats motivation | 30 s |
 | 14_like_ronaldo *(v4)* | wants to be like Ronaldo, someone kids look up to | 34 s |
+| 15_six_figures *(v4)* | six figures at 15, put it all back into his career | 40 s |
+| 16_moms_house *(v4)* | first big purchase: a house for his mom | 36 s |
+| 17_three_barriers *(v4)* | the 3 barriers between him and his fans | 34 s |
+| 18_mirrors *(v4)* | his streams are mirrors to the world | 40 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
@@ -43,7 +47,7 @@ light crop (not tight on the faces), every clip ends on a finished sentence and 
 **whip-in transition** (new shot drops in from above with motion blur), slow push-in,
 soft slightly cool grade, still less saturated than the references. Set with `"style": "v3"`.
 
-**v4 style** (clips 11–14 now): the v3 edit, with all text made to the Speed-edit text guide
+**v4 style** (clips 11–18): the v3 edit, with all text made to the Speed-edit text guide
 (`TEXT_STYLE_GUIDE.md` + the POORI / SE / VIPFX / FONTS preset sheets), in `v4text.py`:
 the guide's preset values unchanged (colour, tracking, bevel, edge glow / deep glow / 6x SE glow,
 drop + layer shadow, white stroke, 135° moving stripe shine, colour cycle, fire texture, metal
