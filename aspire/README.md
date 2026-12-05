@@ -24,17 +24,17 @@
 | 08_one_month_off *(v2)* | streams every day, longest break in his career is one month | 24 s |
 | 09_fifa_not_money *(v2)* | streaming FIFA games, thinking about content not money | 30 s |
 | 10_not_scared *(v2)* | not scared of his brand failing, just keep going | 32 s |
-| 11_class_clown *(v3)* | the kid who made the class laugh every 30 minutes | 31 s |
-| 12_hundred_countries *(v3)* | over 100 countries taught him to stay humble | 41 s |
-| 13_discipline *(v3)* | goal of 100M subscribers, discipline beats motivation | 30 s |
-| 14_like_ronaldo *(v3)* | wants to be like Ronaldo, someone kids look up to | 34 s |
+| 11_class_clown *(v4)* | the kid who made the class laugh every 30 minutes | 31 s |
+| 12_hundred_countries *(v4)* | over 100 countries taught him to stay humble | 41 s |
+| 13_discipline *(v4)* | goal of 100M subscribers, discipline beats motivation | 30 s |
+| 14_like_ronaldo *(v4)* | wants to be like Ronaldo, someone kids look up to | 34 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
 colour flashes / light leaks to our own **zoom punch + quick shake** on every cut, plus a slow push-in.
 Still less saturated than the reference. Set with `"style": "v2"` in a clip spec.
 
-**v3 style** (clips 11–14, from the third reference): font and text animation copied from it
+**v3 style** (from the third reference; clips 11–14 used it before v4): font and text animation copied from it
 (`v3text.py`): Montserrat ExtraBold ALL CAPS, white words upright with a short dark extrude,
 coloured words italic with a light-to-colour gradient and glow; every word fades in at its final
 place with a horizontal smear (2 frames), the whole chunk fades out while it blurs (3 frames).
@@ -42,6 +42,19 @@ Rest of the edit is our own: subtitles in the lower third (clear of the faces), 
 light crop (not tight on the faces), every clip ends on a finished sentence and fades out,
 **whip-in transition** (new shot drops in from above with motion blur), slow push-in,
 soft slightly cool grade, still less saturated than the references. Set with `"style": "v3"`.
+
+**v4 style** (clips 11–14 now): the v3 edit, with all text made to the Speed-edit text guide
+(`TEXT_STYLE_GUIDE.md` + the POORI / SE / VIPFX / FONTS preset sheets), in `v4text.py`:
+the guide's preset values unchanged (colour, tracking, bevel, edge glow / deep glow / 6x SE glow,
+drop + layer shadow, white stroke, 135° moving stripe shine, colour cycle, fire texture, metal
+shimmer, wave warp, skew), every caption a different preset in the a7 order, Montserrat ExtraBold
+76 px base, key words switch to Poppins ExtraBold/Black Italic, Montserrat Black or Lemon Milk Bold
+(by colour run; red words are red + white outline in Lemon Milk), 3 whole captions per clip in
+Lemon Milk, max 6 words / ~18 characters a line, words fade in one by one on the spoken frame,
+the preset's own entrance curve on the caption, small float, fade + blur out. `*NOTES*` are
+action text: Poppins ExtraBold Italic, typed letter by letter under the hook.
+Kept from earlier feedback instead of the guide's 3:4 / centred / 60 fps: 9:16, captions low
+(under the faces), 30 fps. Set with `"style": "v4"`.
 
 Captions per platform: `CAPTIONS.md`.
 
@@ -54,4 +67,6 @@ Edit a clip in `tools/build_specs.py`: `segs` (episode seconds), `hook` (`{y:WOR
 `colors` (per word, `WORD@time` to pin one), `fixes` (transcript corrections), `notes` (`*NOTE*` lines).
 Colours: y yellow, g green, r red, c cyan, p pink.
 
-Needs ffmpeg, Pillow, numpy, `opencv-python-headless<5` (for the face crop).
+Needs ffmpeg, Pillow, numpy, `opencv-python-headless<5` (face crop, v4 text).
+v4 also needs LEMON MILK (not in git: donationware, free for personal use, the author asks a
+pay-what-you-want donation for commercial use): `tools/get_fonts.sh` puts it in `assets/fonts/lemonmilk/`.

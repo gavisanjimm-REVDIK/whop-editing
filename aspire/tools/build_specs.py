@@ -110,7 +110,7 @@ CLIPS = {
         notes=[[3235.5, 3237.6, "*READY TO WAIT YEARS*", "c"], [3254.4, 3258.4, "*ZERO FEAR*", "r"]],
     ),
     "11_class_clown": dict(
-        style="v3",
+        style="v4",
         segs=[[454.7, 484.66]],  # ends after "I streamed every day."
         hook=["SPEED WAS THE {y:CLASS CLOWN}", "WHO MADE UP {g:JOKES AT HOME}"],
         colors={"YOURSELF?": "c", "CLASSROOM": "y", "LAUGH.": "y", "JOKES,": "g", "HOME": "g", "30": "r",
@@ -120,7 +120,7 @@ CLIPS = {
         notes=[[460.7, 463.9, "*THE CLASS CLOWN*", "w"], [475.8, 478.3, "*JUST BEING HIMSELF*", "y"]],
     ),
     "12_hundred_countries": dict(
-        style="v3",
+        style="v4",
         segs=[[1396.75, 1420.0], [1421.85, 1438.45]],  # Emma's full question; ends "...curiosity inside of us."
         hook=["SPEED HAS BEEN TO {g:100+ COUNTRIES}", "IT TAUGHT HIM {y:ONE THING}"],
         colors={"CULTURES": "c", "PLACES?": "c", "100": "g", "COUNTRIES.": "g", "ALL.": "g", "RURAL": "c",
@@ -131,7 +131,7 @@ CLIPS = {
         notes=[[1408.1, 1409.95, "*OVER 100 COUNTRIES*", "g"], [1421.9, 1425.6, "*STAY HUMBLE*", "y"]],
     ),
     "13_discipline": dict(
-        style="v3",
+        style="v4",
         segs=[[1978.07, 1990.55], [2086.55, 2092.0], [2094.6, 2105.98]],
         crop={"1984.0": 0.71},  # wide two-shot: reframe from Emma to Speed when he answers
         hook=["SPEED'S GOAL IS {r:100 MILLION}", "HERE'S HOW HE {g:GETS THERE}"],
@@ -142,7 +142,7 @@ CLIPS = {
         notes=[[1985.9, 1988.4, "*100M SUBSCRIBERS*", "r"], [2103.2, 2106.0, "*DISCIPLINE > MOTIVATION*", "g"]],
     ),
     "14_like_ronaldo": dict(
-        style="v3",
+        style="v4",
         segs=[[3374.1, 3407.9]],
         hook=["WHO SPEED WANTS", "TO BE: {r:LIKE RONALDO}"],
         colors={"ASPIRE": "c", "BECOME?": "c", "FIRST": "g", "STEP.": "g", "RONALDO,": "r", "DISCIPLINE,": "y",
