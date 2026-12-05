@@ -24,10 +24,10 @@
 | 08_one_month_off *(v2)* | streams every day, longest break in his career is one month | 24 s |
 | 09_fifa_not_money *(v2)* | streaming FIFA games, thinking about content not money | 30 s |
 | 10_not_scared *(v2)* | not scared of his brand failing, just keep going | 32 s |
-| 11_class_clown *(v3)* | the kid who made the class laugh every 30 minutes | 27 s |
-| 12_hundred_countries *(v3)* | over 100 countries taught him to stay humble | 27 s |
-| 13_discipline *(v3)* | goal of 100M subscribers, discipline beats motivation | 28 s |
-| 14_like_ronaldo *(v3)* | wants to be like Ronaldo, someone kids look up to | 33 s |
+| 11_class_clown *(v3)* | the kid who made the class laugh every 30 minutes | 31 s |
+| 12_hundred_countries *(v3)* | over 100 countries taught him to stay humble | 41 s |
+| 13_discipline *(v3)* | goal of 100M subscribers, discipline beats motivation | 30 s |
+| 14_like_ronaldo *(v3)* | wants to be like Ronaldo, someone kids look up to | 34 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
@@ -38,7 +38,8 @@ Still less saturated than the reference. Set with `"style": "v2"` in a clip spec
 (`v3text.py`): Montserrat ExtraBold ALL CAPS, white words upright with a short dark extrude,
 coloured words italic with a light-to-colour gradient and glow; every word fades in at its final
 place with a horizontal smear (2 frames), the whole chunk fades out while it blurs (3 frames).
-Rest of the edit is our own: subtitles mid-frame under the face, hook title at the top,
+Rest of the edit is our own: subtitles in the lower third (clear of the faces), hook title at the top,
+light crop (not tight on the faces), every clip ends on a finished sentence and fades out,
 **whip-in transition** (new shot drops in from above with motion blur), slow push-in,
 soft slightly cool grade, still less saturated than the references. Set with `"style": "v3"`.
 

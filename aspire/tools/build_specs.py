@@ -111,7 +111,7 @@ CLIPS = {
     ),
     "11_class_clown": dict(
         style="v3",
-        segs=[[454.7, 481.7]],
+        segs=[[454.7, 484.66]],  # ends after "I streamed every day."
         hook=["SPEED WAS THE {y:CLASS CLOWN}", "WHO MADE UP {g:JOKES AT HOME}"],
         colors={"YOURSELF?": "c", "CLASSROOM": "y", "LAUGH.": "y", "JOKES,": "g", "HOME": "g", "30": "r",
                 "MINUTES.": "r", "ENTERTAIN": "c", "PEOPLE.": "c", "HAND-IN-HAND": "p", "STREAMING.": "p",
@@ -121,17 +121,18 @@ CLIPS = {
     ),
     "12_hundred_countries": dict(
         style="v3",
-        segs=[[1396.75, 1401.8], [1405.4, 1420.0], [1421.85, 1429.25]],
+        segs=[[1396.75, 1420.0], [1421.85, 1438.45]],  # Emma's full question; ends "...curiosity inside of us."
         hook=["SPEED HAS BEEN TO {g:100+ COUNTRIES}", "IT TAUGHT HIM {y:ONE THING}"],
         colors={"CULTURES": "c", "PLACES?": "c", "100": "g", "COUNTRIES.": "g", "ALL.": "g", "RURAL": "c",
                 "POPULATED": "c", "VILLAGES,": "p", "TRIBES,": "p", "CULTURES,": "y", "RELIGIONS,": "y",
-                "FOOD,": "y", "EVERYTHING.": "g", "HUMBLE.": "y", "TRAVELING,": "c"},
-        fixes={"places,": "places?", "countries.@1407.73": "countries,"},
+                "FOOD,": "y", "EVERYTHING.": "g", "HUMBLE.": "y", "TRAVELING,": "c",
+                "PLAY": "p", "CURIOSITY": "g"},
+        fixes={"countries.@1407.73": "countries,"},
         notes=[[1408.1, 1409.95, "*OVER 100 COUNTRIES*", "g"], [1421.9, 1425.6, "*STAY HUMBLE*", "y"]],
     ),
     "13_discipline": dict(
         style="v3",
-        segs=[[1978.07, 1990.35], [2086.55, 2091.2], [2094.6, 2106.05]],
+        segs=[[1978.07, 1990.55], [2086.55, 2092.0], [2094.6, 2105.98]],
         crop={"1984.0": 0.71},  # wide two-shot: reframe from Emma to Speed when he answers
         hook=["SPEED'S GOAL IS {r:100 MILLION}", "HERE'S HOW HE {g:GETS THERE}"],
         colors={"GOAL": "y", "GOAL.": "y", "FREESTYLING": "c", "100": "r", "MILLION": "r", "YOUTUBE.": "r",
@@ -142,7 +143,7 @@ CLIPS = {
     ),
     "14_like_ronaldo": dict(
         style="v3",
-        segs=[[3374.1, 3383.3], [3384.15, 3408.4]],
+        segs=[[3374.1, 3407.9]],
         hook=["WHO SPEED WANTS", "TO BE: {r:LIKE RONALDO}"],
         colors={"ASPIRE": "c", "BECOME?": "c", "FIRST": "g", "STEP.": "g", "RONALDO,": "r", "DISCIPLINE,": "y",
                 "HARDWORKING.": "y", "EXPLORE,": "c", "GRIND,": "r", "PLAY.": "p", "KIDS": "y", "INSPIRED.": "g",

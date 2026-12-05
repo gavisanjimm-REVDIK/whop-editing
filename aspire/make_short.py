@@ -72,7 +72,7 @@ def apply_style(name):
         GLOW_R, GLOW_A, WHITE_GLOW = 13, 1.0, 0.35
     elif name == "v3":
         # third reference: same font + same on-screen animation (see v3text.py)
-        CAP_SIZE, CAP_Y = 78, 940
+        CAP_SIZE, CAP_Y = 78, 1310  # lower third: under the faces
         HOOK_SIZE, HOOK_Y = 58, 165
         NOTE_SIZE = 40
 
@@ -451,6 +451,7 @@ def analyse_shots(src, s, e, sw, sh):
 
 
 SRC_FPS = 24000 / 1001
+TAIL, END_FADE = 0.6, 0.8  # v3 ending
 
 
 def whip_chain(whips, starts):
@@ -463,7 +464,7 @@ def whip_chain(whips, starts):
                     for c in whips) or "0"
     bounds = starts + [1e9]
     push = "+".join(f"between(t,{a:.4f},{b:.4f})*min(t-{a:.4f},5)" for a, b in zip(bounds, bounds[1:])) or "0"
-    z = f"(1.04+0.14*({ease})+0.008*({push}))"
+    z = f"(1.0+0.10*({ease})+0.005*({push}))"
     chain = (f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
              f"crop={W}:{H}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*({ease}))'")
     for sig, a_, b_ in ((26, -0.4, 0.4), (11, 0.6, 2.4), (4, 2.6, 3.4)):  # by frame after the cut
@@ -477,7 +478,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--zoom", type=float, default=1.22, help="crop tighter than full height (default 1.22)")
+    ap.add_argument("--zoom", type=float, default=None,
+                    help="crop tighter than full height (default 1.22; v3: 1.03, a light crop)")
     ap.add_argument("--sat", type=float, default=0.86, help="saturation (1 = source; reference edits are boosted)")
     ap.add_argument("--preview", action="store_true", help="fast low-quality encode")
     a = ap.parse_args()
@@ -488,7 +490,12 @@ def main():
     if not os.path.isabs(src):
         src = os.path.join(ROOT, src)
     segs = spec["segs"]
-    dur = sum(e - s for s, e in segs)
+    talk = sum(e - s for s, e in segs)
+    # v3 ends softly: the picture runs on TAIL s past the last word and fades out, the sound stops
+    tail = TAIL if STYLE == "v3" else 0.0
+    dur = talk + tail
+    if a.zoom is None:
+        a.zoom = 1.03 if STYLE == "v3" else 1.22
     sw, sh = probe(src)
     overrides = {float(k): v for k, v in spec.get("crop", {}).items()}
 
@@ -503,7 +510,8 @@ def main():
         n = 0
         whips, shot_starts, vt = [], [], 0.0  # v3: cut times on the joined timeline
         for si, (s, e) in enumerate(segs):
-            shots = analyse_shots(src, s, e, sw, sh)
+            ve = e + (tail if si == len(segs) - 1 else 0)  # picture runs into the tail
+            shots = analyse_shots(src, s, ve, sw, sh)
             # a crop override that falls inside a shot (not at its start) reframes there: split the shot
             split = []
             for ss, se, cx, cy in shots:
@@ -563,11 +571,16 @@ def main():
         if STYLE == "v3":
             parts.append(f"[cv]fps={FPS}:start_time=0,{whip_chain(whips, shot_starts)}[cv3]")
             parts.append(f"[cv3]{look},fade=t=in:st=0:d=0.15[g]")
+            # whole frame (subtitles and logo too) fades to black over the last END_FADE s
+            parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,"
+                         f"fade=t=out:st={dur - END_FADE:.3f}:d={END_FADE},format=yuv420p[v]")
+            parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={talk - 0.12:.3f}:d=0.12,"
+                         f"apad=whole_dur={dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
         else:
             parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
-        parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
-        parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
-                     "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+            parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
+            parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={fo:.2f}:d=0.25,"
+                         "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
 
         lst = render_overlay(spec, dur, tmp)
         filt = ";".join(parts)

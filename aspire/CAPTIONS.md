@@ -122,7 +122,7 @@ Emma asks what worries him most about his new business. Speed: nothing. Even if 
 **Title:** Speed Was The Class Clown Who Wrote Jokes At Home 😂
 
 **Caption:**
-Emma asks where Speed got the confidence to just be himself on camera. He says he was always the kid who had to make the class laugh. He'd go home and make up jokes just to make the class laugh every 30 minutes. That went hand in hand with streaming: just him being him, talking to chat and making people laugh. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
+Emma asks where Speed got the confidence to just be himself on camera. He says he was always the kid who had to make the class laugh. He'd go home and make up jokes just to make the class laugh every 30 minutes. That went hand in hand with streaming: just him being him, talking to chat and making people laugh. He kept doing it over and over, and streamed every day. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
 
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #classclown #funny #fyp #foryou #school`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #classclown #funny #reels #podcastclips`
@@ -132,7 +132,7 @@ Emma asks where Speed got the confidence to just be himself on camera. He says h
 **Title:** Speed Has Been To 100+ Countries… Here's What It Taught Him 🌍
 
 **Caption:**
-Emma asks what Speed learned from spending so much time in other cultures. He's been to over 100 countries: rural spots, the most populated spots, villages, tribes, different religions, different food, different everything. His answer? It taught him to stay humble 🙏
+Emma asks what Speed learned from spending so much time in other cultures. He's been to over 100 countries: rural spots, the most populated spots, villages, tribes, different religions, different food, different everything. His answer? It taught him to stay humble 🙏 Everybody, across every religion and every type of people, has that play and that curiosity inside of them.
 
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #travel #humble #worldtour #fyp #foryou #mindset`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #travel #humble #worldtour #reels #podcastclips`
