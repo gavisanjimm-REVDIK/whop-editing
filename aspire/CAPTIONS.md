@@ -1,84 +1,71 @@
-# Aspire with Emma Grede x IShowSpeed – captions
+# Aspire with Emma Grede x IShowSpeed – titles & captions
 
-Every caption has the required tags for its platform. TikTok captions also have `#aspirewithemmagrede`.
-The CTA rotates between the three options from the brief (none / full episode everywhere / full conversation on YouTube).
-All facts are things Speed or Emma say in the episode.
+One title + caption per clip. Paste the caption, then the tag line for the platform you post on.
+All facts are things Speed or Emma say in the episode. CTA rotates (none / full episode / YouTube).
 
-Required tags:
-- **TikTok:** `@aspirewithemmagrede @emmagrede #aspirewithemmagrede`
-- **Instagram:** `@aspirewithemmagrede @emmagrede`
-- **YouTube Shorts:** `@emmagrede`
+**Required tags per platform (already in each block below):**
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede`
+- Instagram: `@aspirewithemmagrede @emmagrede`
+- YouTube Shorts: `@emmagrede`
 
 ---
 
-## 01_mom_paycheck.mp4  (CTA: full episode)
-**TikTok**
-His mom found out he was on YouTube and was shocked. His proof? A $20 Google AdSense paycheck 😭 Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #streamer
+## 01_mom_paycheck.mp4
+**Title:** Speed's Mom Didn't Get Streaming… So He Showed Her His $20 Check 😭
 
-**Instagram**
-Speed showed his mom a $20 AdSense paycheck to prove streaming was real. It didn't work 😂 Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
-@aspirewithemmagrede @emmagrede #ishowspeed #streaming
+**Caption:**
+Speed started streaming in secret at 15. When his mom found out he was on YouTube she was shocked and scared, so he showed her his $20 Google AdSense paycheck as proof. It didn't click. He went to Detroit with his dad to keep streaming, and he still says his mom is the reason he is who he is ❤️ Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
 
-**YouTube Shorts**
-Speed's mom didn't get streaming at first, so he showed her his $20 paycheck 😭 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #streamer #youtube #fyp #foryou #podcast`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #streamer #reels #podcastclips #youtuber`
+- YouTube Shorts: `@emmagrede #ishowspeed #speed #shorts #podcast`
 
-## 02_three_boxes.mp4  (CTA: none)
-**TikTok**
-Every creator needs these 3 boxes before signing a brand deal. Box 2 is the one most people skip.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #branddeals #creatorbusiness
+## 02_three_boxes.mp4
+**Title:** Speed's 3-Box Rule Before Any Brand Deal 📦
 
-**Instagram**
-Does it fit who you are? Would your fans love it? Is it long lasting? Speed's checklist before any brand deal.
-@aspirewithemmagrede @emmagrede #ishowspeed #branddeals
+**Caption:**
+Emma asks Speed how he picks brand deals. He checks 3 boxes: 1) does it fit who I am, 2) would my fans love it, because fans can see right through fake, 3) is it long lasting. If it ticks all three, he gives it a go. Save this if you're a creator 💡
 
-**YouTube Shorts**
-Speed's 3 boxes before he says yes to a brand 📦 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #branddeals #contentcreator #creatortips #business #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #branddeals #contentcreator #creatoreconomy #businesstips #reels`
+- YouTube Shorts: `@emmagrede #ishowspeed #branddeals #shorts #business`
 
-## 03_cost_of_fame.mp4  (CTA: watch on YouTube)
-**TikTok**
-Imagine not being able to buy a pack of gum without a crowd forming. Watch the full conversation on YouTube.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #fame
+## 03_cost_of_fame.mp4
+**Title:** Speed Can't Even Buy A Pack Of Gum Anymore 😳
 
-**Instagram**
-"All it takes is one person." Speed on what fame actually costs him. Watch the full conversation on YouTube.
-@aspirewithemmagrede @emmagrede #ishowspeed #fame
+**Caption:**
+Emma asks what fame has cost him. Speed says he can't go to the deli for gum, the mall, or a restaurant with his family. All it takes is one person to spot him, then it's a domino effect: "Speed, Speed, Speed!" He says this is what he asked for, but he can't go anywhere on earth now. Watch the full conversation on YouTube.
 
-**YouTube Shorts**
-Speed can't even go to the deli anymore 😳 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #fame #celebrity #fyp #foryou #viral`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #fame #famouslife #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #fame #shorts`
 
-## 04_after_the_stream.mp4  (CTA: none)
-**TikTok**
-Millions watch him live. Then he goes back to the hotel room and it's just him. This side of Speed hits different.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #realtalk
+## 04_after_the_stream.mp4
+**Title:** What Happens When Speed's Stream Ends… 💭
 
-**Instagram**
-"I'm a human." Speed gets honest about feeling lonely after the stream ends.
-@aspirewithemmagrede @emmagrede #ishowspeed #mentalhealth
+**Caption:**
+Millions of people follow him, but Speed gets real about feeling lonely. He can stream in Indonesia with crowds all around him, then go back to the hotel room and it's just him, looking in the mirror. "I'm a human… I feel regular emotions just like everybody else." 🫶
 
-**YouTube Shorts**
-What happens after Speed's stream ends 💭 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #realtalk #mentalhealth #fyp #foryou #relatable`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #mentalhealth #realtalk #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #mentalhealth #shorts`
 
-## 05_rules.mp4  (CTA: full episode)
-**TikTok**
-Want to be a creator? Speed gave Emma his rules and rule 4 is the one nobody wants to hear. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #contentcreator #creatortips
+## 05_rules.mp4
+**Title:** Speed's 4 Rules To Make It As A Creator 📝
 
-**Instagram**
-Discipline. Find your niche. Get comfortable with your fans. And it's not easy. Speed's rules for making it. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
-@aspirewithemmagrede @emmagrede #ishowspeed #contentcreator
+**Caption:**
+Emma asks for his non-negotiables. Speed says content is king, then: 1) discipline: show up and put the hours in, 2) find your niche: "I'm the fastest man alive, I bark, SIUU", 3) get comfortable with your fans and build a real relationship, 4) it's not easy, and it's still not easy now. Which one is hardest for you? Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen.
 
-**YouTube Shorts**
-Speed's rules to make it as a creator 📝 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #contentcreator #creatortips #discipline #motivation #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #contentcreator #creatortips #discipline #motivation #reels`
+- YouTube Shorts: `@emmagrede #ishowspeed #contentcreator #motivation #shorts`
 
-## 06_barking.mp4  (CTA: watch on YouTube)
-**TikTok**
-The barking isn't a bit. Speed has videos of himself doing it at 11 😂 Watch the full conversation on YouTube.
-@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed
+## 06_barking.mp4
+**Title:** Speed Has Been Barking Since He Was 11 🐶😂
 
-**Instagram**
-Emma couldn't believe it 😂 Speed and Darren are the same person, and he's been barking since he was a kid. Watch the full conversation on YouTube.
-@aspirewithemmagrede @emmagrede #ishowspeed
+**Caption:**
+Emma asks if Speed and Darren are different people. Nope, same person. He's been the same since he was a kid, and he has videos of himself barking at 11 or 12. Emma can't believe it 😂 His parents didn't question it either: he was just an expressive kid, always dancing and laughing. Watch the full conversation on YouTube.
 
-**YouTube Shorts**
-Speed has been barking since he was 11 🐶 @emmagrede #ishowspeed #shorts
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #speed #funny #bark #fyp #foryou #viral`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #speed #funny #reels #podcastclips #comedy`
+- YouTube Shorts: `@emmagrede #ishowspeed #funny #shorts`
