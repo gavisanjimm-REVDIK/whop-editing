@@ -345,3 +345,59 @@ Rookie year going rough? Trevor knew exactly who to call.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 9 (viral picks)
+## t1_nba_goat_shocked_everyone_4k.mp4
+**Title:** Trevor Lawrence's NBA GOAT SHOCKED everyone💀
+
+```
+Not Jordan. Not LeBron. Trevor's NBA GOAT pick broke the table.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## t2_1of1_worth_a_million_4k.mp4
+**Title:** A 1/1 worth up to a MILLION?!💀
+
+```
+$2,000 for one 1/1. Up to a million for the other.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## t3_gifted_20k_tiger_card_4k.mp4
+**Title:** We gifted Trevor a $20,000 TIGER card💀
+
+```
+A $20,000 Tiger Woods card, straight to Trevor Lawrence.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## t4_20k_to_500_found_out_why_4k.mp4
+**Title:** $20,000 to $500: Trevor found out WHY💀
+
+```
+It was a $20,000 card. Now it's $500. Trevor saw why.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## t5_first_pick_tiger_woods_4k.mp4
+**Title:** Trevor's FIRST pick: TIGER WOODS💀
+
+```
+Any golfer ever. Trevor's first name? The GOAT.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## t6_got_his_own_natty_ticket_4k.mp4
+**Title:** Trevor got his OWN natty ticket back💀
+
+```
+A signed national championship ticket, back with the man who won it.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

@@ -344,6 +344,18 @@ def intro_fx(box, kind, p):
             d.rectangle([0, c - h, BOX, c + h], fill=255)
         out.paste(box, mask=m)
         return out
+    if kind == "drop":     # falls in from the top with a small bounce
+        q = p * 1.25
+        y = -BOX * (1 - q) ** 2 if q < 1 else -40 * math.sin((q - 1) * 4 * math.pi) * (1.25 - q) * 4
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(box, (0, int(y)))
+        return out
+    if kind == "pixel":    # big blocks resolve into the sharp frame
+        n = max(1, int(round(60 * (1 - e) ** 1.5)))
+        if n > 1:
+            sm = box.resize((max(1, BOX // n), max(1, BOX // n)), Image.BILINEAR)
+            return sm.resize((BOX, BOX), Image.NEAREST)
+        return box
     if kind == "spin":     # small turn + scale up from 70 %
         sc = 0.7 + 0.3 * e
         im = box.rotate(-14 * (1 - e), Image.BICUBIC).resize((int(BOX * sc), int(BOX * sc)), Image.BICUBIC)

@@ -38,3 +38,9 @@
 | s4_knows_the_coverage_instantly | Trevor knows the coverage INSTANTLY | Can Trevor read a defense before the snap? | v23: glitch intro, top/bottom split, ice, mirror |
 | s5_dream_foursome_surprise_pick | Trevor's dream foursome has a SURPRISE pick | Jesus, Tiger... who's Trevor's last pick? | v24: blinds intro, side-by-side split, gold, mirror |
 | s6_called_peyton_rookie_year | Trevor called PEYTON MANNING in his rookie year | Who did Trevor call when his rookie year went bad? | v10: spin intro, round inset split, ice |
+| t1_nba_goat_shocked_everyone | Trevor Lawrence's NBA GOAT SHOCKED everyone | Jordan? LeBron? Who's Trevor's NBA GOAT? | v1: pixel intro, side-by-side split, pop |
+| t2_1of1_worth_a_million | A 1/1 worth up to a MILLION?! | How much is a Clemson 1/1 REALLY worth? | v22: drop intro, top/bottom split, gold, mirror |
+| t3_gifted_20k_tiger_card | We gifted Trevor a $20,000 TIGER card | How does Trevor react to a $20,000 Tiger Woods card? | v3: white fade intro, round inset split, film |
+| t4_20k_to_500_found_out_why | $20,000 to $500: Trevor found out WHY | Why did this $20,000 card drop to $500? | v4: slide intro, top/bottom split, ice, mirror |
+| t5_first_pick_tiger_woods | Trevor's FIRST pick: TIGER WOODS | Who's the first name in Trevor's dream foursome? | v16: glitch intro, side-by-side split, sun |
+| t6_got_his_own_natty_ticket | Trevor got his OWN natty ticket back | What would YOU do with your own natty ticket? | v2: blinds intro, round inset split, pop, mirror |

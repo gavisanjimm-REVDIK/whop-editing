@@ -1163,9 +1163,17 @@ GRADE8 = {"gold": ",colorbalance=rm=0.04:gm=0.02:bm=-0.05,eq=saturation=1.06",
 HOOK_CY = {"h": 410, "v": 410, "pip": 690}
 
 
-def restyle(base, name, title, hook_text, music, intro, split_style, grade, mirror=False, shift=2, zoom=0.95):
+def restyle(base, name, title, hook_text, music, intro, split_style, grade, mirror=False, shift=2, zoom=0.95,
+            split_first=None, emo=None):
     def f():
         s = SPECS[base]()
+        if split_first:  # open on a split of the two given heads instead of a single crop
+            s["segments"] = [dict(s["segments"][0], split=split2(*split_first))] + s["segments"][1:]
+            for k in ("crop", "crop_end"):
+                s["segments"][0].pop(k, None)
+            if split_style == "h":
+                d0 = s["segments"][0]["out"] - s["segments"][0]["in"]
+                s["overlays"] = s["overlays"] + [split_arrows(d0, *split_first)]
         segs = []
         for sg in s["segments"]:
             sg = dict(sg)
@@ -1180,7 +1188,7 @@ def restyle(base, name, title, hook_text, music, intro, split_style, grade, mirr
             if o["type"] == "split_arrows" and split_style != "h":
                 continue
             if o["type"] == "emojichar":
-                o["char"] = EMO_SWAP3.get(o["char"], o["char"])
+                o["char"] = (emo or EMO_SWAP3).get(o["char"], o["char"])
             if o["type"] == "lowtext" and (o.get("cy") == 410 or (o.get("t0") == 0.25 and "y" in o)):
                 o = dict(hook4(hook_text, o["t1"]), cy=HOOK_CY[split_style])
                 has_hook = True
@@ -1215,4 +1223,33 @@ SPECS.update({
     "s6": restyle("v10", "s6_called_peyton_rookie_year", ["Trevor called PEYTON MANNING", "in his rookie year"],
                   "*Who did Trevor call when\nhis rookie year went bad?*",
                   {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, "spin", "pip", "ice"),
+})
+
+
+# =========================================================================== batch 9 (t1-t6) — viral picks
+EMO_SWAP4 = {"\U0001F480": "\U0001F92F", "\U0001F602": "\U0001F62D", "\U0001F633": "\U0001FAE3",
+             "\U0001F410": "\U0001F3C6", "\U0001F525": "\U0001F680", "\U0001F914": "\U0001F440",
+             "⛳": "\U0001F3CC", "\U0001F92F": "\U0001F4B8", "\U0001F455": "\U0001F454",
+             "\U0001F3C6": "\U0001F451", "\U0001F64F": "\U0001F607", "\U0001F3B8": "\U0001F3B6"}
+GRADE8["sun"] = ",colorbalance=rm=0.05:gm=0.01:bm=-0.04,eq=contrast=1.06:saturation=1.12"
+SPECS.update({
+    "t1": restyle("v1", "t1_nba_goat_shocked_everyone", ["Trevor Lawrence's NBA GOAT", "SHOCKED everyone"],
+                  "*Jordan? LeBron? Who's\nTrevor's NBA GOAT?*", {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6},
+                  "pixel", "v", "pop", shift=1, emo=EMO_SWAP4),
+    "t2": restyle("v22", "t2_1of1_worth_a_million", ["A 1/1 worth up to", "a MILLION?!"],
+                  "*How much is a Clemson\n1/1 REALLY worth?*", {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7},
+                  "drop", "h", "gold", mirror=True, emo=EMO_SWAP4),
+    "t3": restyle("v3", "t3_gifted_20k_tiger_card", ["We gifted Trevor a", "$20,000 TIGER card"],
+                  "*How does Trevor react to a\n$20,000 Tiger Woods card?*",
+                  {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "whitefade", "pip", "film",
+                  split_first=((410, 430), (960, 445)), emo=EMO_SWAP4),
+    "t4": restyle("v4", "t4_20k_to_500_found_out_why", ["$20,000 to $500:", "Trevor found out WHY"],
+                  "*Why did this $20,000 card\ndrop to $500?*", {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5},
+                  "slide", "h", "ice", mirror=True, shift=1, split_first=((1430, 470), (930, 405)), emo=EMO_SWAP4),
+    "t5": restyle("v16", "t5_first_pick_tiger_woods", ["Trevor's FIRST pick:", "TIGER WOODS"],
+                  "*Who's the first name in\nTrevor's dream foursome?*",
+                  {"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, "glitch", "v", "sun", emo=EMO_SWAP4),
+    "t6": restyle("v2", "t6_got_his_own_natty_ticket", ["Trevor got his OWN", "natty ticket back"],
+                  "*What would YOU do with\nyour own natty ticket?*", {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6},
+                  "blinds", "pip", "pop", mirror=True, shift=1, split_first=((405, 435), (1080, 470)), emo=EMO_SWAP4),
 })
