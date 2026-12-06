@@ -99,3 +99,5 @@ LEMON MILK Bold / BoldItalic (marsnev, free for personal use; donation for comme
 Retention template: `{word}` in a title = yellow keyword; 0-1.25 s VFX card (`vfx_cards.py`: graph for money, empty slots for fill-in-the-blank) + whoosh/pop, open-question hook, `*WAIT FOR IT*` + riser in the thinking pause, impact + bigtext on the payoff (payoff captions skipped), end question at the bottom; render with `render.py --4k` (lanczos upscale to 2160x3840); log every title in `TITLES.md`; same clips may be reused only with a new moment, structure and hook.
 
 Batch 7 (r1-r6) rule: remix = `remix(base, ...)` in specs.py: mirrored video + arrows (`mirror`), swapped emojis (`EMO_SWAP`), new hook/title/music, caption presets shifted (`preset_shift`), tighter crop and new grade (`grade_extra`); never mirror a clip whose story is about left/right.
+
+Batch 8 (s1-s6) rule: `restyle(...)` sets `intro` (slide / iris / whitefade / glitch / blinds / spin, default zoomblur) and `split_style` (h top/bottom, v side-by-side, pip round inset; arrows only on h, hook cy 410 / 410 / 690) on top of the remix changes; one intro + split combo per video.

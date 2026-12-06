@@ -1145,3 +1145,74 @@ SPECS.update({
                 {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, mirror=False, shift=2, zoom=0.9,
                 grade=WARM),
 })
+
+
+# =========================================================================== batch 8 (s1-s6) — new intros + split styles
+# Each video gets its own opening animation (`intro`) and split layout (`split_style`: h / v / pip), plus its own
+# emojis, grade, caption preset order, music, hook and title. Arrows only on the classic top/bottom split.
+EMO_SWAP3 = {"\U0001F480": "☠️", "\U0001F602": "\U0001F606", "\U0001F633": "\U0001F62E", "\U0001F410": "\U0001F94A",
+             "\U0001F525": "⚡", "\U0001F914": "\U0001F928", "⛳": "\U0001F3CC", "\U0001F9E0": "\U0001F913",
+             "\U0001F92F": "\U0001F633", "\U0001F3C8": "\U0001F3C6", "\U0001F3AF": "\U0001F4A5",
+             "\U0001F451": "\U0001F934", "\U0001F406": "\U0001F984", "\U0001F630": "\U0001F62C",
+             "\U0001F455": "\U0001F3BD", "\U0001F3C6": "\U0001F947", "\U0001F440": "\U0001F9D0",
+             "\U0001F3B8": "\U0001F3A4", "\U0001F64F": "✨"}
+GRADE8 = {"gold": ",colorbalance=rm=0.04:gm=0.02:bm=-0.05,eq=saturation=1.06",
+          "ice": ",colorbalance=rm=-0.04:bm=0.05,eq=contrast=1.05:saturation=0.95",
+          "pop": ",eq=contrast=1.10:saturation=1.18",
+          "film": ",eq=contrast=0.97:saturation=0.92:gamma=1.02,colorbalance=rh=0.03:bh=-0.02"}
+HOOK_CY = {"h": 410, "v": 410, "pip": 690}
+
+
+def restyle(base, name, title, hook_text, music, intro, split_style, grade, mirror=False, shift=2, zoom=0.95):
+    def f():
+        s = SPECS[base]()
+        segs = []
+        for sg in s["segments"]:
+            sg = dict(sg)
+            for k in ("crop", "crop_end"):
+                if k in sg:
+                    x, y, S_ = sg[k]
+                    sg[k] = (x, y, S_ * zoom)
+            segs.append(sg)
+        ov, has_hook = [], False
+        for o in s["overlays"]:
+            o = dict(o)
+            if o["type"] == "split_arrows" and split_style != "h":
+                continue
+            if o["type"] == "emojichar":
+                o["char"] = EMO_SWAP3.get(o["char"], o["char"])
+            if o["type"] == "lowtext" and o.get("cy") == 410:
+                o.update(text=hook_text, cy=HOOK_CY[split_style])
+                has_hook = True
+            if s.get("style") != "speed" and o["type"] == "action":
+                o.setdefault("pos", "top")
+                o.setdefault("tok", "green")
+            ov.append(o)
+        if not has_hook:
+            d0 = (segs[0]["out"] - segs[0]["in"]) / segs[0].get("speed", 1.0)
+            ov.append(dict(hook4(hook_text, d0), cy=HOOK_CY[split_style]))
+        return dict(s, **SPEED, name=name, title=title, segments=segs, overlays=ov, music=music, mirror=mirror,
+                    preset_shift=shift, grade_extra=GRADE8[grade], intro=intro, split_style=split_style, seed=33)
+    return f
+
+
+SPECS.update({
+    "s1": restyle("v20", "s1_right_way_to_rip_national_treasures", ["The RIGHT way to rip", "National Treasures"],
+                  "*Are YOU ripping National\nTreasures wrong?*", {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5},
+                  "slide", "h", "gold"),
+    "s2": restyle("v21", "s2_royal_welcome", ["Trevor Lawrence gets a", "ROYAL welcome"],
+                  "*What did the Traveling Trevors\ndo when Trevor walked in?*",
+                  {"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -6}, "iris", "v", "pop", mirror=True),
+    "s3": restyle("v22", "s3_2000_vs_a_million_1of1", ["$2,000 vs a MILLION", "for a 1/1?"],
+                  "*Which 1/1 could be worth\nup to a MILLION?*", {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6},
+                  "whitefade", "pip", "film", shift=1),
+    "s4": restyle("v23", "s4_knows_the_coverage_instantly", ["Trevor knows the coverage", "INSTANTLY"],
+                  "*Can Trevor read a defense\nbefore the snap?*", {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6},
+                  "glitch", "h", "ice", mirror=True),
+    "s5": restyle("v24", "s5_dream_foursome_surprise_pick", ["Trevor's dream foursome", "has a SURPRISE pick"],
+                  "*Jesus, Tiger... who's\nTrevor's last pick?*", {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5},
+                  "blinds", "v", "gold", mirror=True, shift=1),
+    "s6": restyle("v10", "s6_called_peyton_rookie_year", ["Trevor called PEYTON MANNING", "in his rookie year"],
+                  "*Who did Trevor call when\nhis rookie year went bad?*",
+                  {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, "spin", "pip", "ice"),
+})

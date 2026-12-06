@@ -289,3 +289,59 @@ Coaches wanted him rolling right. Trevor went left anyway.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 8 (new intros + split styles)
+## s1_right_way_to_rip_national_treasures_4k.mp4
+**Title:** The RIGHT way to rip National Treasures💀
+
+```
+Sweat it slow. Don't touch the corners. That's how you rip National Treasures.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## s2_royal_welcome_4k.mp4
+**Title:** Trevor Lawrence gets a ROYAL welcome💀
+
+```
+Trevor walked in. The Traveling Trevors rolled out the royal treatment.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## s3_2000_vs_a_million_1of1_4k.mp4
+**Title:** $2,000 vs a MILLION for a 1/1?💀
+
+```
+One 1/1 is about $2,000. The other could hit a million.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## s4_knows_the_coverage_instantly_4k.mp4
+**Title:** Trevor knows the coverage INSTANTLY💀
+
+```
+One look at the formation and Trevor already knows the coverage.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## s5_dream_foursome_surprise_pick_4k.mp4
+**Title:** Trevor's dream foursome has a SURPRISE pick💀
+
+```
+Jesus and Tiger are in. Trevor's last pick? Nobody saw it coming.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## s6_called_peyton_rookie_year_4k.mp4
+**Title:** Trevor called PEYTON MANNING in his rookie year💀
+
+```
+Rookie year going rough? Trevor knew exactly who to call.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

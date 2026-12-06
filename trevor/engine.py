@@ -265,6 +265,94 @@ def crop_box(img, cx, cy, S, out=(BOX, BOX)):
     return img.resize(out, Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
 
 
+# ----------------------------------------------------------------------------- split styles + intro animations
+INTRO_D = 0.45
+
+
+def _circle(img, d, ring=8):
+    img = img.resize((d, d), Image.BICUBIC).convert("RGBA")
+    m = Image.new("L", (d * 4, d * 4), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, d * 4 - 1, d * 4 - 1], fill=255)
+    img.putalpha(m.resize((d, d), Image.LANCZOS))
+    out = Image.new("RGBA", (d + 2 * ring, d + 2 * ring), (0, 0, 0, 0))
+    r = Image.new("L", ((d + 2 * ring) * 4,) * 2, 0)
+    ImageDraw.Draw(r).ellipse([0, 0, (d + 2 * ring) * 4 - 1, (d + 2 * ring) * 4 - 1], fill=255)
+    out.paste((255, 255, 255, 255), mask=r.resize(out.size, Image.LANCZOS))
+    out.alpha_composite(img, (ring, ring))
+    return out
+
+
+def split_frame(fimg, split, style="h"):
+    """h: top/bottom panels (default); v: side-by-side panels; pip: speaker full + asker in a round inset."""
+    (tx, ty, tw), (bx, by, bw) = split
+    if style == "v":
+        box = Image.new("RGB", (BOX, BOX))
+        box.paste(crop_box(fimg, tx, ty - 125 + 260, 440, (BOX // 2, BOX)), (0, 0))
+        box.paste(crop_box(fimg, bx, by - 125 + 260, 440, (BOX // 2, BOX)), (BOX // 2, 0))
+        ImageDraw.Draw(box).rectangle([BOX // 2 - 4, 0, BOX // 2 + 4, BOX], fill=(255, 255, 255))
+        return box
+    if style == "pip":
+        box = crop_box(fimg, bx, by - 125 + 60, 900).convert("RGBA")
+        c = _circle(crop_box(fimg, tx, ty - 125 + 70, 430, (300, 300)), 300)
+        box.alpha_composite(c, (26, 26))
+        return box.convert("RGB")
+    box = Image.new("RGB", (BOX, BOX))
+    box.paste(crop_box(fimg, tx, ty, tw, (BOX, BOX // 2)), (0, 0))
+    box.paste(crop_box(fimg, bx, by, bw, (BOX, BOX // 2)), (0, BOX // 2))
+    ImageDraw.Draw(box).rectangle([0, BOX // 2 - 4, BOX, BOX // 2 + 4], fill=(255, 255, 255))
+    return box
+
+
+def intro_fx(box, kind, p):
+    """Opening animations, p goes 0 -> 1 over INTRO_D seconds."""
+    e = 1 - (1 - p) ** 3
+    if kind == "slide":    # top half from the left, bottom half from the right
+        out = Image.new("RGB", (BOX, BOX))
+        dx = int(BOX * (1 - e))
+        out.paste(box.crop((0, 0, BOX, BOX // 2)), (-dx, 0))
+        out.paste(box.crop((0, BOX // 2, BOX, BOX)), (dx, BOX // 2))
+        return out
+    if kind == "iris":     # circle opens from the centre
+        r = int(e * BOX * 0.75)
+        m = Image.new("L", (BOX, BOX), 0)
+        ImageDraw.Draw(m).ellipse([BOX // 2 - r, BOX // 2 - r, BOX // 2 + r, BOX // 2 + r], fill=255)
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(box, mask=m.filter(ImageFilter.GaussianBlur(6)))
+        return out
+    if kind == "whitefade":
+        return Image.blend(Image.new("RGB", (BOX, BOX), (255, 255, 255)), box, e)
+    if kind == "glitch":   # RGB split + sliced jitter that settles
+        a = np.asarray(box).copy()
+        k = 1 - e
+        sh = int(40 * k)
+        if sh:
+            a[..., 0] = np.roll(a[..., 0], sh, axis=1)
+            a[..., 2] = np.roll(a[..., 2], -sh, axis=1)
+            rng = np.random.default_rng(int(p * 100))
+            for _ in range(6):
+                y0 = int(rng.integers(0, BOX - 60))
+                a[y0:y0 + 60] = np.roll(a[y0:y0 + 60], int(rng.integers(-80, 80) * k), axis=1)
+        return Image.fromarray(a)
+    if kind == "blinds":   # 8 horizontal bars open
+        out = Image.new("RGB", (BOX, BOX))
+        m = Image.new("L", (BOX, BOX), 0)
+        d = ImageDraw.Draw(m)
+        bh = BOX / 8
+        for i in range(8):
+            c = (i + 0.5) * bh
+            h = bh * e / 2 + 1
+            d.rectangle([0, c - h, BOX, c + h], fill=255)
+        out.paste(box, mask=m)
+        return out
+    if kind == "spin":     # small turn + scale up from 70 %
+        sc = 0.7 + 0.3 * e
+        im = box.rotate(-14 * (1 - e), Image.BICUBIC).resize((int(BOX * sc), int(BOX * sc)), Image.BICUBIC)
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(im, ((BOX - im.width) // 2, (BOX - im.height) // 2))
+        return out
+    return box
+
+
 def tint(arr, color, k):
     """Flash: push the frame towards a flat colour while keeping some luminance detail."""
     a = arr.astype(np.float32)
@@ -521,11 +609,7 @@ def render(spec, out_path, preview=False):
 
         # -- framing
         if "split" in seg:
-            box = Image.new("RGB", (BOX, BOX))
-            (tx, ty, tw), (bx, by, bw) = seg["split"]
-            box.paste(crop_box(fimg, tx, ty, tw, (BOX, BOX // 2)), (0, 0))
-            box.paste(crop_box(fimg, bx, by, bw, (BOX, BOX // 2)), (0, BOX // 2))
-            ImageDraw.Draw(box).rectangle([0, BOX // 2 - 4, BOX, BOX // 2 + 4], fill=(255, 255, 255))
+            box = split_frame(fimg, seg["split"], spec.get("split_style", "h"))
         else:
             c0 = seg["crop"]
             c1 = seg.get("crop_end", c0)
@@ -536,8 +620,11 @@ def render(spec, out_path, preview=False):
         if spec.get("mirror"):
             box = box.transpose(Image.FLIP_LEFT_RIGHT)
 
-        # -- intro: zoom-blur in over the first 0.3 s
-        if t < 0.3:
+        # -- intro
+        intro = spec.get("intro", "zoomblur")
+        if intro != "zoomblur" and t < INTRO_D:
+            box = intro_fx(box, intro, t / INTRO_D)
+        elif intro == "zoomblur" and t < 0.3:
             k = 1 - t / 0.3
             z = 1 + 0.35 * k
             bw = BOX / z

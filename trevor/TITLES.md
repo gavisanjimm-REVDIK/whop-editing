@@ -32,3 +32,9 @@
 | r4_one_year_with_liam_coen | 1 year with Liam Coen CHANGED Trevor Lawrence | What did ONE year with Liam Coen change? | remix of v17: mirror, cool |
 | r5_inside_nfl_qb_weekly_playbook | Inside an NFL QB's WEEKLY playbook | How big is an NFL playbook REALLY? | remix of v18: mirror, cool |
 | r6_trevor_secret_rolling_left | Trevor's secret: he's BETTER rolling to his LEFT | Why does Trevor throw better going LEFT? | remix of v19: zoom 0.9, warm |
+| s1_right_way_to_rip_national_treasures | The RIGHT way to rip National Treasures | Are YOU ripping National Treasures wrong? | v20: slide intro, top/bottom split, gold |
+| s2_royal_welcome | Trevor Lawrence gets a ROYAL welcome | What did the Traveling Trevors do when Trevor walked in? | v21: iris intro, side-by-side split, mirror |
+| s3_2000_vs_a_million_1of1 | $2,000 vs a MILLION for a 1/1? | Which 1/1 could be worth up to a MILLION? | v22: white fade intro, round inset split, film |
+| s4_knows_the_coverage_instantly | Trevor knows the coverage INSTANTLY | Can Trevor read a defense before the snap? | v23: glitch intro, top/bottom split, ice, mirror |
+| s5_dream_foursome_surprise_pick | Trevor's dream foursome has a SURPRISE pick | Jesus, Tiger... who's Trevor's last pick? | v24: blinds intro, side-by-side split, gold, mirror |
+| s6_called_peyton_rookie_year | Trevor called PEYTON MANNING in his rookie year | Who did Trevor call when his rookie year went bad? | v10: spin intro, round inset split, ice |
