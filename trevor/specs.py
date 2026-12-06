@@ -992,7 +992,7 @@ def v22():
     return dict(name="v22_clemson_1of1_vs_nfl_1of1", src="08_natty_ticket", segments=segs, overlays=ov, sfx=fx,
                 title=["Clemson 1/1 vs {NFL 1/1}"],
                 word_fix={"101": "1/1", "one": "1/1", "gym": "championship.", "2": "$2,000", ",000": ""},
-                caption_skip=[(74.20, 74.30), (79.50, 80.60)],
+                caption_skip=[(74.20, 74.45), (79.50, 80.60)],
                 keys={"1/1": "yellow:lemon", "NFL": "cyan:lemon", "CLEMSON": "orange:lemon", "$2000": "green:lemon",
                       "BUCKS": "green", "500": "yellow:italic:poppinsblack", "MILLION": "yellow:italic:poppinsblack",
                       "CLOSET": "cyan", "WORN": "yellow", "COLLEGE": "orange", "TICKET": "yellow:italic:poppins",
