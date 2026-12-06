@@ -171,3 +171,36 @@ Semi-final. Down 14–20. "For his tournament life" 😳 Shop Popdarts this Chri
 **Description:**
 Second semi-final, and the scoreboard read 14–20. The commentators said it straight: this throw was for his tournament life. Watch where it lands in slow motion. Shop Popdarts this Christmas. Would you handle that pressure? 👇
 #popdarts #semifinal #pressure #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+---
+# Set 6 – full ESPN show only (footage/espn/full.mp4), 4K copies in out/popdarts/4k/
+
+## out/popdarts/19_ref_not_sure.mp4
+**Title:** Even The Referee Wasn't Sure 😳
+
+**Caption:**
+Even the referee wasn't sure… who's closest? 😳 Popdarts for Christmas 🎯 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+One dart landed right next to the target, and nobody could call it. The referee had to get down and measure, turning the tool around the dart. The whole arena waited on one answer. Put Popdarts on the Christmas list this year. Would you have called it orange? 👇
+#popdarts #referee #closecall #measure #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/20_steal_unbelievable.mp4
+**Title:** "That Steal Is Unbelievable" 😳
+
+**Caption:**
+"That steal is unbelievable" 😳 Watch Mr. T's dart land 🎯 Give the gift of Popdarts 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+His opponent was less than an inch away. Then Mr. T stepped up with one throw. Watch it land in slow motion and see the reaction. Give the gift of Popdarts this Christmas. Could you hit that under pressure? 👇
+#popdarts #mrt #steal #slowmo #clutch #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/21_back_from_dead.mp4
+**Title:** Down 7–13… Then This 😳
+
+**Caption:**
+Down 7–13… watch this dart 👀 "Back from the dead" 😱 Shop Popdarts this Christmas 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Mr. G was down 7–13 against the Cat Head Kid. One dart landed in the pile and nobody knew who was closest. The referee measured it from above. Shop Popdarts this Christmas. Who do you think wins this match? 👇
+#popdarts #comeback #closecall #referee #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse

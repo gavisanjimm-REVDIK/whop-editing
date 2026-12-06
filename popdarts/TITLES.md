@@ -19,6 +19,12 @@
 | 16 | who_closer | Which Dart Is Closer? 👀 | POV p6 (orange vs red) 0:13-0:27 |
 | 17 | black_or_blue | Black Or Blue? 🎯 | POV p4 (blue #10 vs yellow/black) 0:09-0:21 |
 | 18 | down_14_20 | Down 14–20 In The Semi-Final 😳 | hl5 2:45-2:50 Cat Head Dad 14, Mr. T 20 |
+| 19 | ref_not_sure | Even The Referee Wasn't Sure 😳 | ESPN 6:46-7:12 QF1 Cat Head Dad vs Slaymaker, measure |
+| 20 | steal_unbelievable | "That Steal Is Unbelievable" 😳 | ESPN 14:06-14:23 QF2 Mr. T vs Campbell 11-4 |
+| 21 | back_from_dead | Down 7–13… Then This 😳 | ESPN 18:15-18:37 QF3 Mr. G vs Cat Head Kid, top-view measure |
+
+User rule (set 6+): clips come ONLY from the full ESPN show (footage/espn/full.mp4, Drive folder "full espn show").
+ESPN moments still unused: 7:44-8:00 "he went for gold", T-nobber 8:08, Slaymaker tower 9:45, Mr. T 12:02 "T-nobber wide open", Mitchell 17:15 "huge bow", 18:46 "Oh my goodness"; show past 19:25 not yet transcribed into notes (see scratch tr.txt).
 
 Unused in hl5: crowd 3-2-1 T-nobber attempt (0:27-0:40), kid vs Mr. G split screen 19-15 (1:41-1:46, "We need this from G").
 Unused POV (footage/pov): #1 red vs grey #00 (table far, players at table 0:24-0:26), #2 orange vs red close-ups 0:15-0:27, #8 pink vs yellow 0:04-0:17, #11 blue #10 0:16-0:24.
