@@ -1305,3 +1305,63 @@ SPECS.update({
                  {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "glitch", "pip", "pop",
                  punch_tok="green:lemon", mirror=True),
 })
+
+
+# =========================================================================== batch 11 (w1-w6) — one hook style each
+# Every video gets its own hook look (blank box / news banner / rubber stamp / typed POV / yellow sticker /
+# lower-third) and its own intro. One text at a time: captions wait while a hook card or bigtext is up, old hook
+# texts/cards are stripped, and no other lowtext is kept.
+def hookstyle(base, name, title, card, music, intro, split_style, grade, sfx_hit=None, **kw):
+    inner = restyle(base, name, title, "x", music, intro, split_style, grade, **kw)
+
+    def f():
+        s = inner()
+        d0 = (s["segments"][0]["out"] - s["segments"][0]["in"]) / s["segments"][0].get("speed", 1.0)
+        t1 = min(max(2.6, d0), 3.2)
+        ov = []
+        for o in s["overlays"]:
+            if o["type"] == "lowtext":
+                continue
+            if o["type"] == "image" and str(o.get("file", "")).startswith("vfx_"):
+                continue
+            if o["type"] in ("bigtext", "action", "trevor") and o["t0"] < t1:
+                continue
+            ov.append(o)
+        if card.get("style") == "typed":
+            ov.append(act(card["text"], 0.25, t1, tok="yellow"))
+        else:
+            ov.append(dict(card, type="hookcard", t0=0.25, t1=t1))
+        fx = [x for x in s.get("sfx", []) if x["t"] >= t1 - 0.2]
+        fx += sfx_hit or [sfx("sfx_pop.mp3", 0.25, -9)]
+        extra = {"caps_after": t1} if card.get("style") == "typed" else {}
+        return dict(s, overlays=ov, sfx=fx, one_text=True, **extra)
+    return f
+
+
+SPECS.update({
+    "w1": hookstyle("v1", "w1_nba_goat_fill_the_blank", ["Fill in the blank:", "Trevor's NBA GOAT"],
+                    {"style": "blank", "text": "Trevor's NBA GOAT is ______", "cy": 410, "size": 52},
+                    {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, "zoomout", "h", "gold"),
+    "w2": hookstyle("v3", "w2_just_in_tiger_card", ["JUST IN: Trevor gets a", "TIGER WOODS card"],
+                    {"style": "banner", "tag": "JUST IN", "text": "We gave Trevor a\n$20K Tiger Woods card", "cy": 900,
+                     "size": 46},
+                    {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "wipe", "h", "ice",
+                    split_first=((410, 430), (960, 445)), mirror=True,
+                    sfx_hit=[sfx("sfx_swoosh.mp3", 0.2, -8)]),
+    "w3": hookstyle("v22", "w3_stamped_one_million", ["Trevor's 1/1 could be", "worth $1,000,000?"],
+                    {"style": "stamp", "text": "$1,000,000?", "cy": 640, "size": 84},
+                    {"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, "shake", "pip", "film",
+                    sfx_hit=[sfx("sfx_minecraft_hit.mp3", 0.25, -7)]),
+    "w4": hookstyle("v2", "w4_pov_natty_ticket", ["POV: you gift Trevor", "his OWN natty ticket"],
+                    {"style": "typed", "text": "*POV: you gift Trevor his own ticket*"},
+                    {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, "letterbox", "v", "sun",
+                    split_first=((405, 435), (1080, 470)), sfx_hit=[sfx("sfx_swoosh.mp3", 0.25, -10)]),
+    "w5": hookstyle("v16", "w5_dream_foursome_pick_1", ["Any golfer EVER:", "Trevor's pick #1"],
+                    {"style": "sticker", "text": "Dream foursome.\nWho's pick #1?", "cy": 690, "size": 52, "rot": 3},
+                    {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6}, "slideup", "pip", "pop", mirror=True),
+    "w6": hookstyle("v15", "w6_national_treasures_who_pulled", ["National Treasures:", "who did Trevor PULL?"],
+                    {"style": "lower", "kicker": "NATIONAL TREASURES RIP", "text": "Who did Trevor pull?", "cy": 900,
+                     "size": 54},
+                    {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "flashblack", "v", "ice",
+                    sfx_hit=[sfx("sfx_swoosh.mp3", 0.25, -9)]),
+})

@@ -356,6 +356,37 @@ def intro_fx(box, kind, p):
             sm = box.resize((max(1, BOX // n), max(1, BOX // n)), Image.BILINEAR)
             return sm.resize((BOX, BOX), Image.NEAREST)
         return box
+    if kind == "zoomout":  # starts punched in 60 %, eases back out, no blur
+        z = 1.6 - 0.6 * e
+        bw = BOX / z
+        return box.resize((BOX, BOX), Image.BICUBIC, box=((BOX - bw) / 2, (BOX - bw) / 2, (BOX + bw) / 2, (BOX + bw) / 2))
+    if kind == "shake":    # hard camera shake that settles
+        k = (1 - e) * 46
+        dx, dy = int(k * math.sin(p * 47)), int(k * math.cos(p * 39))
+        big = box.resize((int(BOX * 1.1), int(BOX * 1.1)), Image.BICUBIC)
+        o = int(BOX * 0.05)
+        return big.crop((o + dx, o + dy, o + dx + BOX, o + dy + BOX))
+    if kind == "wipe":     # diagonal wipe from the top-left
+        m = Image.new("L", (BOX, BOX), 0)
+        d = int(e * BOX * 2.2)
+        ImageDraw.Draw(m).polygon([(0, 0), (d, 0), (0, d)], fill=255)
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(box, mask=m)
+        return out
+    if kind == "letterbox":  # black bars pull open from the middle
+        h = int(BOX / 2 * e)
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(box.crop((0, BOX // 2 - h, BOX, BOX // 2 + h)), (0, BOX // 2 - h))
+        return out
+    if kind == "slideup":
+        out = Image.new("RGB", (BOX, BOX))
+        out.paste(box, (0, int(BOX * (1 - e))))
+        return out
+    if kind == "flashblack":  # black, then a white pop into the frame
+        if p < 0.35:
+            return Image.new("RGB", (BOX, BOX))
+        q = (p - 0.35) / 0.65
+        return Image.blend(Image.new("RGB", (BOX, BOX), (255, 255, 255)), box, min(1, q * 1.4))
     if kind == "spin":     # small turn + scale up from 70 %
         sc = 0.7 + 0.3 * e
         im = box.rotate(-14 * (1 - e), Image.BICUBIC).resize((int(BOX * sc), int(BOX * sc)), Image.BICUBIC)
@@ -363,6 +394,77 @@ def intro_fx(box, kind, p):
         out.paste(im, ((BOX - im.width) // 2, (BOX - im.height) // 2))
         return out
     return box
+
+
+# ----------------------------------------------------------------------------- hook cards (one per hook style)
+def _font(size, italic=False, fam="mont", wt=800):
+    from styletext import get_font
+    return get_font(fam, size, wt, italic)
+
+
+def hook_card(ov):
+    """box: white sticker, black text | sticker: yellow sticker | stamp: red rubber stamp |
+    banner: red bar + tag | lower: dark lower-third with small yellow kicker | blank: white box with a ___ blank."""
+    st = ov.get("style", "box")
+    lines = ov["text"].split("\n")
+    size = ov.get("size", 54)
+    f = _font(size)
+    pad_x, pad_y, gap = 34, 20, 8
+    ws = [f.getlength(l) for l in lines]
+    lh = int(size * 1.12)
+    if st in ("box", "sticker", "blank"):
+        w, h = int(max(ws) + 2 * pad_x), int(len(lines) * lh + 2 * pad_y)
+        bg = (255, 255, 255) if st != "sticker" else (255, 222, 0)
+        im = Image.new("RGBA", (w + 24, h + 24), (0, 0, 0, 0))
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle([14, 16, w + 14, h + 16], 22, fill=(0, 0, 0, 120))
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(6)))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([10, 10, w + 10, h + 10], 22, fill=bg + (255,))
+        for i, l in enumerate(lines):
+            d.text((10 + (w - ws[i]) / 2, 10 + pad_y + i * lh), l, font=f, fill=(12, 12, 12))
+        return im.rotate(ov.get("rot", -3), Image.BICUBIC, expand=True)
+    if st == "stamp":
+        f = _font(size, fam="lemon", wt=700)
+        ws = [f.getlength(l) for l in lines]
+        w, h = int(max(ws) + 60), int(len(lines) * lh + 40)
+        im = Image.new("RGBA", (w + 20, h + 20), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        red = (235, 30, 40, 255)
+        d.rounded_rectangle([10, 10, w + 10, h + 10], 14, outline=red, width=9)
+        for i, l in enumerate(lines):
+            d.text((10 + (w - ws[i]) / 2, 10 + 22 + i * lh), l, font=f, fill=red)
+        a = np.asarray(im).copy()  # rough ink texture
+        rng = np.random.default_rng(3)
+        a[..., 3] = (a[..., 3] * (rng.random(a.shape[:2]) > 0.12)).astype(np.uint8)
+        return Image.fromarray(a).rotate(ov.get("rot", 8), Image.BICUBIC, expand=True)
+    if st == "banner":
+        tag = ov.get("tag", "JUST IN")
+        ft = _font(int(size * 0.7))
+        tw = ft.getlength(tag) + 36
+        w, h = int(tw + max(ws) + 3 * pad_x), int(len(lines) * lh + 2 * pad_y)
+        im = Image.new("RGBA", (min(w, BOX), h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, w, h], fill=(220, 20, 30, 245))
+        d.rectangle([0, 0, tw, h], fill=(255, 255, 255, 255))
+        d.text((18, (h - size * 0.7) / 2 - 4), tag, font=ft, fill=(220, 20, 30))
+        for i, l in enumerate(lines):
+            d.text((tw + pad_x, pad_y + i * lh - 4), l, font=f, fill=(255, 255, 255))
+        return im
+    if st == "lower":
+        kick = ov.get("kicker", "")
+        fk = _font(int(size * 0.62))
+        w = int(max(max(ws), fk.getlength(kick)) + 2 * pad_x + 14)
+        h = int(size * 0.62 * 1.2 + len(lines) * lh + 2 * pad_y)
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 0, w, h], fill=(10, 10, 14, 215))
+        d.rectangle([0, 0, 12, h], fill=(255, 222, 0, 255))
+        d.text((12 + pad_x, pad_y - 6), kick, font=fk, fill=(255, 222, 0))
+        for i, l in enumerate(lines):
+            d.text((12 + pad_x, pad_y + size * 0.62 * 1.2 + i * lh - 6), l, font=f, fill=(255, 255, 255))
+        return im
+    raise ValueError(st)
 
 
 def tint(arr, color, k):
@@ -562,6 +664,8 @@ def render(spec, out_path, preview=False):
                     img.alpha_composite(im, ((img.width - im.width) // 2, y))
                     y += im.height + step
                 ov["img"] = img
+        elif k == "hookcard":
+            ov["img"] = hook_card(ov)
         elif k == "lowtext" and speed:
             toks = ov.get("toks", ["white:italic", "yellow:italic"])
             ov["imgs"] = [styled(l, toks[min(i, len(toks) - 1)], "se_text1", ov.get("size", 52), "mont")
@@ -789,6 +893,28 @@ def render(spec, out_path, preview=False):
                 s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
             im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
             _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BIG_Y) - im.height / 2))
+        for o in active("hookcard", t):
+            lt, d = t - o["t0"], o["t1"] - o["t0"]
+            im = o["img"]
+            st = o.get("style", "box")
+            x = (BOX - im.width) // 2
+            y = int(o.get("cy", 410) - im.height / 2)
+            op = min(1.0, (o["t1"] - t) / 0.12)
+            if st == "stamp":       # slams down from 1.8x
+                sc = 1 + 0.8 * max(0.0, 1 - lt / 0.14) ** 2
+            elif st in ("banner", "lower"):  # slides in from the left
+                x = int(x - BOX * (1 - ease(min(1, lt / 0.25), "out")))
+                sc = 1.0
+            else:                   # pop with a little overshoot
+                q = min(1.0, lt / 0.22)
+                sc = 0.6 + 0.4 * q + 0.08 * math.sin(q * math.pi)
+            if abs(sc - 1) > 0.002:
+                w2, h2 = round(im.width * sc), round(im.height * sc)
+                im = im.resize((w2, h2), Image.BICUBIC)
+                x, y = x - (w2 - o["img"].width) // 2, y - (h2 - o["img"].height) // 2
+            if op < 0.999:
+                im = fade_im(im, max(op, 0))
+            _paste(boxa, im, x, y)
         for o in active("lowtext", t):
             y = LOW_BOTTOM - sum(im.height + 4 for im in o["imgs"]) + 4
             step = 4
@@ -798,7 +924,8 @@ def render(spec, out_path, preview=False):
             for im in o["imgs"]:
                 _paste(boxa, im, (BOX - im.width) // 2, y)
                 y += im.height + step
-        if speed and not any(o.get("pos", "cap") == "cap" for o in acts) and t >= spec.get("caps_after", 0):
+        if (speed and not any(o.get("pos", "cap") == "cap" for o in acts) and t >= spec.get("caps_after", 0)
+                and not (spec.get("one_text") and (active("bigtext", t) or active("hookcard", t)))):
             cur = [c for c in pcaps if c.t0 <= t < c.t1]
             if cur:
                 c = cur[-1]
