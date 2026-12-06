@@ -473,7 +473,7 @@ Watch the next break live on Whatnot 👇
 **Title:** JUST IN: Trevor gets a TIGER WOODS card💀
 
 ```
-Breaking: a $20K Tiger Woods card just landed in Trevor's hands.
+Breaking: a $20K Tiger Woods card just landed on the table.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
@@ -488,10 +488,10 @@ Watch the next break live on Whatnot 👇
 ```
 
 ## w4_pov_natty_ticket_4k.mp4
-**Title:** POV: you gift Trevor his OWN natty ticket💀
+**Title:** Trevor sees his OWN natty ticket again💀
 
 ```
-POV: you hand Trevor Lawrence his own signed natty ticket.
+This ticket has history. Nobody knows it better than Trevor.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```

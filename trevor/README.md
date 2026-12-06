@@ -107,3 +107,4 @@ Batch 9 (t1-t6) rule: viral bases only (NBA GOAT, 1/1 million, Tiger, $20k to $5
 Batch 10 (u1-u6) rule: `punchy(...)` opens on a big 2-line PUNCH bigtext (0-1 s, y 830, impact hit + white flash, captions held until 0.95 s via `caps_after`), then a bigger 58 px open-question hook from 0.95 s (whoosh); old hook cards dropped.
 
 Batch 11 (w1-w6) rule: never reuse a hook look or intro inside a set: `hookstyle(...)` gives each video one `hookcard` style (box / blank / sticker / stamp / banner / lower) or a typed POV line, plus a new intro (zoomout / shake / wipe / letterbox / slideup / flashblack); `one_text` hides captions while a hook card or bigtext is up.
+Hook wording rule: vary the sentence shape every video (blank, question, guess, number, news line); never open two hooks the same way (no repeated "We gave / handed Trevor...").

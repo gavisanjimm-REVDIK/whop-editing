@@ -51,8 +51,8 @@
 | u5_dan_marino_pull | DAN MARINO came out of THIS pack | DAN MARINO?! / Watch Trevor's reaction to THIS pull | v15: punch hook, pixel intro, top/bottom, mirror |
 | u6_one_rule_15k_patch | The ONE rule for a $15,000 PATCH | $15,000+ PATCH / The ONE rule when you rip National Treasures | v20: punch hook, glitch intro, round inset, mirror |
 | w1_nba_goat_fill_the_blank | Fill in the blank: Trevor's NBA GOAT | Trevor's NBA GOAT is ______ | v1: blank-box hook, zoom-out intro, top/bottom split |
-| w2_just_in_tiger_card | JUST IN: Trevor gets a TIGER WOODS card | JUST IN: We gave Trevor a $20K Tiger Woods card | v3: news-banner hook, wipe intro, top/bottom split, mirror |
+| w2_just_in_tiger_card | JUST IN: Trevor gets a TIGER WOODS card | JUST IN: A $20K Tiger Woods card just hit the table | v3: news-banner hook, wipe intro, top/bottom split, mirror |
 | w3_stamped_one_million | Trevor's 1/1 could be worth $1,000,000? | $1,000,000? (stamp) | v22: rubber-stamp hook, shake intro, round inset |
-| w4_pov_natty_ticket | POV: you gift Trevor his OWN natty ticket | POV: you gift Trevor his own ticket (typed) | v2: typed POV hook, letterbox intro, side-by-side |
-| w5_dream_foursome_pick_1 | Any golfer EVER: Trevor's pick #1 | Dream foursome. Who's pick #1? (yellow sticker) | v16: yellow-sticker hook, slide-up intro, round inset, mirror |
-| w6_national_treasures_who_pulled | National Treasures: who did Trevor PULL? | NATIONAL TREASURES RIP / Who did Trevor pull? (lower third) | v15: lower-third hook, black-flash intro, side-by-side |
+| w4_pov_natty_ticket | Trevor sees his OWN natty ticket again | Guess whose ticket this is... (typed) | v2: typed POV hook, letterbox intro, side-by-side |
+| w5_dream_foursome_pick_1 | Any golfer EVER: Trevor's pick #1 | Any golfer EVER. Who goes first? (yellow sticker) | v16: yellow-sticker hook, slide-up intro, round inset, mirror |
+| w6_national_treasures_who_pulled | National Treasures: who did Trevor PULL? | NATIONAL TREASURES RIP / Guess who just came out (lower third) | v15: lower-third hook, black-flash intro, side-by-side |
