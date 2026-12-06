@@ -237,3 +237,5 @@ from clips_full import FULL_CLIPS  # noqa: E402
 CLIPS.update(FULL_CLIPS)
 from clips_hl import HL_CLIPS  # noqa: E402
 CLIPS.update(HL_CLIPS)
+from clips_set4 import S4_CLIPS  # noqa: E402
+CLIPS.update(S4_CLIPS)

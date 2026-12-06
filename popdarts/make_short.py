@@ -587,7 +587,8 @@ def seg_audio(seg, audio):
     if seg.get("freeze"):
         a = np.zeros((n_out, 2), np.float32)
     else:
-        i0, i1 = round(seg["in"] * SR), round(seg["out"] * SR)
+        a0 = seg.get("ain", seg["in"])  # "ain": take the audio from another time (J/L cut)
+        i0, i1 = round(a0 * SR), round((a0 + seg["out"] - seg["in"]) * SR)
         a = audio[i0:i1]
         if seg.get("reverse"):
             a = a[::-1]
