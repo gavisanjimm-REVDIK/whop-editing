@@ -246,3 +246,50 @@ Post caption tag string: `#ad @aspirewithemmagrede @emmagrede #aspirewithemmagre
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #mindset #motivation #fyp #foryou`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #mindset #motivation #reels #podcastclips`
 - YouTube Shorts: `@emmagrede #ishowspeed #mindset #shorts`
+
+# Batch 6 (v5 simple, 4K)
+Post caption tag string: `#ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede`
+
+## 23_200m_cant_slow.mp4
+**Title:** Speed's Hardest Part At 200 Million Followers 📈
+
+**Caption:** Speed has over 200 million followers. He says the hard part is keeping it 📈 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Getting big is one thing. Emma Grede asks Speed what the hardest part is now, and his answer is not what most people expect. He explains why slowing down is a personal choice with a big cost. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen. Could you keep going at his pace? #ishowspeed #aspirewithemmagrede #emmagrede #contentcreator #growth #business #consistency #creatoreconomy #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #growth #business #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #growth #business #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #growth #shorts`
+
+## 24_youtube_ceo_call.mp4
+**Title:** When Does YouTube's CEO Call You? 📞
+
+**Caption:** Emma asked Speed how many subs it takes to get a call from YouTube's CEO 📞 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Emma Grede wants to know when YouTube starts treating you like a big deal. Speed has a number in mind, and it's a lot bigger than 10 million. Emma's reaction makes this one even better. Watch the full conversation on YouTube. How many subs do you think it takes? #ishowspeed #aspirewithemmagrede #emmagrede #youtube #subscribers #youtuber #contentcreator #creatoreconomy #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #youtube #subscribers #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #youtube #youtuber #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #youtube #shorts`
+
+## 25_classical_music.mp4
+**Title:** Speed's Workout Music Is Not What You Think 🎻
+
+**Caption:** One thing people would be surprised to learn about Speed 🎻 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** You probably think you know what Speed listens to. Emma Grede asks him for one thing people would be surprised to learn, and even she didn't see this coming. He even plays it when he works out. What's on your workout playlist? #ishowspeed #aspirewithemmagrede #emmagrede #music #workout #gym #playlist #funfacts #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #music #workout #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #music #workout #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #music #shorts`
+
+## 26_room_for_unexpected.mp4
+**Title:** Speed Tours With A 15-20 Person Team 🌍
+
+**Caption:** A 15-20 person team, three to four camera operators, and one rule Speed never breaks 🌍 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Speed's tours are a full production. He tells Emma Grede what he always plans and the one thing he never plans. He says it's the reason his career took off. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen. What's the best unplanned moment you've seen on his streams? #ishowspeed #aspirewithemmagrede #emmagrede #worldtour #africatour #streaming #travel #behindthescenes #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #worldtour #streaming #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #worldtour #behindthescenes #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #worldtour #shorts`

@@ -221,10 +221,16 @@ class Versus(Card):
         d = ImageDraw.Draw(im)
         d.rounded_rectangle((0, 0, w // 2 - 14, h - 1), 28, fill=YEL + (255,))
         d.rounded_rectangle((w // 2 + 14, 0, w - 1, h - 1), 28, fill=(255, 255, 255, 250))
-        for (txt, sub), cx in ((self.left, w // 4 - 7), (self.right, 3 * w // 4 + 7)):
-            f = F(66 if len(txt) < 7 else 46)
-            text_c(d, (cx, 108), txt, f, INK)
-            text_c(d, (cx, 178), sub, F(26), (70, 70, 76))
+        room = w // 2 - 14 - 62 - 16  # each half minus the VS circle and a margin
+        for (txt, sub), cx in ((self.left, 16 + room / 2), (self.right, w - 16 - room / 2)):
+            size = 66 if len(txt) < 7 else 46
+            while F(size).getlength(txt) > room and size > 24:  # fit beside the VS circle
+                size -= 2
+            ss = 26
+            while F(ss).getlength(sub) > room and ss > 16:
+                ss -= 1
+            text_c(d, (cx, 108), txt, F(size), INK)
+            text_c(d, (cx, 178), sub, F(ss), (70, 70, 76))
         d.ellipse((w // 2 - 54, h // 2 - 54, w // 2 + 54, h // 2 + 54), fill=RED, outline=(255, 255, 255), width=7)
         text_c(d, (w // 2, h // 2 + 2), "VS", F(46, True), (255, 255, 255))
         return im

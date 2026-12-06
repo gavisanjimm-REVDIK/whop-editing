@@ -24,3 +24,7 @@
 | 20_million_one_week | Speed Hit 1 Million Subs In One Week 🚀 |
 | 21_shoe_5999 | Why Speed's Shoe Costs $59.99 Everywhere 👟 |
 | 22_hundred_not_99 | What Speed Gets That Older People Don't 💯 |
+| 23_200m_cant_slow | Speed's Hardest Part At 200 Million Followers 📈 |
+| 24_youtube_ceo_call | When Does YouTube's CEO Call You? 📞 |
+| 25_classical_music | Speed's Workout Music Is Not What You Think 🎻 |
+| 26_room_for_unexpected | Speed Tours With A 15-20 Person Team 🌍 |

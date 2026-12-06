@@ -36,6 +36,10 @@
 | 20_million_one_week *(v5, 4K)* | first million subscribers in one week, at 16 | 21 s |
 | 21_shoe_5999 *(v5, 4K)* | went solo on his shoe: $59.99 in every country | 23 s |
 | 22_hundred_not_99 *(v5, 4K)* | what older people don't get: he goes 100%, never 99 | 22 s |
+| 23_200m_cant_slow *(v5, 4K)* | the hardest part at 200M followers: you can't slow down | 22 s |
+| 24_youtube_ceo_call *(v5, 4K)* | when YouTube's CEO calls: 40-50M subs, he thinks | 22 s |
+| 25_classical_music *(v5, 4K)* | the surprise: classical music, even at the gym | 19 s |
+| 26_room_for_unexpected *(v5, 4K)* | 15-20 person tour team, always room for the unexpected | 20 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's

@@ -34,3 +34,10 @@
 - Keep it simple: intro cutout + one early graph/number card + one stat card on the payoff. No B-roll cards, no WAIT FOR IT pill, no typed ask, no COMMENT end card (`fx.simple`, default on).
 - SFX only on the cards (pop, whoosh, soft impact on the stat); no riser.
 - Endings: segment ends padded up to 0.35 s (never into the next word) so the last word lands; sound fades 0.25 s; last frame holds 1.3 s and fades to black over 1.1 s.
+
+## Hooks / patterns used (set 6, simple v5)
+- 23: big number + Emma question -> "SPEED'S HARDEST PART AT 200 MILLION" / graph card / stat "200M+ CAN'T SLOW DOWN".
+- 24: famous brand + question -> "WHEN YOUTUBE'S CEO CALLS YOU" / slots "NEED _ _ M" fills on "40" / stat "40-50M".
+- 25: question + counterintuitive answer -> "SPEED'S SURPRISING GYM MUSIC" / versus HYPE vs ??? / stat "CLASSICAL".
+- 26: number + rule -> "SPEED'S 15-20 PERSON TOUR TEAM" / versus PLANNED vs UNPLANNED / stat "UNEXPECTED".
+- Skip transcript lines that came out garbled (e.g. "or the best street" at 682.8) rather than guessing the words.
