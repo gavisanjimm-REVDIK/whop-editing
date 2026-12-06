@@ -259,7 +259,19 @@ CLIPS = {
 }
 
 
+def pad_ends(segs, room=0.35):
+    """let each segment end breathe: up to `room` s more, stopping 0.08 s before the next word"""
+    out = []
+    for s, e in segs:
+        la, lb = max((a, b) for a, b, w in WORDS if s - 0.05 <= a < e - 0.05)  # last word in the segment
+        nxt = min([a for a, b, w in WORDS if a > la + 0.01] + [e + 5])
+        out.append([s, round(max(lb - 0.02, min(e + room, nxt - 0.08)), 2)])
+    return out
+
+
 def build(name, c):
+    if c.get("style") == "v5":
+        c = dict(c, segs=pad_ends(c["segs"]))
     words = []
     for a, b, w in WORDS:
         if not any(s - 0.05 <= a and a < e - 0.05 for s, e in c["segs"]):

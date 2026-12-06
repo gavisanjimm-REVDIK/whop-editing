@@ -29,3 +29,8 @@
 - 21: question + choice -> "SPEED CHOSE SOLO OVER BRANDS" / "WHY NOT PARTNER UP?" / versus card / reveal "$59.99 in every country", ends "not a cheap shoe".
 - 22: question + one-liner -> "WHAT OLDER PEOPLE DON'T GET" / "WHAT DOES SPEED KNOW?" / slots "I GO _ _ _ %" fill on "100%" / stat "NEVER 99".
 - Unused strong moments left: classical music (3473.6), YouTube CEO call at 40-50M (2062.1), 200M followers upkeep (1801.8).
+
+## Feedback after set 5 (applied, re-rendered 19-22)
+- Keep it simple: intro cutout + one early graph/number card + one stat card on the payoff. No B-roll cards, no WAIT FOR IT pill, no typed ask, no COMMENT end card (`fx.simple`, default on).
+- SFX only on the cards (pop, whoosh, soft impact on the stat); no riser.
+- Endings: segment ends padded up to 0.35 s (never into the next word) so the last word lands; sound fades 0.25 s; last frame holds 1.3 s and fades to black over 1.1 s.

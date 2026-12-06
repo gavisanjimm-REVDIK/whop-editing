@@ -502,6 +502,8 @@ def main():
     talk = sum(e - s for s, e in segs)
     # v3 ends softly: the picture runs on TAIL s past the last word and fades out, the sound stops
     tail = TAIL if STYLE in ("v3", "v4", "v5") else 0.0
+    if STYLE == "v5":  # clear ending: hold the last frame 1.3 s while it fades to black
+        tail = 1.3
     dur = talk + tail
     if a.zoom is None:
         a.zoom = 1.03 if STYLE in ("v3", "v4", "v5") else 1.22
@@ -525,7 +527,8 @@ def main():
         n = 0
         whips, shot_starts, vt = [], [], 0.0  # v3: cut times on the joined timeline
         for si, (s, e) in enumerate(segs):
-            ve = e + (tail if si == len(segs) - 1 else 0)  # picture runs into the tail
+            last = si == len(segs) - 1
+            ve = e + (tail if last and STYLE != "v5" else 0)  # picture runs into the tail (v5: freeze)
             shots = analyse_shots(src, s, ve, sw, sh)
             # a crop override that falls inside a shot (not at its start) reframes there: split the shot
             split = []
@@ -568,6 +571,8 @@ def main():
                     if fxo is not None and n == 0:  # outline cutout follows the opening shot
                         fxo.setup_cutout(src, ss, x, y, cw, ch, FPS, W, H, pad, se - ss + pad)
                     hold = f",tpad=start_duration={pad:.4f}:start_mode=clone" if pad else ""
+                    if STYLE == "v5" and last and (ss, se) == tuple(shots[-1][:2]):
+                        hold += f",tpad=stop_duration={tail:.4f}:stop_mode=clone"
                     parts.append(f"[{k}:v]trim=end={se - ss:.4f},"
                                  f"crop={cw}:{ch}:{x}:{y},scale={OW}:{OH}:flags=lanczos,setsar=1{hold}[v{n}]")
                 else:
@@ -603,8 +608,9 @@ def main():
                 mode = ""
             # whole frame (subtitles and logo too) fades to black over the last END_FADE s
             parts.append(f"[g]{ovl}overlay=0:0:eof_action=repeat{mode},"
-                         f"fade=t=out:st={dur - END_FADE:.3f}:d={END_FADE},format=yuv420p[v]")
-            speech = (f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={talk - 0.12:.3f}:d=0.12,"
+                         f"fade=t=out:st={dur - (1.1 if fxo else END_FADE):.3f}:d={1.1 if fxo else END_FADE},format=yuv420p[v]")
+            aout = 0.25 if fxo is not None else 0.12  # v5: softer sound tail
+            speech = (f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={talk - aout:.3f}:d={aout},"
                       f"apad=whole_dur={dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000")
             if fxo is not None:  # speech normalised first, SFX laid under it at fixed levels
                 parts.append(speech + "[sp]")

@@ -466,7 +466,8 @@ class FX:
         self.cards, self.events, self.punches = [], [], [(0.0, 0.08)]
         self.under = None
         self.events.append(("impact_soft", 0.0))
-        self.ask = [0.2, 3.0, fx["ask"]] if fx.get("ask") else None
+        simple = fx.get("simple", True)  # user feedback: graphs yes, clutter no
+        self.ask = [0.2, 3.0, fx["ask"]] if fx.get("ask") and not simple else None
         c = fx.get("card")
         if c:
             t0, t1 = 0.45, 3.9
@@ -484,22 +485,23 @@ class FX:
             self.events += [("pop", t0), ("whoosh", t1 - 0.15)]
             self.punches.append((t0, 0.035))
         rots = [-4, 3.5, -2.5]
-        for i, (a, b, sec) in enumerate(fx.get("broll", [])):
+        for i, (a, b, sec) in enumerate([] if simple else fx.get("broll", [])):
             ta, tb = mt(a), mt(b)
             self.cards.append(Broll(ta, tb, broll_frame(src, sec), rots[i % 3], 540))
             self.events += [("whoosh", ta - 0.05), ("whoosh_out", tb - 0.18)]
         if fx.get("wait") is not None:
             w, r = mt(fx["wait"]), mt(fx["reveal"])
             slots = c is not None and c["type"] == "slots"
-            self.cards.append(Pill(w, r, cy=CARD_Y - 190 if slots else CARD_Y + 40))
-            self.events += [("riser", w, r)]
+            if not simple:
+                self.cards.append(Pill(w, r, cy=CARD_Y - 190 if slots else CARD_Y + 40))
+                self.events += [("riser", w, r)]
             self.events += [("impact", r)]
             self.punches.append((r, 0.06))
             if fx.get("stat"):
                 ts = mt(fx["stat_t"]) if fx.get("stat_t") else r
                 self.cards.append(Stat(ts, min(ts + 2.6, dur - 2.95), *fx["stat"]))
                 self.events.append(("pop", ts + 0.02))
-        if fx.get("end_q"):
+        if fx.get("end_q") and not simple:
             e0 = dur - 2.9
             self.cards.append(EndQ(e0, dur, fx["end_q"]))
             self.events.append(("whoosh", e0 - 0.05))

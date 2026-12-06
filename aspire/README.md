@@ -65,9 +65,9 @@ Kept from earlier feedback instead of the guide's 3:4 / centred / 60 fps: 9:16, 
 (under the faces), 30 fps. Set with `"style": "v4"`.
 
 **v5 style** (clips 19–22): the v4 edit plus `fx.py` add-ons, rendered 2160x3840: outline cutout
-intro (MediaPipe selfie segmentation, `tools/get_models.sh`), early VFX card (counter / graph / versus /
-slots), B-roll cards from the episode's opening montage, WAIT FOR IT pill, stat card on the payoff,
-COMMENT end question, zoom punches and synthesised SFX under the speech. Rules and hook patterns:
+intro (MediaPipe selfie segmentation, `tools/get_models.sh`), one early VFX card (counter / graph /
+versus / slots), one stat card on the payoff, zoom punches, light SFX, and a freeze-frame fade-out
+ending (B-roll / WAIT FOR IT / end-question cards exist but are off: `"simple": false` turns them on). Rules and hook patterns:
 `PIPELINE.md`; titles log: `TITLES.md`. Render the set with `render_set.sh`.
 
 Captions per platform: `CAPTIONS.md`.
