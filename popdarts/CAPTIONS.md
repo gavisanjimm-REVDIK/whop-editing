@@ -204,3 +204,56 @@ Down 7–13… watch this dart 👀 "Back from the dead" 😱 Shop Popdarts this
 **Description:**
 Mr. G was down 7–13 against the Cat Head Kid. One dart landed in the pile and nobody knew who was closest. The referee measured it from above. Shop Popdarts this Christmas. Who do you think wins this match? 👇
 #popdarts #comeback #closecall #referee #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+---
+# Set 7 – T-nobbers with a loud crowd only (both rules must hold), 4K copies in out/popdarts/4k/
+
+## out/popdarts/22_dad_vs_son_tnobber.mp4
+**Title:** Dad vs Son… Then A T-Nobber 🤯
+
+**Caption:**
+Dad vs son in the semi-final… then THIS 🎯🤯 Popdarts for Christmas 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+A semi-final at the National Championship, and Mr. T was playing his own son, Colton. He stepped up and stuck the dart right on top of the target marker. The whole arena went off. Put Popdarts on the Christmas list this year. Would you go easy on your kid? 👇
+#popdarts #tnobber #dadvsson #nationals #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/23_mrt_again.mp4
+**Title:** One T-Nobber Wasn't Enough 😳
+
+**Caption:**
+One T-nobber wasn't enough 😳🎯 Give the gift of Popdarts 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Mr. T had just landed one on top of the target marker. Then he stepped up and did it again in the same round. The commentators said he had one more dart for a triple. Give the gift of Popdarts this Christmas. Could you land even one? 👇
+#popdarts #tnobber #mrt #nationals #twice #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/24_first_dart_tnobber.mp4
+**Title:** First Dart Of The Match… 🎯
+
+**Caption:**
+First dart of the match… watch it land 👀🎯 Shop Popdarts this Christmas 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Winner goes home, and this was the very first dart of the match. Cat Head Dad let it go and it stuck right on top for 10 points. Then the crowd took over. Shop Popdarts this Christmas. Have you ever hit one on your first try? 👇
+#popdarts #tnobber #firstdart #catheaddad #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/25_final_tnobber.mp4
+**Title:** 11–11 In The Final… Then A T-Nobber 🏆
+
+**Caption:**
+11–11 in the final, race to 21… then a T-nobber 🏆🎯 Popdarts for Christmas 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Back to all 11s in the championship, race to 21. One dart landed right on top of the target marker. The crowd jumped out of their seats, and we had a new champion. Put Popdarts on the Christmas list this year. Who do you want to see in the final next? 👇
+#popdarts #tnobber #championship #final #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/26_table_end_tnobber.mp4
+**Title:** Watch The Crowd When It Lands 🔊
+
+**Caption:**
+Watch the crowd when it lands 🔊🎯 Give the gift of Popdarts 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+This is the final from the far end of the table. The dart lands right on top of the target marker. Then look at the stands. Give the gift of Popdarts this Christmas. Would you rip your shirt for this? 👇
+#popdarts #tnobber #crowd #hype #final #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse

@@ -22,6 +22,14 @@
 | 19 | ref_not_sure | Even The Referee Wasn't Sure 😳 | ESPN 6:46-7:12 QF1 Cat Head Dad vs Slaymaker, measure |
 | 20 | steal_unbelievable | "That Steal Is Unbelievable" 😳 | ESPN 14:06-14:23 QF2 Mr. T vs Campbell 11-4 |
 | 21 | back_from_dead | Down 7–13… Then This 😳 | ESPN 18:15-18:37 QF3 Mr. G vs Cat Head Kid, top-view measure |
+| 22 | dad_vs_son_tnobber | Dad vs Son… Then A T-Nobber 🤯 | NATS ESPN 25:36-25:54 (+replay 26:38) semi 2 Mr. T vs Colton |
+| 23 | mrt_again | One T-Nobber Wasn't Enough 😳 | NATS ESPN 26:04-26:46, Mr. T 2nd T-nobber same round |
+| 24 | first_dart_tnobber | First Dart Of The Match… 🎯 | WC ESPN 5:06-5:22 Cat Head Dad |
+| 25 | final_tnobber | 11–11 In The Final… Then A T-Nobber 🏆 | WC ESPN 45:50-46:43 Rowan Slaymaker |
+| 26 | table_end_tnobber | Watch The Crowd When It Lands 🔊 | reel2 (table end) same final, fan rips shirt |
+
+User rule (set 7+): ONLY T-nobbers with a loud crowd. Nats cam1/cam2 phone angles: darts too small; nats reels: music beds (no crowd audio).
+Rejected (fail a rule): Colton "nearly had" T-nobber (nats 39:00), crowd $6k/$10k attempts (no hit), WC QF1 6:40 (quiet).
 
 User rule (set 6+): clips come ONLY from the full ESPN show (footage/espn/full.mp4, Drive folder "full espn show").
 ESPN moments still unused: 7:44-8:00 "he went for gold", T-nobber 8:08, Slaymaker tower 9:45, Mr. T 12:02 "T-nobber wide open", Mitchell 17:15 "huge bow", 18:46 "Oh my goodness"; show past 19:25 not yet transcribed into notes (see scratch tr.txt).
