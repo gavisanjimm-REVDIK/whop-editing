@@ -196,6 +196,66 @@ CLIPS = {
                "streams@1348.93": "streams."},
         notes=[[1343.0, 1347.5, "*FROM GHANA TO PERU*", "y"], [1358.5, 1361.9, "*NATURAL AND RAW*", "r"]],
     ),
+    # ---- set 5 (v5: v4 edit + PIPELINE.md add-ons, 4K). fx times are episode seconds; broll = trailer second
+    "19_find_me_250k": dict(
+        style="v5",
+        segs=[[296.25, 303.74], [304.04, 305.65], [307.82, 317.04]],
+        hook=["FIND SPEED, WIN", "{y:$250,000}"],
+        colors={"DR.": "c", "SQUATCH": "c", "FAN": "y", "FINDS": "y", "$250,000": "g", "CLUES.": "p",
+                "GOING?": "c", "FANS,": "y", "FANS": "y", "FIND@314.32": "r", "ME.@314.6": "r",
+                "INTERACT": "g", "MUCH.": "g"},
+        fixes={"Like@296.2": None, "$250@301.06": "$250,000", "$250@309.86": "$250,000", ",000": None},
+        notes=[],
+        fx={"ask": "COULD YOU FIND SPEED?",
+            "card": {"type": "counter", "title": "PRIZE", "value": 250000, "prefix": "$"},
+            "broll": [[300.4, 303.3, 34.5], [309.3, 311.1, 55.0]],
+            "wait": 311.2, "reveal": 313.08, "stat": ["$250,000", "FANS ON THE HUNT"],
+            "end_q": "WOULD YOU JOIN THE HUNT?"},
+    ),
+    "20_million_one_week": dict(
+        style="v5",
+        segs=[[1998.17, 2015.58], [2020.23, 2023.13]],
+        hook=["{y:1 MILLION} IN", "ONE WEEK"],
+        colors={"MILESTONE,": "c", "MILLION?": "y", "16.": "c", "WHOA,": "p", "MILLION": "y",
+                "SUBSCRIBERS?": "y", "WEEK.": "g", "WEEK,": "g", "FAST.": "r", "300,000": "p",
+                "SLOGGING": "p", "AWAY.": "p", "SHUT": "r", "UP.": "r"},
+        fixes={"300@2013.31": "300,000", ",000": None},
+        notes=[],
+        fx={"ask": "HOW FAST DID IT HAPPEN?",
+            "card": {"type": "graph", "title": "SUBSCRIBERS", "value": 1000000},
+            "broll": [[2003.71, 2006.6, 11.5], [2008.57, 2010.3, 9.6]],
+            "wait": 2011.5, "reveal": 2013.31, "stat": ["1M IN 1 WEEK", "VS 300,000"],
+            "end_q": "WHAT'S YOUR BIGGEST MILESTONE?"},
+    ),
+    "21_shoe_5999": dict(
+        style="v5",
+        segs=[[2700.08, 2703.84], [2707.46, 2710.68], [2716.12, 2722.78], [2728.5, 2736.85]],
+        hook=["SPEED CHOSE {y:SOLO}", "OVER BRANDS"],
+        colors={"OWN": "y", "PARTNERSHIP.": "c", "EXPENSIVE.": "r", "HARDER.": "r", "RISK": "y",
+                "TAKER": "y", "PASSION": "p", "BRAND.": "c", "SMILE.": "g", "ACCESSIBLE.": "g", "$59.99": "g",
+                "COUNTRY.": "y", "CHEAP": "r", "SHOE.": "r"},
+        fixes={"$59@2732.8": "$59.99", ".99": None},
+        notes=[],
+        fx={"ask": "WHY NOT PARTNER UP?",
+            "card": {"type": "versus", "left": ["SOLO", "HIS OWN BRAND"], "right": ["PARTNER", "THE EASY WAY"]},
+            "broll": [[2716.12, 2718.9, 58.0], [2719.7, 2722.6, 59.4]],
+            "wait": 2729.6, "reveal": 2732.68, "stat": ["$59.99", "IN EVERY COUNTRY"],
+            "end_q": "WOULD YOU COP IT AT $59.99?"},
+    ),
+    "22_hundred_not_99": dict(
+        style="v5",
+        segs=[[172.96, 180.22], [180.42, 182.02], [196.22, 208.56]],
+        hook=["WHAT {y:OLDER PEOPLE}", "DON'T GET"],
+        colors={"TWICE": "y", "AGE": "y", "UNDERSTAND?": "c", "FOLLOW": "g", "MYSELF.": "g", "ACHIEVE": "c",
+                "100%.": "y", "99": "r", "REGRESSION.": "r", "FAILING,": "p", "LOSING": "r", "OVERALL.": "r"},
+        fixes={"So@172.94": None, "what@172.96": "What"},
+        notes=[],
+        fx={"ask": "WHAT DOES SPEED KNOW?",
+            "card": {"type": "slots", "lead": "I GO", "answer": "100", "tail": "%"},
+            "broll": [[180.42, 197.8, 13.5]],
+            "wait": 199.3, "reveal": 200.48, "stat_t": 202.02, "stat": ["NEVER 99", "100% OR NOTHING"],
+            "end_q": "100% OR 99%? BE HONEST"},
+    ),
 }
 
 
@@ -216,7 +276,8 @@ def build(name, c):
             part = part.rstrip("/")
             words.append([a, b, part + (f"|{col}" if col else "") + ("/" if brk else "")])
     return {"source": "footage/speed_2160.mp4", "segs": c["segs"], "hook": c["hook"],
-            "words": words, "notes": c["notes"], "crop": c.get("crop", {}), "style": c.get("style", "v1")}
+            "words": words, "notes": c["notes"], "crop": c.get("crop", {}), "style": c.get("style", "v1"),
+            **({"fx": c["fx"]} if "fx" in c else {})}
 
 
 if __name__ == "__main__":

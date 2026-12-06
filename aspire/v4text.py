@@ -931,6 +931,9 @@ def render_overlay(spec, dur, tmp, chunks_notes):
     over(hook, base, 0, 0)  # logo on top
     base = hook
     acts = [Action(s, e, txt, col, hook_bottom + 22) for s, e, txt, col in notes]
+    fxo = spec.get("_fx")  # v5 add-ons (fx.py)
+    if fxo is not None and fxo.ask:
+        acts.append(Action(fxo.ask[0], fxo.ask[1], fxo.ask[2], "w", hook_bottom + 22))
 
     path = os.path.join(tmp, "overlay.mov")
     nframes = int(round(dur * fps))
@@ -948,10 +951,17 @@ def render_overlay(spec, dur, tmp, chunks_notes):
         for a in acts:
             if a.start <= t < a.end:
                 parts.append(a.render(t))
-        if not parts:
+        under, top = fxo.layers(t) if fxo is not None else (None, [])
+        parts = top + parts  # cards under the subtitles
+        if not parts and under is None:
             enc.stdin.write(base_u8.tobytes())
             continue
-        frame = base.copy()
+        if under is not None:  # cutout darkening sits under the title and logo
+            frame = np.zeros_like(base)
+            over(frame, under[0], *under[1])
+            over(frame, base, 0, 0)
+        else:
+            frame = base.copy()
         for lay, (x, y) in parts:
             over(frame, lay, x, y)
         enc.stdin.write(_to_u8(frame).tobytes())

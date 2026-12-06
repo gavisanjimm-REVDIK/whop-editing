@@ -32,6 +32,10 @@
 | 16_moms_house *(v4)* | first big purchase: a house for his mom | 36 s |
 | 17_three_barriers *(v4)* | the 3 barriers between him and his fans | 34 s |
 | 18_mirrors *(v4)* | his streams are mirrors to the world | 40 s |
+| 19_find_me_250k *(v5, 4K)* | the Dr. Squatch stream: find him, win $250,000 | 19 s |
+| 20_million_one_week *(v5, 4K)* | first million subscribers in one week, at 16 | 21 s |
+| 21_shoe_5999 *(v5, 4K)* | went solo on his shoe: $59.99 in every country | 23 s |
+| 22_hundred_not_99 *(v5, 4K)* | what older people don't get: he goes 100%, never 99 | 22 s |
 
 **v2 style** (clips 07–10, from the second reference): narrow bold italic font (Barlow Semi Condensed),
 big colour glow, dark bottom gradient, vignette, light grain. Transition changed from the reference's
@@ -59,6 +63,12 @@ the preset's own entrance curve on the caption, small float, fade + blur out. `*
 action text: Poppins ExtraBold Italic, typed letter by letter under the hook.
 Kept from earlier feedback instead of the guide's 3:4 / centred / 60 fps: 9:16, captions low
 (under the faces), 30 fps. Set with `"style": "v4"`.
+
+**v5 style** (clips 19–22): the v4 edit plus `fx.py` add-ons, rendered 2160x3840: outline cutout
+intro (MediaPipe selfie segmentation, `tools/get_models.sh`), early VFX card (counter / graph / versus /
+slots), B-roll cards from the episode's opening montage, WAIT FOR IT pill, stat card on the payoff,
+COMMENT end question, zoom punches and synthesised SFX under the speech. Rules and hook patterns:
+`PIPELINE.md`; titles log: `TITLES.md`. Render the set with `render_set.sh`.
 
 Captions per platform: `CAPTIONS.md`.
 

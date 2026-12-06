@@ -199,3 +199,50 @@ Emma asks what Speed understands about connecting with people that traditional m
 - TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #streaming #media #worldtour #fyp #foryou #creatoreconomy`
 - Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #streaming #media #creatoreconomy #reels #podcastclips`
 - YouTube Shorts: `@emmagrede #ishowspeed #streaming #media #shorts`
+
+# Batch 5 (v5 style, 4K: fx add-ons, see PIPELINE.md)
+Post caption tag string: `#ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede`
+
+## 19_find_me_250k.mp4
+**Title:** Find Speed, Win $250,000 🔎
+
+**Caption:** If you found Speed on stream, you won $250,000 💰 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Speed lets his chat decide where he goes, and one stream turned that into a real-life hunt. He tells Emma Grede about the Dr. Squatch stream where he gave fans clues to track him down. Then he explains what it says about how close he stays with his audience. Would you have joined the hunt? #ishowspeed #aspirewithemmagrede #emmagrede #streaming #drsquatch #fans #livestream #creatoreconomy #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #streaming #fans #livestream #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #streaming #fans #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #streaming #shorts`
+
+## 20_million_one_week.mp4
+**Title:** Speed Hit 1 Million Subs In One Week 🚀
+
+**Caption:** Speed was 16 when he hit his first million subscribers 🤯 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Emma Grede asks Speed if he remembers his first big milestone. He was 16, and he still remembers exactly how it felt. Emma's reaction to how fast it happened says it all. Full episode on YouTube, Apple Podcasts, Spotify or wherever you listen. What milestone are you chasing right now? #ishowspeed #aspirewithemmagrede #emmagrede #youtube #milestone #1millionsubscribers #contentcreator #creatoreconomy #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #youtube #milestone #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #youtube #milestone #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #milestone #shorts`
+
+## 21_shoe_5999.mp4
+**Title:** Why Speed's Shoe Costs $59.99 Everywhere 👟
+
+**Caption:** Speed could have partnered with a brand. He went solo instead 👟 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Partnering with a big brand would have been the easy route. Speed explains why he picked the harder, riskier path and built his own shoe. His answer goes back to something he has loved since he was a kid. Watch the full conversation on YouTube. Would you have gone solo or taken the partnership? #ishowspeed #aspirewithemmagrede #emmagrede #sneakers #balun #entrepreneur #business #brandbuilding #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #sneakers #business #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #sneakers #entrepreneur #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #sneakers #shorts`
+
+## 22_hundred_not_99.mp4
+**Title:** What Speed Gets That Older People Don't 💯
+
+**Caption:** Emma asked what Speed understands that people twice his age don't 💯 #ad @aspirewithemmagrede @emmagrede #aspirewithemmagrede
+
+**Description:** Some people twice Speed's age still haven't figured this out. Emma Grede asks what he understands that they don't, and his answer is simple. It comes down to how he goes after everything he wants in life. Be honest: how much do you really give to your goals? #ishowspeed #aspirewithemmagrede #emmagrede #mindset #motivation #discipline #selfawareness #success #podcastclips #shorts
+
+- TikTok: `@aspirewithemmagrede @emmagrede #aspirewithemmagrede #ishowspeed #mindset #motivation #fyp #foryou`
+- Instagram: `@aspirewithemmagrede @emmagrede #ishowspeed #mindset #motivation #reels #podcastclips`
+- YouTube Shorts: `@emmagrede #ishowspeed #mindset #shorts`

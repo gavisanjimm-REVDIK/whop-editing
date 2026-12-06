@@ -38,7 +38,8 @@ ROOT = os.path.dirname(HERE)
 FONT = os.path.join(HERE, "assets", "fonts", "Montserrat-ExtraBold.ttf")
 FONT_I = os.path.join(HERE, "assets", "fonts", "Montserrat-ExtraBoldItalic.ttf")
 LOGO = os.path.join(HERE, "assets", "aspire-logo-white.png")
-W, H, FPS = 1080, 1920, 30
+W, H, FPS = 1080, 1920, 30  # text/overlay space (v5 renders the picture at OW x OH and scales the overlay)
+OW, OH = W, H
 
 COLORS = {  # fill, glow
     "w": ((255, 255, 255), (0, 0, 0)),
@@ -70,7 +71,7 @@ def apply_style(name):
         HOOK_SIZE, HOOK_Y = 70, 165
         NOTE_SIZE = 62
         GLOW_R, GLOW_A, WHITE_GLOW = 13, 1.0, 0.35
-    elif name in ("v3", "v4"):
+    elif name in ("v3", "v4", "v5"):
         # v3: third reference; v4: same edit, text from TEXT_STYLE_GUIDE.md (v4text.py)
         # third reference: same font + same on-screen animation (see v3text.py)
         CAP_SIZE, CAP_Y = 78, 1310  # lower third: under the faces
@@ -247,7 +248,7 @@ def clip_notes(spec):
 
 def caption_chunks(spec, dur):
     """v3/v4: chunks [(start, end, [(t0, text, col), ...])] in clip time, plus notes"""
-    if STYLE == "v4":  # guide: max 6 words, ~18 characters a line, 1-2 lines
+    if STYLE in ("v4", "v5"):  # guide: max 6 words, ~18 characters a line, 1-2 lines
         chunks = build_chunks(clip_words(spec), max_words=6, max_chars=34)
     else:
         chunks = build_chunks(clip_words(spec), max_words=5, max_chars=24)
@@ -300,10 +301,10 @@ def caption_states(spec, dur):
 
 def render_overlay(spec, dur, tmp):
     """Writes PNG states + an ffconcat list (v4: an alpha video); returns the path."""
-    if STYLE == "v4":
+    if STYLE in ("v4", "v5"):
         import v4text
         return v4text.render_overlay(spec, dur, tmp, caption_chunks(spec, dur))
-    if STYLE in ("v3", "v4"):
+    if STYLE in ("v3", "v4", "v5"):
         import v3text
         return v3text.render_overlay(spec, dur, tmp, static_layer_v3(spec["hook"]), caption_chunks(spec, dur))
     base = static_layer(spec["hook"])
@@ -450,7 +451,7 @@ def analyse_shots(src, s, e, sw, sh):
     # merge tiny shots (detector flicker)
     merged = []
     for sh_ in shots:
-        if merged and sh_[1] - sh_[0] < (0.12 if STYLE in ("v3", "v4") else 0.35):  # v3: cuts are frame-exact
+        if merged and sh_[1] - sh_[0] < (0.12 if STYLE in ("v3", "v4", "v5") else 0.35):  # v3: cuts are frame-exact
             merged[-1][1] = sh_[1]
         else:
             merged.append(sh_)
@@ -461,7 +462,7 @@ SRC_FPS = 24000 / 1001
 TAIL, END_FADE = 0.6, 0.8  # v3 ending
 
 
-def whip_chain(whips, starts):
+def whip_chain(whips, starts, punch="0"):
     """v3 transition on the joined timeline: at each cut in `whips` the new shot drops in from
     above (eased over 0.2 s, zoomed in a bit) with a vertical motion blur that clears in 4 frames;
     every shot also gets a slow push-in from its own start."""
@@ -471,13 +472,14 @@ def whip_chain(whips, starts):
                     for c in whips) or "0"
     bounds = starts + [1e9]
     push = "+".join(f"between(t,{a:.4f},{b:.4f})*min(t-{a:.4f},5)" for a, b in zip(bounds, bounds[1:])) or "0"
-    z = f"(1.0+0.10*({ease})+0.005*({push}))"
-    chain = (f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
-             f"crop={W}:{H}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*({ease}))'")
+    z = f"(1.0+0.10*({ease})+0.005*({push})+({punch}))"  # v5: + zoom punches (fx.py)
+    k = OW / W
+    chain = (f"scale=w='trunc({OW}*{z}/2)*2':h='trunc({OH}*{z}/2)*2':eval=frame:flags=bicubic,"
+             f"crop={OW}:{OH}:x='(in_w-out_w)/2':y='(in_h-out_h)/2*(1-0.95*({ease}))'")
     for sig, a_, b_ in ((26, -0.4, 0.4), (11, 0.6, 2.4), (4, 2.6, 3.4)):  # by frame after the cut
         en = "+".join(f"between(t,{c + a_ * fr:.4f},{c + b_ * fr:.4f})" for c in whips)
         if en:
-            chain += f",gblur=sigma=0.5:sigmaV={sig}:enable='{en}'"
+            chain += f",gblur=sigma={0.5 * k:g}:sigmaV={sig * k:g}:enable='{en}'"
     return chain + ",setsar=1"
 
 
@@ -499,11 +501,17 @@ def main():
     segs = spec["segs"]
     talk = sum(e - s for s, e in segs)
     # v3 ends softly: the picture runs on TAIL s past the last word and fades out, the sound stops
-    tail = TAIL if STYLE in ("v3", "v4") else 0.0
+    tail = TAIL if STYLE in ("v3", "v4", "v5") else 0.0
     dur = talk + tail
     if a.zoom is None:
-        a.zoom = 1.03 if STYLE in ("v3", "v4") else 1.22
+        a.zoom = 1.03 if STYLE in ("v3", "v4", "v5") else 1.22
     sw, sh = probe(src)
+    global OW, OH
+    fxo = None
+    if STYLE == "v5":  # v4 edit + fx add-ons, rendered in 4K
+        import fx
+        OW, OH = 2160, 3840
+        fxo = spec["_fx"] = fx.FX(spec, dur, map_time, src)
     overrides = {float(k): v for k, v in spec.get("crop", {}).items()}
 
     ch = round(sh / a.zoom / 2) * 2
@@ -522,10 +530,14 @@ def main():
             # a crop override that falls inside a shot (not at its start) reframes there: split the shot
             split = []
             for ss, se, cx, cy in shots:
-                ks = sorted(k for k in overrides if ss + 0.3 < k < se - 0.3) if STYLE in ("v3", "v4") else []
+                ks = sorted(k for k in overrides if ss + 0.3 < k < se - 0.3) if STYLE in ("v3", "v4", "v5") else []
                 for a_, b_ in zip([ss] + ks, ks + [se]):
                     split.append([a_, b_, cx, cy])
             shots = split
+            lead = 0.0  # v5: a sliver of another camera at the very start is replaced by a held first frame
+            if STYLE == "v5" and si == 0 and len(shots) > 1 and shots[0][1] - shots[0][0] < 0.3:
+                lead = shots[0][1] - shots[0][0]
+                shots = shots[1:]
             for ss, se, cx, cy in shots:
                 for k, v in overrides.items():
                     if ss - 0.2 <= k < se:
@@ -543,7 +555,7 @@ def main():
                                  f"scale=w='trunc({W}*{z}/2)*2':h='trunc({H}*{z}/2)*2':eval=frame:flags=bicubic,"
                                  f"crop={W}:{H}:x='(in_w-out_w)/2+22*sin(t*75)*{sk}':y='(in_h-out_h)/2+12*cos(t*60)*{sk}',"
                                  f"setsar=1[v{n}]")
-                elif STYLE in ("v3", "v4"):
+                elif STYLE in ("v3", "v4", "v5"):
                     # exact source frames, no per-shot fps: the transition runs on the joined
                     # timeline (see below), so it lands on the cut frame
                     # input pts stay relative to the seek point (no STARTPTS shift), so the
@@ -551,9 +563,13 @@ def main():
                     if n > 0 and se - ss >= 0.5:  # no whip into a tiny shot
                         whips.append(vt + 0.25 / SRC_FPS)
                     shot_starts.append(vt)
-                    vt += se - ss
+                    pad = lead if n == 0 else 0.0
+                    vt += se - ss + pad
+                    if fxo is not None and n == 0:  # outline cutout follows the opening shot
+                        fxo.setup_cutout(src, ss, x, y, cw, ch, FPS, W, H, pad, se - ss + pad)
+                    hold = f",tpad=start_duration={pad:.4f}:start_mode=clone" if pad else ""
                     parts.append(f"[{k}:v]trim=end={se - ss:.4f},"
-                                 f"crop={cw}:{ch}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1[v{n}]")
+                                 f"crop={cw}:{ch}:{x}:{y},scale={OW}:{OH}:flags=lanczos,setsar=1{hold}[v{n}]")
                 else:
                     parts.append(f"[{k}:v]setpts=PTS-STARTPTS,crop={cw}:{ch}:{x}:{y},"
                                  f"scale={W}:{H}:flags=lanczos,setsar=1,fps={FPS}[v{n}]")
@@ -570,19 +586,33 @@ def main():
         if STYLE == "v2":  # static grain (moving grain bloats files)
             look = (f"eq=saturation={a.sat}:contrast=1.07:gamma=1.0,vignette=angle=PI/4.2,"
                     "unsharp=5:5:0.35,noise=alls=5")
-        elif STYLE in ("v3", "v4"):  # soft, slightly cool, gentle top/bottom darkening
+        elif STYLE in ("v3", "v4", "v5"):  # soft, slightly cool, gentle top/bottom darkening
             look = (f"eq=saturation={a.sat}:contrast=1.05:gamma=0.98,"
                     "colorbalance=bs=0.03:rh=-0.015,vignette=angle=PI/5,unsharp=5:5:0.3")
         else:
             look = f"eq=saturation={a.sat}:contrast=1.03:gamma=1.04,unsharp=5:5:0.35"
-        if STYLE in ("v3", "v4"):
-            parts.append(f"[cv]fps={FPS}:start_time=0,{whip_chain(whips, shot_starts)}[cv3]")
+        if STYLE in ("v3", "v4", "v5"):
+            punch = fxo.punch_expr() if fxo is not None else "0"
+            parts.append(f"[cv]fps={FPS}:start_time=0,{whip_chain(whips, shot_starts, punch)}[cv3]")
             parts.append(f"[cv3]{look},fade=t=in:st=0:d=0.15[g]")
+            ovl = f"[{ov}:v]"
+            if OW != W:  # overlay drawn at 1080x1920: premultiply, scale up, composite premultiplied
+                parts.append(f"{ovl}format=rgba,premultiply=inplace=1,scale={OW}:{OH}:flags=bicubic[ovs]")
+                ovl, mode = "[ovs]", ":alpha=premultiplied"
+            else:
+                mode = ""
             # whole frame (subtitles and logo too) fades to black over the last END_FADE s
-            parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,"
+            parts.append(f"[g]{ovl}overlay=0:0:eof_action=repeat{mode},"
                          f"fade=t=out:st={dur - END_FADE:.3f}:d={END_FADE},format=yuv420p[v]")
-            parts.append(f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={talk - 0.12:.3f}:d=0.12,"
-                         f"apad=whole_dur={dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+            speech = (f"[ca]afade=t=in:st=0:d=0.08,afade=t=out:st={talk - 0.12:.3f}:d=0.12,"
+                      f"apad=whole_dur={dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000")
+            if fxo is not None:  # speech normalised first, SFX laid under it at fixed levels
+                parts.append(speech + "[sp]")
+                parts.append(f"[{ov + 1}:a]aresample=48000,aformat=channel_layouts=mono[sx]")
+                parts.append("[sp]aformat=channel_layouts=mono[spm];[spm][sx]amix=inputs=2:normalize=0:duration=first,"
+                             "alimiter=limit=0.84:level=false[a]")
+            else:
+                parts.append(speech + "[a]")
         else:
             parts.append(f"[cv]{look},fade=t=in:st=0:d=0.15[g]")
             parts.append(f"[g][{ov}:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]")
@@ -593,12 +623,15 @@ def main():
         filt = ";".join(parts)
         cmd = ["ffmpeg", "-y", "-v", "error", "-stats"] + inputs
         cmd += ["-i", lst] if lst.endswith(".mov") else ["-f", "concat", "-safe", "0", "-i", lst]
+        if fxo is not None:
+            cmd += ["-i", fxo.sfx_wav(dur, os.path.join(tmp, "sfx.wav"))]
         cmd += ["-filter_complex", filt, "-map", "[v]", "-map", "[a]"]
         if a.preview:
             cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26"]
         else:
-            cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-profile:v", "high",
-                    "-maxrate", "16M", "-bufsize", "32M"]
+            big = OW > 1080  # 4K: medium preset keeps a set of renders inside the hour
+            cmd += ["-c:v", "libx264", "-preset", "medium" if big else "slow", "-crf", "18", "-profile:v", "high",
+                    "-maxrate", "45M" if big else "16M", "-bufsize", "90M" if big else "32M"]
         cmd += ["-c:a", "aac", "-b:a", "192k", "-r", str(FPS), "-t", f"{dur:.3f}",
                 "-movflags", "+faststart", a.out]
         subprocess.run(cmd, check=True)
