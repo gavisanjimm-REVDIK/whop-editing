@@ -233,3 +233,59 @@ Jesus, Tiger... and who? Trevor's 4th pick surprised us.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 7 (remixes)
+## r1_trevor_roasts_traveling_trevors_4k.mp4
+**Title:** Trevor Lawrence ROASTS the Traveling Trevors💀
+
+```
+First video? Whack. Trevor did not hold back.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## r2_dan_marino_national_treasures_4k.mp4
+**Title:** Trevor Lawrence's reaction to DAN MARINO💀
+
+```
+A Dan Marino in National Treasures. Trevor's take: he could sling it.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## r3_tiger_woods_dream_foursome_4k.mp4
+**Title:** Trevor picks TIGER WOODS for his dream foursome💀
+
+```
+Any golfer ever. Trevor took his time, then went GOAT.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## r4_one_year_with_liam_coen_4k.mp4
+**Title:** 1 year with Liam Coen CHANGED Trevor Lawrence💀
+
+```
+One year with Liam Coen. Trevor explains what changed.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## r5_inside_nfl_qb_weekly_playbook_4k.mp4
+**Title:** Inside an NFL QB's WEEKLY playbook💀
+
+```
+Hundreds of plays, then new ones every week. Could you keep up?
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## r6_trevor_secret_rolling_left_4k.mp4
+**Title:** Trevor's secret: he's BETTER rolling to his LEFT💀
+
+```
+Coaches wanted him rolling right. Trevor went left anyway.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

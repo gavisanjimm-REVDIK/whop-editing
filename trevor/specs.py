@@ -1087,3 +1087,61 @@ def v24():
 
 
 SPECS.update({"v22": v22, "v23": v23, "v24": v24})
+
+
+# =========================================================================== batch 7 (r1-r6) — remixes of v14-v19
+# Same speech, new look: mirrored video (+ arrows), swapped emojis, new hook/title, new music, shifted caption
+# presets/colours, a tighter crop and a different grade, so no remix is a 1:1 re-upload of its base.
+EMO_SWAP = {"\U0001F480": "\U0001F62D", "\U0001F602": "\U0001F923", "\U0001F633": "\U0001F440",
+            "\U0001F410": "\U0001F451", "\U0001F525": "\U0001F4AF", "\U0001F914": "\U0001F9D0", "⛳": "\U0001F3C6",
+            "\U0001F9E0": "\U0001F4DA", "\U0001F92F": "\U0001F631", "\U0001F4CB": "\U0001F4D6",
+            "\U0001F3C8": "\U0001F4AA", "\U0001F624": "\U0001F9BE", "⬅️": "\U0001F448", "\U0001F3AF": "\U0001F3F9"}
+WARM = ",colorbalance=rm=0.04:bm=-0.04,eq=saturation=1.08"
+COOL = ",colorbalance=rm=-0.03:bm=0.04,eq=contrast=1.04"
+
+
+def remix(base, name, title, hook_text, music, mirror=True, shift=1, zoom=0.93, grade=WARM, seed=21):
+    def f():
+        s = SPECS[base]()
+        segs = []
+        for sg in s["segments"]:
+            sg = dict(sg)
+            for k in ("crop", "crop_end"):
+                if k in sg:
+                    x, y, S = sg[k]
+                    sg[k] = (x, y, S * zoom)
+            segs.append(sg)
+        ov = []
+        for o in s["overlays"]:
+            o = dict(o)
+            if o["type"] == "emojichar":
+                o["char"] = EMO_SWAP.get(o["char"], o["char"])
+            if o["type"] == "lowtext" and o.get("cy") == 410:
+                o["text"] = hook_text
+            ov.append(o)
+        return dict(s, name=name, title=title, segments=segs, overlays=ov, music=music, mirror=mirror,
+                    preset_shift=shift, grade_extra=grade, seed=seed)
+    return f
+
+
+SPECS.update({
+    "r1": remix("v14", "r1_trevor_roasts_traveling_trevors", ["Trevor Lawrence ROASTS", "the Traveling Trevors"],
+                "*Does Trevor ACTUALLY\nlike the Traveling Trevors?*",
+                {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, shift=1, grade=WARM),
+    "r2": remix("v15", "r2_dan_marino_national_treasures", ["Trevor Lawrence's reaction", "to DAN MARINO"],
+                "*What did Trevor say\nabout DAN MARINO?*",
+                {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, shift=2, grade=COOL),
+    "r3": remix("v16", "r3_tiger_woods_dream_foursome", ["Trevor picks TIGER WOODS", "for his dream foursome"],
+                "*Who makes Trevor's\ndream golf foursome?*",
+                {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6}, shift=1, grade=WARM),
+    "r4": remix("v17", "r4_one_year_with_liam_coen", ["1 year with Liam Coen", "CHANGED Trevor Lawrence"],
+                "*What did ONE year with\nLiam Coen change?*",
+                {"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, shift=2, grade=COOL),
+    "r5": remix("v18", "r5_inside_nfl_qb_weekly_playbook", ["Inside an NFL QB's", "WEEKLY playbook"],
+                "*How big is an NFL\nplaybook REALLY?*",
+                {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, shift=1, grade=COOL),
+    "r6": remix("v19", "r6_trevor_secret_rolling_left", ["Trevor's secret: he's BETTER", "rolling to his LEFT"],
+                "*Why does Trevor throw\nbetter going LEFT?*",
+                {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, mirror=False, shift=2, zoom=0.9,
+                grade=WARM),
+})

@@ -26,3 +26,9 @@
 | v22_clemson_1of1_vs_nfl_1of1 | Clemson 1/1 vs NFL 1/1 | What's an NFL 1/1 worth vs a Clemson 1/1? | graph card |
 | v23_presnap_cheat_code | Trevor's PRE-SNAP cheat code | How does Trevor know the coverage BEFORE the snap? | empty slots card |
 | v24_dream_foursome_4th_pick | Trevor's dream foursome 4TH PICK | Trevor's dream foursome: Jesus, Tiger and...? | empty slots card (4) |
+| r1_trevor_roasts_traveling_trevors | Trevor Lawrence ROASTS the Traveling Trevors | Does Trevor ACTUALLY like the Traveling Trevors? | remix of v14: mirror, warm |
+| r2_dan_marino_national_treasures | Trevor Lawrence's reaction to DAN MARINO | What did Trevor say about DAN MARINO? | remix of v15: mirror, cool |
+| r3_tiger_woods_dream_foursome | Trevor picks TIGER WOODS for his dream foursome | Who makes Trevor's dream golf foursome? | remix of v16: mirror, warm |
+| r4_one_year_with_liam_coen | 1 year with Liam Coen CHANGED Trevor Lawrence | What did ONE year with Liam Coen change? | remix of v17: mirror, cool |
+| r5_inside_nfl_qb_weekly_playbook | Inside an NFL QB's WEEKLY playbook | How big is an NFL playbook REALLY? | remix of v18: mirror, cool |
+| r6_trevor_secret_rolling_left | Trevor's secret: he's BETTER rolling to his LEFT | Why does Trevor throw better going LEFT? | remix of v19: zoom 0.9, warm |

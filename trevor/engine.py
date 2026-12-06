@@ -427,7 +427,13 @@ def render(spec, out_path, preview=False):
             sil = Image.new("RGBA", im.size, (255, 255, 255, 255))
             sil.putalpha(im.getchannel("A"))
             ov["sil"] = sil
-        elif k == "trevor" and speed:
+        if spec.get("mirror") and k in ("trevor", "split_arrows"):
+            if k == "trevor":
+                ov["tip"] = (BOX - ov["tip"][0], ov["tip"][1])
+                ov["side"] = "right" if ov.get("side", "left") == "left" else "left"
+            else:
+                ov["arrows"] = [((BOX - a[0], a[1]), (BOX - b[0], b[1])) for a, b in ov["arrows"]]
+        if k == "trevor" and speed:
             ov["label"] = styled(ov.get("text", "*TREVOR LAWRENCE*"), "red_outline", "vipfx_text_stroke",
                                  ov.get("size", 64), "lemon")
             ov["arrow"] = curved_arrow(ov["tip"], ov.get("len", 250), ov.get("side", "left"))
@@ -506,7 +512,7 @@ def render(spec, out_path, preview=False):
                 reader.close()
             n = int(round((seg["t1"] - seg["t0"]) * FPS)) + 3
             spd = seg.get("speed", 1.0)
-            vf_seg = GRADE + (f",setpts=PTS/{spd}" if spd != 1.0 else "")
+            vf_seg = GRADE + spec.get("grade_extra", "") + (f",setpts=PTS/{spd}" if spd != 1.0 else "")
             reader = SegReader(src, seg["in"], n, vf=vf_seg)
             cur_seg = seg
         frame = reader.read()
@@ -526,6 +532,9 @@ def render(spec, out_path, preview=False):
             e = ease(p, seg.get("ease", "inout"))
             cx, cy, S = [c0[i] + (c1[i] - c0[i]) * e for i in range(3)]
             box = crop_box(fimg, cx, cy, S)
+
+        if spec.get("mirror"):
+            box = box.transpose(Image.FLIP_LEFT_RIGHT)
 
         # -- intro: zoom-blur in over the first 0.3 s
         if t < 0.3:

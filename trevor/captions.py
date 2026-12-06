@@ -210,8 +210,8 @@ def build_captions(spec, tl, words):
         groups.append(cur)
     caps = []
     for gi, g in enumerate(groups):
-        pid = spec.get("cap_presets", {}).get(gi) or A7_ORDER[gi % len(A7_ORDER)]
-        base_font = "lemon" if lemon_every and gi % lemon_every == lemon_every - 1 else "mont"
+        pid = spec.get("cap_presets", {}).get(gi) or A7_ORDER[(gi + spec.get("preset_shift", 0)) % len(A7_ORDER)]
+        base_font = "lemon" if lemon_every and (gi + spec.get("preset_shift", 0)) % lemon_every == lemon_every - 1 else "mont"
         items, keyed = [], False
         for tk in g:
             tok = keys.get(_bare(tk["txt"]))
