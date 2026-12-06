@@ -82,17 +82,39 @@ def text_img(text, size, fill=(255, 255, 255), stroke=0, stroke_fill=(0, 0, 0), 
     return im.crop(im.getbbox())
 
 
+YELLOW = (255, 222, 0)
+
+
+def title_line(ln, size):
+    """Title line; a {keyword} in braces is drawn in highlight yellow."""
+    parts = [p for p in re.split(r"(\{[^}]*\})", ln) if p]
+    if len(parts) == 1 and not parts[0].startswith("{"):
+        return text_img(ln, size, weight=700)
+    f = font(size, 700)
+    asc = f.getmetrics()[0]
+    w = int(f.getlength(ln.replace("{", "").replace("}", ""))) + 40
+    im = Image.new("RGBA", (w, int(size * 1.6)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    x = 10
+    for p in parts:
+        hi = p.startswith("{")
+        p = p.strip("{}")
+        d.text((x, 10), p, font=f, fill=YELLOW if hi else (255, 255, 255))
+        x += f.getlength(p)
+    return im.crop(im.getbbox())
+
+
 def title_layer(lines, emoji="\U0001F480"):
     """Static title layer (white, Montserrat Bold, skull emoji after the last line)."""
     lay = Image.new("RGBA", (W, BOX_Y), (0, 0, 0, 0))
     size, lh = 58, 64
-    widest = max(font(size, 700).getbbox(ln)[2] for ln in lines) + 60  # + room for the emoji
+    widest = max(font(size, 700).getbbox(ln.replace("{", "").replace("}", ""))[2] for ln in lines) + 60  # + room for the emoji
     if widest > 1010:  # long titles shrink to fit the 1080 canvas instead of running off the edge
         size = int(size * 1010 / widest)
         lh = int(size * 1.1)
     ims = []
     for i, ln in enumerate(lines):
-        t = text_img(ln, size, weight=700)
+        t = title_line(ln, size)
         if i == len(lines) - 1 and emoji:
             e = emoji_img(emoji, 50)
             c = Image.new("RGBA", (t.width + e.width + 4, max(t.height, e.height)), (0, 0, 0, 0))
@@ -465,10 +487,13 @@ def render(spec, out_path, preview=False):
             {"file": "sfx_swoosh.mp3", "t": max(c - 0.09, 0), "gain_db": spec.get("flick_gain_db", -10)} for c, _ in cuts])
     build_audio(spec, tl, audio, src)
     vf = "unsharp=5:5:0.45:5:5:0.0"
+    uhd = os.environ.get("TL_UHD") == "1"
+    if uhd:  # 4K delivery: 2160x3840
+        vf += ",scale=2160:3840:flags=lanczos"
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
          "-i", "-", "-i", audio, "-vf", vf, "-c:v", "libx264", "-preset", "medium" if not preview else "ultrafast",
-         "-crf", "19", "-maxrate", "14M", "-bufsize", "28M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+         "-crf", "18" if uhd else "19", "-maxrate", "45M" if uhd else "14M", "-bufsize", "90M" if uhd else "28M", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
          "-t", f"{dur:.4f}", "-movflags", "+faststart", out_path],
         stdin=subprocess.PIPE)
 

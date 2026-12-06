@@ -94,3 +94,6 @@ Specs with `style="speed"` use `styletext.py` + `captions.py` (from TEXT_STYLE_G
 - hook text sits on the top panel of the split screen so it never covers faces or captions
 Fonts expected in `$TL_WORK/fonts`: Montserrat (variable), Poppins ExtraBold / ExtraBoldItalic / BlackItalic (Google Fonts),
 LEMON MILK Bold / BoldItalic (marsnev, free for personal use; donation for commercial use).
+
+## Batch 6 (v22-v24) rule
+Retention template: `{word}` in a title = yellow keyword; 0-1.25 s VFX card (`vfx_cards.py`: graph for money, empty slots for fill-in-the-blank) + whoosh/pop, open-question hook, `*WAIT FOR IT*` + riser in the thinking pause, impact + bigtext on the payoff (payoff captions skipped), end question at the bottom; render with `render.py --4k` (lanczos upscale to 2160x3840); log every title in `TITLES.md`; same clips may be reused only with a new moment, structure and hook.

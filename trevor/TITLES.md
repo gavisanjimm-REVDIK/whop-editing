@@ -1,0 +1,28 @@
+# Titles log (no duplicates)
+
+| Video | Title | Hook (open question) | Pattern interrupt |
+|---|---|---|---|
+| v1_nba_goat_delly | Bro skipped Jordan AND LeBron for THIS guy | - | - |
+| v2_natty_ticket | Bro got gifted HIS OWN national championship ticket | - | - |
+| v3_tiger_woods_slab | Gifting a 20,000$ Tiger Woods card to an NFL QB | - | - |
+| v4_redemption_20k_to_500 | Why this 20,000$ card is now worth 500$ | - | - |
+| v5_davis_mills_roast | He did NOT have to do Davis Mills like that | - | - |
+| v6_teammate_true_gold | Trevor pulled his teammate's TRUE GOLD rookie | - | - |
+| v7_psa10_celly | Bro gave Trevor Lawrence his new TD celly | - | - |
+| v8_goated_pen_peyton | Peyton Manning told Trevor THIS about his autograph | - | - |
+| v9_presnap_reads | Trevor Lawrence reveals how often his pre-snap read is RIGHT | - | - |
+| v10_peyton_rookie_lifeline | Trevor Lawrence's rookie-year lifeline was PEYTON MANNING | - | - |
+| v11_lair_stream_invite | Trevor Lawrence said YES to coming to the Lair | - | - |
+| v12_traveling_trevors_vs_rodgers_realm | Traveling Trevors want SMOKE with Rodgers Realm | - | - |
+| v13_tlaw_packs | Packs where EVERY card is Trevor Lawrence | - | - |
+| v14_traveling_trevors_whack_to_funny | Trevor Lawrence's HONEST take on the Traveling Trevors | - | - |
+| v15_national_treasures_dan_marino | Ripping National Treasures with Trevor Lawrence | - | - |
+| v16_dream_golf_foursome_tiger | Trevor Lawrence picks his DREAM golf foursome | - | - |
+| v17_liam_coen_taught_him | What Liam Coen taught Trevor Lawrence in ONE year | - | - |
+| v18_nfl_playbook_explained | Trevor Lawrence explains how an NFL playbook REALLY works | - | - |
+| v19_throws_better_rolling_left | Why Trevor Lawrence throws BETTER rolling LEFT | - | - |
+| v20_national_treasures_patch_lesson | How to rip National Treasures like a PRO with Trevor Lawrence | - | - |
+| v21_all_hail_the_king | Trevor Lawrence walks in to ALL HAIL THE KING | - | - |
+| v22_clemson_1of1_vs_nfl_1of1 | Clemson 1/1 vs NFL 1/1 | What's an NFL 1/1 worth vs a Clemson 1/1? | graph card |
+| v23_presnap_cheat_code | Trevor's PRE-SNAP cheat code | How does Trevor know the coverage BEFORE the snap? | empty slots card |
+| v24_dream_foursome_4th_pick | Trevor's dream foursome 4TH PICK | Trevor's dream foursome: Jesus, Tiger and...? | empty slots card (4) |

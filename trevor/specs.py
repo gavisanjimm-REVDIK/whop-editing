@@ -927,3 +927,163 @@ def v21():
 
 
 SPECS.update({"v18": v18, "v19": v19, "v20": v20, "v21": v21})
+
+
+# =========================================================================== batch 6 (v22-v24) — retention template
+# Hook card (graph / empty slots) 0.15-1.9 s with whoosh, hook question from 1.9 s, *WAIT FOR IT* in the thinking
+# pause before the payoff (riser), impact + reveal on the payoff word, end question to bait comments.
+def card(file, t1=1.25, scale=0.56):
+    return {"type": "image", "file": file, "fit": "contain", "scale": scale, "pos": (540, 540), "t0": 0.15, "t1": t1,
+            "drift": 0.08}
+
+
+def hook_q(text, t1, t0=1.1):
+    return dict(hook4(text, max(t1, 3.4)), t0=t0)
+
+
+def wait(t0, t1):
+    return act("*WAIT FOR IT*", t0, t1, tok="yellow")
+
+
+def endq(text, t0, t1):
+    return act(text, t0, t1, pos="bottom", tok="cyan")
+
+
+HOOK_FX = [sfx("sfx_swoosh.mp3", 0.12, -8), sfx("sfx_pop.mp3", 1.08, -12)]
+
+
+# --------------------------------------------------------------------------- V22 Clemson 1/1 vs NFL 1/1
+def v22():
+    LW, TL, RW = (560, 500), (1000, 420), (1440, 490)
+    TREV = F(*TL, 820)
+    TWO = F(780, 460, 1000)
+    segs = [
+        S(72.45, 74.70, split=split2(LW, TL)),
+        S(59.15, 69.70, crop=TREV, crop_end=F(*TL, 640), ease="linear"),
+        S(75.36, 78.30, crop=TWO),
+        S(78.30, 79.55, crop=F(*TL, 700), cut="hard"),
+        S(79.55, 82.05, crop=TWO, crop_end=F(780, 460, 860), cut="hard"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        card("vfx_graph_value.png"),
+        split_arrows(o(74.70), LW, TL),
+        hook_q("*What's an NFL 1/1 worth\nvs a Clemson 1/1?*", o(74.70)),
+        dict(trev(TL, TREV), t0=o(59.15), t1=o(60.60)),
+        {"type": "emojichar", "char": "\U0001F455", "t0": o(62.32), "t1": o(64.00), "size": 150, "pos": EMO_Y},
+        {"type": "flash", "color": "green", "t0": o(68.50), "dur": 0.2},
+        {"type": "emojichar", "char": "\U0001F3C6", "t0": o(68.50), "t1": o(69.70), "size": 160, "pos": EMO_Y},
+        {"type": "bigtext", "text": "$2,000", "tok": "green", "t0": o(76.22), "t1": o(77.60)},
+        wait(o(78.30), o(79.55)),
+        {"type": "flash", "color": "green", "t0": o(79.60), "dur": 0.22},
+        {"type": "bigtext", "text": "500 TO A MILLION", "tok": "yellow", "size": 76, "t0": o(79.60), "t1": o(80.62)},
+        {"type": "money", "t0": o(79.60), "t1": o(82.05)},
+        {"type": "emojichar", "char": "\U0001F92F", "t0": o(80.66), "t1": o(82.05), "size": 150, "pos": (860, 230)},
+        endq("*WHICH 1/1 WOULD YOU CHASE?*", o(81.00), o(82.05)),
+    ]
+    fx = HOOK_FX + [
+        sfx("sfx_ding.mp3", o(68.48), -11, 1.2),
+        sfx("sfx_money.mp3", o(76.20), -11),
+        sfx("sfx_riser2.mp3", o(78.30), -12, 1.3),
+        sfx("sfx_minecraft_hit.mp3", o(79.58), -8),
+        sfx("sfx_money.mp3", o(79.70), -10),
+    ]
+    return dict(name="v22_clemson_1of1_vs_nfl_1of1", src="08_natty_ticket", segments=segs, overlays=ov, sfx=fx,
+                title=["Clemson 1/1 vs {NFL 1/1}"],
+                word_fix={"101": "1/1", "one": "1/1", "gym": "championship.", "2": "$2,000", ",000": ""},
+                caption_skip=[(74.20, 74.30), (79.50, 80.60)],
+                keys={"1/1": "yellow:lemon", "NFL": "cyan:lemon", "CLEMSON": "orange:lemon", "$2000": "green:lemon",
+                      "BUCKS": "green", "500": "yellow:italic:poppinsblack", "MILLION": "yellow:italic:poppinsblack",
+                      "CLOSET": "cyan", "WORN": "yellow", "COLLEGE": "orange", "TICKET": "yellow:italic:poppins",
+                      "CHAMPIONSHIP": "green:italic:poppins", "HOBBY": "cyan"},
+                music={"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V23 Pre-snap cheat code (coverage tells)
+def v23():
+    LW, TL, RW = (420, 500), (1000, 410), (1420, 460)
+    TREV = F(*TL, 800)
+    segs = [
+        S(15.90, 17.95, split=split2(LW, TL)),
+        S(66.55, 69.70, crop=TREV),
+        S(100.85, 105.60, crop=F(*TL, 880), crop_end=F(*TL, 720), ease="linear"),
+        S(105.60, 114.15, crop=F(*TL, 700), crop_end=F(*TL, 600), cut="hard"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        card("vfx_slots_read.png"),
+        split_arrows(o(17.95), LW, TL),
+        hook_q("*How does Trevor know the\ncoverage BEFORE the snap?*", o(17.95)),
+        dict(trev(TL, TREV), t0=o(66.55), t1=o(68.00)),
+        {"type": "emojichar", "char": "\U0001F9E0", "t0": o(67.32), "t1": o(69.70), "size": 150, "pos": EMO_Y},
+        {"type": "emojichar", "char": "\U0001F440", "t0": o(101.84), "t1": o(104.16), "size": 150, "pos": EMO_Y},
+        wait(o(104.60), o(105.64)),
+        {"type": "flash", "color": "green", "t0": o(107.58), "dur": 0.22},
+        {"type": "bigtext", "text": "COVER 3", "tok": "green", "t0": o(107.58), "t1": o(109.00)},
+        {"type": "emojichar", "char": "\U0001F3AF", "t0": o(108.34), "t1": o(111.90), "size": 150, "pos": EMO_Y},
+        {"type": "emojichar", "char": "\U0001F525", "t0": o(112.96), "t1": o(114.15), "size": 150, "pos": EMO_Y},
+        endq("*COULD YOU READ IT?*", o(112.70), o(114.15)),
+    ]
+    fx = HOOK_FX + [
+        sfx("sfx_ding.mp3", o(67.30), -12, 1.2),
+        sfx("sfx_riser2.mp3", o(104.60), -12, 1.1),
+        sfx("sfx_minecraft_hit.mp3", o(107.56), -8),
+        sfx("sfx_correct.mp3", o(107.70), -11),
+    ]
+    return dict(name="v23_presnap_cheat_code", src="07_coen", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor's {PRE-SNAP} cheat code"],
+                word_fix={"Cohen": "Coen", "three,": "3,"},
+                caption_skip=[(107.55, 108.10)],
+                keys={"TRUE": "yellow:italic:poppins", "COVERAGES": "cyan:lemon", "COVERAGE": "cyan:lemon",
+                      "TELLS": "yellow:italic:poppins", "TELL": "yellow:italic:poppins", "HUDDLE": "green",
+                      "FORMATION": "yellow", "MOTION": "cyan", "DEFENSE": "red_outline:lemon", "3": "green:lemon",
+                      "SEAM": "green:italic:poppinsblack", "CONFIDENCE": "yellow:italic:poppins", "RIP": "red_outline:lemon",
+                      "LOOK": "green"},
+                music={"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, **SPEED)
+
+
+# --------------------------------------------------------------------------- V24 Dream foursome 4th pick (favorite artist)
+def v24():
+    LW, TL, RW = (430, 470), (1000, 420), (1560, 470)
+    TREV = F(*TL, 800)
+    segs = [
+        S(32.15, 37.75, split=split2(LW, TL)),
+        S(56.15, 59.50, crop=TREV),
+        S(60.50, 62.95, crop=F(715, 450, 1000)),
+        S(64.30, 67.95, crop=F(*TL, 760), crop_end=F(*TL, 640), ease="linear", cut="hard"),
+        S(67.95, 70.60, crop=F(*TL, 640), crop_end=F(*TL, 580), cut="hard"),
+    ]
+    tl = Timeline(segs)
+    o = tl.snap
+    ov = [
+        card("vfx_slots_foursome.png", scale=0.6),
+        split_arrows(o(37.75), LW, TL),
+        hook_q("*Trevor's dream foursome:\nJesus, Tiger and...?*", o(37.75)),
+        {"type": "emojichar", "char": "\U0001F64F", "t0": o(33.48), "t1": o(35.20), "size": 150, "pos": (860, 230)},
+        dict(trev(TL, TREV), t0=o(56.15), t1=o(57.60)),
+        {"type": "emojichar", "char": "\U0001F914", "t0": o(58.28), "t1": o(59.50), "size": 150, "pos": EMO_Y},
+        act("*FAVORITE ARTIST?*", o(60.54), o(62.95), tok="white"),
+        wait(o(64.30), o(65.86)),
+        {"type": "flash", "color": "green", "t0": o(69.02), "dur": 0.22},
+        {"type": "bigtext", "text": "CHRIS STAPLETON", "tok": "yellow", "size": 76, "t0": o(69.02), "t1": o(70.60)},
+        {"type": "emojichar", "char": "\U0001F3B8", "t0": o(69.02), "t1": o(70.60), "size": 150, "pos": (860, 230)},
+        endq("*WHO'S YOUR PICK?*", o(69.70), o(70.60)),
+    ]
+    fx = HOOK_FX + [
+        sfx("sfx_swoosh.mp3", o(60.50), -10),
+        sfx("sfx_riser2.mp3", o(64.30), -12, 1.6),
+        sfx("sfx_minecraft_hit.mp3", o(69.00), -8),
+        sfx("sfx_correct.mp3", o(69.10), -11),
+    ]
+    return dict(name="v24_dream_foursome_4th_pick", src="05_golf_scramble", segments=segs, overlays=ov, sfx=fx,
+                title=["Trevor's dream foursome {4TH PICK}"],
+                caption_skip=[(68.00, 70.70)],
+                keys={"JESUS": "yellow:italic:poppinsblack", "UNBELIEVABLE": "green:italic:poppins", "GOOD": "green",
+                      "INTERESTING": "cyan", "PEOPLE": "cyan", "FAVORITE": "yellow:italic:poppins",
+                      "ARTIST": "yellow:lemon", "CHRIS": "yellow:lemon", "STAPLETON": "yellow:lemon", "KNOW": "red"},
+                music={"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, **SPEED)
+
+
+SPECS.update({"v22": v22, "v23": v23, "v24": v24})
