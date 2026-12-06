@@ -343,3 +343,46 @@ First dart. No warm-up. T-nobber 😳🎯 Popdarts for Christmas 🎄 #famous #s
 **Description:**
 No practice throw, no second chance. Cat Head Dad's very first dart of the match stuck right on top, and we show it from two angles. The crowd did the rest. Put Popdarts under the tree this Christmas. How many tries would your first T-nobber take? 👇
 #popdarts #tnobber #firstdart #catheaddad #twoangles #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+
+## Set 10 — clear gameplay, one text at a time, champion endings show the win
+
+## out/popdarts/35_final_to_trophy.mp4
+**Title:** 11–11. First To 21 Wins. 🏆
+
+**Caption:**
+11–11. First to 21 wins it all 🏆🎯 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Tied at 11 in the championship, and the next big dart could decide it. Rowan Slaymaker stuck his dart right on top of the target marker for 10 points. Mr. T had one last chance, and then came the trophy and a bucket full of Popdarts. Put Popdarts on the Christmas list this year. Would you keep your cool at 11–11? 👇
+#popdarts #tnobber #final #championship #trophy #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/36_son_takes_trophy.mp4
+**Title:** Dad vs His 13-Year-Old Son 😳
+
+**Caption:**
+Dad vs his 13-year-old son… and the kid took the trophy 😳🏆 Give the gift of Popdarts 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Mr. T faced his own son Colton in the semi-final and stuck a dart right on top for 10 points. Colton did not blink. He came back to win 21–18, then won the whole championship while dad dumped a box of Popdarts on him. Give the gift of Popdarts this Christmas. Could you beat your parents? 👇
+#popdarts #tnobber #dadvsson #champion #trophy #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/37_first_dart_two_views.mp4
+**Title:** His First Dart Of The Match… 🎯
+
+**Caption:**
+His first dart of the match… stuck right on top 🎯 Shop Popdarts this Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Watch the throw, then watch the table. Cat Head Dad's very first dart of the match landed right on top of the target marker. That is a T-nobber, the best shot in Popdarts, and the crowd knew it. Shop Popdarts this Christmas. How many tries would it take you? 👇
+#popdarts #tnobber #firstdart #catheaddad #gameplay #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/38_table_end_to_trophy.mp4
+**Title:** The Championship Dart From The Table End 🏆
+
+**Caption:**
+The championship dart, from the table end 😳🏆 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Here is the championship from right behind the table. The dart flies, lands right on top, and the room explodes. Minutes later the winner gets a Popdarts shower and a ride on everyone's shoulders. Put Popdarts under the tree this Christmas. What would you do if you won? 👇
+#popdarts #tnobber #championship #tableview #celebration #trophy #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse

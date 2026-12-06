@@ -298,9 +298,11 @@ def render_box(src, seg, i, n):
     ymin = seg.get("ymin", 0)
     cx = min(max(cx, cw / 2), sw_w - cw / 2)
     cy = min(max(cy, ymin + ch / 2), sh_h - ch / 2)
-    x0, y0 = cx - cw / 2, cy - ch / 2
+    drop = seg.get("drop", 0)  # push the picture down by `drop` output px; black band behind the CTAs
+    x0, y0 = cx - cw / 2, cy - ch / 2 - drop / z
     M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
-    box = cv2.warpAffine(src, M, (BOX_W, BOX_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    box = cv2.warpAffine(src, M, (BOX_W, BOX_H), flags=cv2.INTER_LINEAR,
+                         borderMode=cv2.BORDER_CONSTANT if drop else cv2.BORDER_REPLICATE, borderValue=(0, 0, 0))
     box = box.astype(np.float32)
     fx = seg.get("fx", [])
     if "vhs" in fx:

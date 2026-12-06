@@ -35,6 +35,12 @@
 | 32 | two_one_round | Two T-Nobbers. One Round. 🤯 | NATS overhead replays of both Mr. T T-nobbers back to back |
 | 33 | title_shot | 11–11. Title On The Line. 🏆 | = 25 + WC 46:31-46:43 Mr. T's answer, new champion |
 | 34 | no_warmup | First Dart. No Warm-Up. 😳 | = 24 broadcast + reel1 table view |
+| 35 | final_to_trophy | 11–11. First To 21 Wins. 🏆 | WC 45:51-47:12 wide throw, table cam, Mr. T last chance, trophy + Popdarts bucket |
+| 36 | son_takes_trophy | Dad vs His 13-Year-Old Son 😳 | NATS semi 2 T-nobber, Colton wins 21-18, 45:13-45:21 trophy + check + Popdarts dump |
+| 37 | first_dart_two_views | His First Dart Of The Match… 🎯 | WC 5:06-5:20 broadcast + reel1 table end |
+| 38 | table_end_to_trophy | The Championship Dart From The Table End 🏆 | reel2 + WC 47:06-47:13 Popdarts shower, lifted |
+
+Rule (set 10+): gameplay must be clear (wide throw + clear landing angle). No overhead-replay-only montages (like 32). Champion scenes end on trophy / Popdarts shower.
 
 User rule (set 7+): ONLY T-nobbers with a loud crowd. Nats cam1/cam2 phone angles: darts too small; nats reels: music beds (no crowd audio).
 Rejected (fail a rule): Colton "nearly had" T-nobber (nats 39:00), crowd $6k/$10k attempts (no hit), WC QF1 6:40 (quiet).
