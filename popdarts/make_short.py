@@ -760,7 +760,9 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
         track[i:i + len(a)] += a
         events = list(s.get("sfx", []))
         if clip.get("audio") == "original":  # only the game audio + a shutter click on camera flashes
-            events = [("shutter", 0.0, 0.15, {"level": 0.6 * s["camflash"]})] if s.get("camflash") else []
+            events = [e for e in events if e[0] in ("whoosh", "pop", "tick", "boom", "shutter")]  # simple seg sfx allowed
+            if s.get("camflash"):
+                events.append(("shutter", 0.0, 0.15, {"level": 0.6 * s["camflash"]}))
         for ev in events:
             kind, off = ev[0], ev[1]
             dur = ev[2] if len(ev) > 2 else {"boom": 1.4, "whoosh": 0.7, "pop": 0.12, "tick": 0.15, "shutter": 0.15}.get(kind, 1.0)

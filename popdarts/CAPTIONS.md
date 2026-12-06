@@ -257,3 +257,46 @@ Watch the crowd when it lands 🔊🎯 Give the gift of Popdarts 🎄 @popdartsg
 **Description:**
 This is the final from the far end of the table. The dart lands right on top of the target marker. Then look at the stands. Give the gift of Popdarts this Christmas. Would you rip your shirt for this? 👇
 #popdarts #tnobber #crowd #hype #final #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+
+## Set 8 — same T-nobber + loud-crowd moments, new angles/transitions/sfx
+
+## out/popdarts/27_crowd_first_tnobber.mp4
+**Title:** Why Is The Whole Arena Screaming? 🔊
+
+**Caption:**
+Why is the whole arena screaming? 🔊🎯 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+The noise came first, so we rewound it. Dad vs son in the semi-final, and Mr. T put his dart right on top of the target marker. That is a T-nobber, and the arena went wild. Put Popdarts on the Christmas list this year. Would you go easy on your own kid? 👇
+#popdarts #tnobber #dadvsson #semifinal #crowd #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/28_table_side_first_dart.mp4
+**Title:** Table-Side View Of A T-Nobber 👀
+
+**Caption:**
+Table-side view of a T-nobber 👀🎯 Shop Popdarts this Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+You saw it on TV, now see it from the end of the table. Cat Head Dad's dart drops in slow motion and sticks right on top. Then listen to that crowd. Shop Popdarts this Christmas. Which angle hits harder, TV or table-side? 👇
+#popdarts #tnobber #tableside #catheaddad #slowmo #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/29_final_tablecam_first.mp4
+**Title:** 11–11 In The Final. One Dart… 🏆
+
+**Caption:**
+11–11 in the final. One dart… 🏆🎯 Give the gift of Popdarts 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+All square at 11 in the championship, and this time we start at the table cam. The dart lands right on top of the target marker. The arena erupts and we get a new champion. Give the gift of Popdarts this Christmas. Could you make that throw with the title on the line? 👇
+#popdarts #tnobber #final #championship #tablecam #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/30_frozen_overhead_again.mp4
+**Title:** Pause… Is That Dart On Top? 😳
+
+**Caption:**
+Pause… is that dart on top? 😳🎯 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+We froze the overhead camera, then rewound to the throw. Mr. T had already landed one this round, and he did it again. Two T-nobbers, and the crowd felt every one. Put Popdarts under the tree this Christmas. Is one T-nobber lucky, or is two skill? 👇
+#popdarts #tnobber #mrt #overhead #twice #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse

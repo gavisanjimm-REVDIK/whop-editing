@@ -27,6 +27,10 @@
 | 24 | first_dart_tnobber | First Dart Of The Match… 🎯 | WC ESPN 5:06-5:22 Cat Head Dad |
 | 25 | final_tnobber | 11–11 In The Final… Then A T-Nobber 🏆 | WC ESPN 45:50-46:43 Rowan Slaymaker |
 | 26 | table_end_tnobber | Watch The Crowd When It Lands 🔊 | reel2 (table end) same final, fan rips shirt |
+| 27 | crowd_first_tnobber | Why Is The Whole Arena Screaming? 🔊 | = 22, crowd cold open, rewind, freeze on overhead |
+| 28 | table_side_first_dart | Table-Side View Of A T-Nobber 👀 | = 24 from reel1 table end, zoom punch + white flash |
+| 29 | final_tablecam_first | 11–11 In The Final. One Dart… 🏆 | = 25, table-cam led, white-flash cuts |
+| 30 | frozen_overhead_again | Pause… Is That Dart On Top? 😳 | = 23, frozen overhead open, reverse rewind, push-in |
 
 User rule (set 7+): ONLY T-nobbers with a loud crowd. Nats cam1/cam2 phone angles: darts too small; nats reels: music beds (no crowd audio).
 Rejected (fail a rule): Colton "nearly had" T-nobber (nats 39:00), crowd $6k/$10k attempts (no hit), WC QF1 6:40 (quiet).
