@@ -292,7 +292,7 @@ def split_frame(fimg, split, style="h"):
         ImageDraw.Draw(box).rectangle([BOX // 2 - 4, 0, BOX // 2 + 4, BOX], fill=(255, 255, 255))
         return box
     if style == "pip":
-        box = crop_box(fimg, bx, by - 125 + 60, 900).convert("RGBA")
+        box = crop_box(fimg, bx, by - 125 + 170, 900).convert("RGBA")
         c = _circle(crop_box(fimg, tx, ty - 125 + 70, 430, (300, 300)), 300)
         box.alpha_composite(c, (26, 26))
         return box.convert("RGB")

@@ -1181,8 +1181,8 @@ def restyle(base, name, title, hook_text, music, intro, split_style, grade, mirr
                 continue
             if o["type"] == "emojichar":
                 o["char"] = EMO_SWAP3.get(o["char"], o["char"])
-            if o["type"] == "lowtext" and o.get("cy") == 410:
-                o.update(text=hook_text, cy=HOOK_CY[split_style])
+            if o["type"] == "lowtext" and (o.get("cy") == 410 or (o.get("t0") == 0.25 and "y" in o)):
+                o = dict(hook4(hook_text, o["t1"]), cy=HOOK_CY[split_style])
                 has_hook = True
             if s.get("style") != "speed" and o["type"] == "action":
                 o.setdefault("pos", "top")
