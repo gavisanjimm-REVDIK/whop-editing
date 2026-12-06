@@ -547,8 +547,21 @@ def render(spec, out_path, preview=False):
         elif k == "action" and speed:
             ov["subs"] = {}
         elif k == "bigtext" and speed:
-            ov["img"] = styled(ov["text"], ov.get("tok", "green"), ov.get("preset", "vipfx_text_money"),
-                               ov.get("size", 92), ov.get("font", "lemon"))
+            lines = [styled(l, ov.get("tok", "green"), ov.get("preset", "vipfx_text_money"), ov.get("size", 92),
+                            ov.get("font", "lemon")) for l in ov["text"].split("\n")]
+            if len(lines) == 1:
+                ov["img"] = lines[0]
+            else:  # stack lines (glow padding overlaps), each scaled to fit the box
+                lines = [im if im.width <= BOX else im.resize((BOX, round(im.height * BOX / im.width)), Image.BICUBIC)
+                         for im in lines]
+                step = -int(lines[0].height * 0.45)
+                h = sum(im.height for im in lines) + step * (len(lines) - 1)
+                img = Image.new("RGBA", (max(im.width for im in lines), h), (0, 0, 0, 0))
+                y = 0
+                for im in lines:
+                    img.alpha_composite(im, ((img.width - im.width) // 2, y))
+                    y += im.height + step
+                ov["img"] = img
         elif k == "lowtext" and speed:
             toks = ov.get("toks", ["white:italic", "yellow:italic"])
             ov["imgs"] = [styled(l, toks[min(i, len(toks) - 1)], "se_text1", ov.get("size", 52), "mont")
@@ -775,7 +788,7 @@ def render(spec, out_path, preview=False):
             else:
                 s2 = 0.75 + 0.25 * ease(lt / 0.12, "out")
             im = im.resize((round(im.width * s2), round(im.height * s2)), Image.BICUBIC)
-            _paste(boxa, im, (BOX - im.width) // 2, int(BIG_Y - im.height / 2))
+            _paste(boxa, im, (BOX - im.width) // 2, int(o.get("y", BIG_Y) - im.height / 2))
         for o in active("lowtext", t):
             y = LOW_BOTTOM - sum(im.height + 4 for im in o["imgs"]) + 4
             step = 4
@@ -785,7 +798,7 @@ def render(spec, out_path, preview=False):
             for im in o["imgs"]:
                 _paste(boxa, im, (BOX - im.width) // 2, y)
                 y += im.height + step
-        if speed and not any(o.get("pos", "cap") == "cap" for o in acts):
+        if speed and not any(o.get("pos", "cap") == "cap" for o in acts) and t >= spec.get("caps_after", 0):
             cur = [c for c in pcaps if c.t0 <= t < c.t1]
             if cur:
                 c = cur[-1]

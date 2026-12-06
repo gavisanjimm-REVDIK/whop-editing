@@ -401,3 +401,59 @@ A signed national championship ticket, back with the man who won it.
 Watch the next break live on Whatnot 👇
 @backyardbreaks #BackyardBreaks #BBPulls #Whatnot
 ```
+
+---
+# Batch 10 (punch hooks)
+## u1_not_jordan_not_lebron_4k.mp4
+**Title:** Trevor's NBA GOAT is NOT Jordan or LeBron💀
+
+```
+Not Jordan. Not LeBron. You won't guess Trevor's NBA GOAT.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## u2_card_lost_19500_4k.mp4
+**Title:** This card LOST $19,500 overnight?!💀
+
+```
+$20,000 to $500. Trevor saw exactly why.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## u3_handed_trevor_20k_tiger_4k.mp4
+**Title:** We handed Trevor a $20,000 TIGER WOODS💀
+
+```
+A $20,000 Tiger Woods card. We gave it to Trevor Lawrence.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## u4_2k_vs_1_million_1of1_4k.mp4
+**Title:** $2K vs $1 MILLION for the SAME player?💀
+
+```
+Same player. Both 1/1s. One is $2K, one could hit a million.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## u5_dan_marino_pull_4k.mp4
+**Title:** DAN MARINO came out of THIS pack💀
+
+```
+Dan Marino out of National Treasures. Trevor's reaction says it all.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```
+
+## u6_one_rule_15k_patch_4k.mp4
+**Title:** The ONE rule for a $15,000 PATCH💀
+
+```
+$15,000+ patch on the line. One rule: sweat it slow.
+Watch the next break live on Whatnot 👇
+@backyardbreaks #BackyardBreaks #BBPulls #Whatnot
+```

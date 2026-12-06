@@ -1253,3 +1253,55 @@ SPECS.update({
                   "*What would YOU do with\nyour own natty ticket?*", {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6},
                   "blinds", "pip", "pop", mirror=True, shift=1, split_first=((405, 435), (1080, 470)), emo=EMO_SWAP4),
 })
+
+
+# =========================================================================== batch 10 (u1-u6) — punch hook
+# Stronger open: a big PUNCH line slams in at 0 s (impact hit) on the split line, then a bigger open-question hook
+# takes over at 0.95 s (whoosh). Old hook cards are dropped so the punch owns the first second.
+PUNCH_Y = {"h": 830, "v": 830, "pip": 830}
+
+
+def punchy(base, name, title, punch, hook_text, music, intro, split_style, grade, punch_tok="yellow", **kw):
+    inner = restyle(base, name, title, hook_text, music, intro, split_style, grade, **kw)
+
+    def f():
+        s = inner()
+        ov = []
+        for o in s["overlays"]:
+            if o["type"] == "image" and str(o.get("file", "")).startswith("vfx_") and o["t0"] < 0.3:
+                continue
+            if o["type"] == "lowtext" and o.get("cy") == HOOK_CY[split_style] and o["t0"] < 2:
+                o = dict(o, t0=0.95, t1=max(o["t1"], 2.9), size=58)
+            ov.append(o)
+        ov.append({"type": "bigtext", "text": punch, "tok": punch_tok, "size": 96, "t0": 0.0, "t1": 1.0,
+                   "y": PUNCH_Y[split_style]})
+        ov.append({"type": "flash", "color": "white", "t0": 0.0, "dur": 0.12})
+        fx = [x for x in s.get("sfx", []) if x["t"] >= 1.2]
+        fx += [sfx("sfx_minecraft_hit.mp3", 0.02, -8), sfx("sfx_swoosh.mp3", 0.9, -9)]
+        return dict(s, overlays=ov, sfx=fx, caps_after=0.95)
+    return f
+
+
+SPECS.update({
+    "u1": punchy("v1", "u1_not_jordan_not_lebron", ["Trevor's NBA GOAT", "is NOT Jordan or LeBron"],
+                 "NOT JORDAN.\nNOT LEBRON.", "*So who is Trevor's\nNBA GOAT?!*",
+                 {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "drop", "pip", "pop", mirror=True),
+    "u2": punchy("v4", "u2_card_lost_19500", ["This card LOST $19,500", "overnight?!"],
+                 "$20,000 → $500", "*How did this card\nLOSE $19,500?!*",
+                 {"file": "song_kai_suspense.mp3", "start": 0.0, "gain_db": -5}, "iris", "v", "film",
+                 punch_tok="red_outline:lemon", split_first=((1430, 470), (930, 405))),
+    "u3": punchy("v3", "u3_handed_trevor_20k_tiger", ["We handed Trevor a", "$20,000 TIGER WOODS"],
+                 "$20,000\nTIGER CARD", "*...and handed it to\nTREVOR LAWRENCE*",
+                 {"file": "song_tspmo.mp3", "start": 0.0, "gain_db": -6}, "spin", "h", "sun", punch_tok="green:lemon",
+                 split_first=((410, 430), (960, 445)), mirror=True),
+    "u4": punchy("v22", "u4_2k_vs_1_million_1of1", ["$2K vs $1 MILLION", "for the SAME player?"],
+                 "$2K vs\n$1 MILLION", "*Same player. Both 1/1s.\nWhy the HUGE gap?*",
+                 {"file": "song_chess.mp3", "start": 2.0, "gain_db": -5}, "blinds", "v", "ice", punch_tok="green:lemon"),
+    "u5": punchy("v15", "u5_dan_marino_pull", ["DAN MARINO", "came out of THIS pack"],
+                 "DAN MARINO?!", "*Watch Trevor's reaction\nto THIS pull*",
+                 {"file": "song_saygoodbye.mp3", "start": 0.0, "gain_db": -7}, "pixel", "h", "gold", mirror=True),
+    "u6": punchy("v20", "u6_one_rule_15k_patch", ["The ONE rule for a", "$15,000 PATCH"],
+                 "$15,000+\nPATCH", "*The ONE rule when\nyou rip National Treasures*",
+                 {"file": "song_wtf.mp3", "start": 0.0, "gain_db": -6}, "glitch", "pip", "pop",
+                 punch_tok="green:lemon", mirror=True),
+})

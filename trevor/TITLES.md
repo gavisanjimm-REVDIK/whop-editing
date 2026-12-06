@@ -44,3 +44,9 @@
 | t4_20k_to_500_found_out_why | $20,000 to $500: Trevor found out WHY | Why did this $20,000 card drop to $500? | v4: slide intro, top/bottom split, ice, mirror |
 | t5_first_pick_tiger_woods | Trevor's FIRST pick: TIGER WOODS | Who's the first name in Trevor's dream foursome? | v16: glitch intro, side-by-side split, sun |
 | t6_got_his_own_natty_ticket | Trevor got his OWN natty ticket back | What would YOU do with your own natty ticket? | v2: blinds intro, round inset split, pop, mirror |
+| u1_not_jordan_not_lebron | Trevor's NBA GOAT is NOT Jordan or LeBron | NOT JORDAN. NOT LEBRON. / So who is Trevor's NBA GOAT?! | v1: punch hook, drop intro, round inset, mirror |
+| u2_card_lost_19500 | This card LOST $19,500 overnight?! | $20,000 → $500 / How did this card LOSE $19,500?! | v4: punch hook, iris intro, side-by-side |
+| u3_handed_trevor_20k_tiger | We handed Trevor a $20,000 TIGER WOODS | $20,000 TIGER CARD / ...and handed it to TREVOR LAWRENCE | v3: punch hook, spin intro, top/bottom, mirror |
+| u4_2k_vs_1_million_1of1 | $2K vs $1 MILLION for the SAME player? | $2K vs $1 MILLION / Same player. Both 1/1s. Why the HUGE gap? | v22: punch hook, blinds intro, side-by-side |
+| u5_dan_marino_pull | DAN MARINO came out of THIS pack | DAN MARINO?! / Watch Trevor's reaction to THIS pull | v15: punch hook, pixel intro, top/bottom, mirror |
+| u6_one_rule_15k_patch | The ONE rule for a $15,000 PATCH | $15,000+ PATCH / The ONE rule when you rip National Treasures | v20: punch hook, glitch intro, round inset, mirror |
