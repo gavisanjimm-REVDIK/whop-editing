@@ -31,6 +31,10 @@
 | 28 | table_side_first_dart | Table-Side View Of A T-Nobber 👀 | = 24 from reel1 table end, zoom punch + white flash |
 | 29 | final_tablecam_first | 11–11 In The Final. One Dart… 🏆 | = 25, table-cam led, white-flash cuts |
 | 30 | frozen_overhead_again | Pause… Is That Dart On Top? 😳 | = 23, frozen overhead open, reverse rewind, push-in |
+| 31 | son_still_won | He T-Nobbered His Own Son… 😈 | = 22 + NATS 29:57-30:06 Colton wins 21-18 |
+| 32 | two_one_round | Two T-Nobbers. One Round. 🤯 | NATS overhead replays of both Mr. T T-nobbers back to back |
+| 33 | title_shot | 11–11. Title On The Line. 🏆 | = 25 + WC 46:31-46:43 Mr. T's answer, new champion |
+| 34 | no_warmup | First Dart. No Warm-Up. 😳 | = 24 broadcast + reel1 table view |
 
 User rule (set 7+): ONLY T-nobbers with a loud crowd. Nats cam1/cam2 phone angles: darts too small; nats reels: music beds (no crowd audio).
 Rejected (fail a rule): Colton "nearly had" T-nobber (nats 39:00), crowd $6k/$10k attempts (no hit), WC QF1 6:40 (quiet).

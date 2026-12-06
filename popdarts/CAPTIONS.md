@@ -300,3 +300,46 @@ Pause… is that dart on top? 😳🎯 Popdarts for Christmas 🎄 #famous #shor
 **Description:**
 We froze the overhead camera, then rewound to the throw. Mr. T had already landed one this round, and he did it again. Two T-nobbers, and the crowd felt every one. Put Popdarts under the tree this Christmas. Is one T-nobber lucky, or is two skill? 👇
 #popdarts #tnobber #mrt #overhead #twice #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+
+## Set 9 — punchier text, stronger hooks (same verified T-nobber + loud-crowd moments)
+
+## out/popdarts/31_son_still_won.mp4
+**Title:** He T-Nobbered His Own Son… 😈
+
+**Caption:**
+He T-nobbered his own son… and the kid still won 😈🎯 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Dad showed zero mercy in the semi-final. Mr. T stuck a T-nobber right on top against his 13-year-old son Colton, and the arena exploded. But Colton kept coming and won it 21–18. Put Popdarts on the Christmas list and settle it at home. Who wins in your house, parents or kids? 👇
+#popdarts #tnobber #dadvsson #semifinal #comeback #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/32_two_one_round.mp4
+**Title:** Two T-Nobbers. One Round. 🤯
+
+**Caption:**
+Two T-nobbers. One round. 🤯🎯 Give the gift of Popdarts 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Landing one on top is hard enough. Mr. T did it twice in the same round, and the commentators said he had one more dart for a triple. Turn the sound up for the crowd. Give the gift of Popdarts this Christmas. Could you land even one? 👇
+#popdarts #tnobber #mrt #twice #nationals #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/33_title_shot.mp4
+**Title:** 11–11. Title On The Line. 🏆
+
+**Caption:**
+11–11. Title on the line. Then this 🏆🎯 Shop Popdarts this Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+All tied at 11 in the championship, race to 21. Rowan Slaymaker stuck a T-nobber and put the ball in Mr. T's court. Mr. T needed an answer, and moments later we had a new champion. Shop Popdarts this Christmas. Would you rather throw first or answer under pressure? 👇
+#popdarts #tnobber #final #championship #pressure #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/34_no_warmup.mp4
+**Title:** First Dart. No Warm-Up. 😳
+
+**Caption:**
+First dart. No warm-up. T-nobber 😳🎯 Popdarts for Christmas 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+No practice throw, no second chance. Cat Head Dad's very first dart of the match stuck right on top, and we show it from two angles. The crowd did the rest. Put Popdarts under the tree this Christmas. How many tries would your first T-nobber take? 👇
+#popdarts #tnobber #firstdart #catheaddad #twoangles #crowd #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
