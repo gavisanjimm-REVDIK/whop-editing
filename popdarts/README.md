@@ -40,6 +40,13 @@ All text stays inside x 60–940, y 270–1440 of the 1080x1920 frame, so the ap
 (top tabs, bottom caption/username, right-side like/comment/share buttons):
 main CTA y≈315, small Christmas CTA right under it (y≈395, fades in after the reveal),
 hook y≈530 (above the players' heads), short mid words y≈1300 (below the target).
+The small CTA waits until the hook is gone (`hook_until`).
+
+### Text off faces (set 5+)
+Hook/mid overlays with `auto=[y, ...]` are placed by face detection: the renderer samples every
+5th frame, runs MediaPipe BlazeFace (`popdarts/models/blaze_face_short_range.tflite`, tiled so far
+faces count too) and picks the first row where the words touch no face; it prints the pick and
+warns if a face sits under the CTAs. Setup: `apt-get install -y libegl1 libgles2 && pip install mediapipe`.
 
 ## Rules followed (from the SOP)
 - Footage: 2026 West Coast Wildcard → "6. Jhay Edit Deliverables" (Reel 1, Reel 2) only.

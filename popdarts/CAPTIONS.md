@@ -138,3 +138,36 @@ Win here and you play for a national title – $25,000 is waiting 💰 Could you
 **Description:**
 "That's not chump change." The winner of this night plays for a national title, with $25,000 waiting in Orlando. One throw in the final decided who goes. Shop Popdarts this Christmas. Could you hit that throw under pressure? 👇
 #popdarts #25000 #highstakes #tnobber #partygames #christmasgift #giftideas #familygames #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+---
+# Set 5 – gameplay first (throw → slow-mo landing → who's closer?), text auto-placed off faces, 4K copies in out/popdarts/4k/
+
+## out/popdarts/16_who_closer.mp4
+**Title:** Which Dart Is Closer? 👀
+
+**Caption:**
+Orange or red? Look close 👀 Popdarts for Christmas 🎯 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+The table was already crowded when the orange dart came in. From right beside the table you can see how tight it got. Both players leaned in and started measuring. Put Popdarts on the Christmas list this year. Orange or red – who got the point? 👇
+#popdarts #whoscloser #pov #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/17_black_or_blue.mp4
+**Title:** Black Or Blue? 🎯
+
+**Caption:**
+One throw… watch it land 👀 Black or blue? 👇 Give the gift of Popdarts 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+One throw from the line, filmed right next to the table. Watch the black dart land in slow motion. Then look at how close everything is sitting. Give the gift of Popdarts this Christmas. Black or blue – who's closer? 👇
+#popdarts #slowmo #pov #closecall #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
+
+## out/popdarts/18_down_14_20.mp4
+**Title:** Down 14–20 In The Semi-Final 😳
+
+**Caption:**
+Semi-final. Down 14–20. "For his tournament life" 😳 Shop Popdarts this Christmas 🎄 @popdartsgame #PopDartsChristmas #ClipHouse
+
+**Description:**
+Second semi-final, and the scoreboard read 14–20. The commentators said it straight: this throw was for his tournament life. Watch where it lands in slow motion. Shop Popdarts this Christmas. Would you handle that pressure? 👇
+#popdarts #semifinal #pressure #slowmo #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse

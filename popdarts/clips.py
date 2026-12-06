@@ -25,6 +25,8 @@ SOURCES = {
     "r1": "footage/reel1.mp4",  # orange vs purple, "PLAYING FOR $25,000"
     "r2": "footage/reel2.mp4",  # blue vs red, "WHAT WOULD YOU DO FOR $25,000?", fan rips shirt
     "hl": "footage/src/hl5.mp4",  # 2026 West Coast Wild Card 5-min highlight (Ryan longform), 1920x1080 60 fps
+    "p6": "footage/pov/1j697l3l3RXBRaET5gZ99lXsUoWyiT2Ez.mp4",   # POV orange vs red (120 fps)
+    "p4": "footage/pov/1LcyIiCUeo0gq2TXxRk1-GYwpPcZQNH5h.mp4",   # POV blue #10 vs yellow/black (120 fps)
 }
 
 TXT = 460              # first source row below the burned-in hook text of both reels
@@ -239,3 +241,4 @@ from clips_hl import HL_CLIPS  # noqa: E402
 CLIPS.update(HL_CLIPS)
 from clips_set4 import S4_CLIPS  # noqa: E402
 CLIPS.update(S4_CLIPS)
+from clips_set5 import S5_CLIPS; CLIPS.update(S5_CLIPS)

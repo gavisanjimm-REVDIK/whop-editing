@@ -486,6 +486,66 @@ def draw_alert(img, ov, tr, dt):
     paste_center(img, ex, (cx, cy - r - ex.height / 2 - 6 + bob), pop_scale(dt))
 
 
+# ---------------------------------------------------------------- face-aware text placement
+_face_det = None
+FACE_MODEL = os.path.join(HERE, "models", "blaze_face_short_range.tflite")
+FACE_MIN = 40       # px on the canvas; smaller = far-away crowd, fine to sit behind text
+
+
+def face_boxes(canvas):
+    """Faces on a 1080x1920 canvas as (x0, y0, x1, y1). Tiled so far/small faces are found too."""
+    global _face_det
+    import mediapipe as mp
+    from mediapipe.tasks.python import BaseOptions, vision
+    if _face_det is None:
+        _face_det = vision.FaceDetector.create_from_options(vision.FaceDetectorOptions(
+            base_options=BaseOptions(model_asset_path=FACE_MODEL), min_detection_confidence=0.72))
+    out = []
+    tiles = [(0, 0, W, H)] + [(x, y, x + 540, y + 640) for x in (0, 270, 540) for y in range(0, H - 639, 320)]
+    for x0, y0, x1, y1 in tiles:
+        sub = np.ascontiguousarray(canvas[y0:y1, x0:x1])
+        for d in _face_det.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=sub)).detections:
+            b = d.bounding_box
+            big = 0.7 if (x1 - x0) == W else 0.4   # in a tile, a huge "face" is a false hit
+            if FACE_MIN <= b.height <= big * (y1 - y0) and d.categories[0].score >= 0.72:
+                # grow the box to cover hair/forehead and chin
+                out.append((x0 + b.origin_x - 0.2 * b.width, y0 + b.origin_y - 0.45 * b.height,
+                            x0 + b.origin_x + 1.2 * b.width, y0 + b.origin_y + 1.25 * b.height))
+    return out
+
+
+def overlap(a, b):
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def place_auto(timed, faces_at):
+    """For overlays with "auto": [y, ...], take the first y whose text box stays off every face."""
+    res = []
+    for t0, t1, im, pos, pop, ov in timed:
+        if im is not None and ov.get("auto"):
+            best = None
+            for y in ov["auto"]:
+                hw, hh = im.width * 0.55 + 12, im.height * 0.55 + 12   # pop overshoot + margin
+                box = (pos[0] - hw, y - hh, pos[0] + hw, y + hh)
+                hit = sum(overlap(box, f) for t, fs in faces_at.items() if t0 - 0.05 <= t < t1 for f in fs)
+                if best is None or hit < best[0]:
+                    best = (hit, y)
+                if hit == 0:
+                    break
+            print(f"  text {ov.get('kind')} @{t0:.1f}s -> y={best[1]}" + (" (face overlap!)" if best[0] else ""))
+            pos = (pos[0], best[1])
+        res.append((t0, t1, im, pos, pop, ov))
+    return res
+
+
+def check_faces(faces_at, bands):
+    """Warn when a face sits under fixed text (the CTAs)."""
+    for (y0, y1, t_from, name) in bands:
+        ts = [t for t, fs in faces_at.items() if t >= t_from and any(overlap((60, y0, 1020, y1), f) for f in fs)]
+        if ts:
+            print(f"  WARN face under {name} at {', '.join(f'{t:.1f}' for t in ts[:8])}s")
+
+
 def paste_center(frame_img, im, pos, scale=1.0, alpha=1.0):
     if scale != 1.0:
         im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.BILINEAR)
@@ -734,7 +794,19 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
     else:
         corner_pos = (24 + corner.width / 2, BOX_Y + BOX_H - 24 - corner.height / 2)
 
+    if full and clip.get("face_check", True):  # sample frames, keep text off faces
+        faces_at = {}
+        for s, f0 in zip(segs, starts):
+            frames = source_frames(s, footage[s["src"]])
+            for i in range(0, len(frames), 5):
+                box, _ = render_box(frames[i], s, i, len(frames))
+                faces_at[(f0 + i) / FPS] = face_boxes(box)
+            del frames
+        timed = place_auto(timed, faces_at)
+        check_faces(faces_at, [(HEAD_Y - 50, HEAD_Y + 50, 0.0, "main CTA"), (SUB_Y - 25, SUB_Y + 25, max(1.2, clip.get("hook_until", 0)), "small CTA")])
+
     base = np.zeros((H, W, 3), np.uint8) if full else build_base(clip)
+    sub_t = max(1.2, clip.get("hook_until", 0)) if full else 0
     fl = FullLayout(clip) if full else None
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
@@ -759,8 +831,8 @@ def render(clip_name, out_path, sfx_level=0.28, preview=False):
                 img = Image.fromarray(frame).convert("RGBA")
                 if fl:
                     fl.draw(img, tabs)
-                if not full or tabs >= 1.2:  # full layout: small CTA lands after the main CTA reveal
-                    paste_center(img, corner, corner_pos, alpha=min(1.0, (tabs - 1.2) / 0.3) if full else 1.0)
+                if not full or tabs >= sub_t:  # full layout: small CTA lands after the CTA reveal and the hook
+                    paste_center(img, corner, corner_pos, alpha=min(1.0, (tabs - sub_t) / 0.3) if full else 1.0)
                 for t0, t1, im, pos, pop, ov in timed:
                     if t0 <= tabs < t1 and ov.get("kind") == "ring":
                         draw_ring(img, ov, tr, tabs - t0)

@@ -16,6 +16,9 @@
 | 13 | villain | The "Villain" Of Popdarts? 😈 | hl5 1:22-1:36 commentary + Mr. T |
 | 14 | down_6_11 | Down 6–11 In The Final 😳 | hl5 3:43-3:59 |
 | 15 | money_25k | $25,000 Waiting In Orlando 💰 | hl5 0:16-0:26 commentary |
+| 16 | who_closer | Which Dart Is Closer? 👀 | POV p6 (orange vs red) 0:13-0:27 |
+| 17 | black_or_blue | Black Or Blue? 🎯 | POV p4 (blue #10 vs yellow/black) 0:09-0:21 |
+| 18 | down_14_20 | Down 14–20 In The Semi-Final 😳 | hl5 2:45-2:50 Cat Head Dad 14, Mr. T 20 |
 
-Unused in hl5: crowd 3-2-1 T-nobber attempt (0:27-0:40), Mr. T vs Cat Head Dad (2:45-2:50), kid vs Mr. G (1:42-1:47).
-Unused footage: "ians meta pov" copies (user Drive folder 12amOKTay0og4EUTum79NA9mkKhXXm3cg).
+Unused in hl5: crowd 3-2-1 T-nobber attempt (0:27-0:40), kid vs Mr. G split screen 19-15 (1:41-1:46, "We need this from G").
+Unused POV (footage/pov): #1 red vs grey #00 (table far, players at table 0:24-0:26), #2 orange vs red close-ups 0:15-0:27, #8 pink vs yellow 0:04-0:17, #11 blue #10 0:16-0:24.
