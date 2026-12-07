@@ -162,7 +162,7 @@ def build(i):
             hit = [sfx("sfx_swoosh.mp3", 0.2, -8)]
     fx = [x for x in s.get("sfx", []) if x["t"] >= t1 - 0.2] + hit
     extra2 = {"caps_after": t1} if style == "typed" else {}
-    return dict(s, overlays=ov, sfx=fx, one_text=True, seed=50 + i, **extra2), {
+    return dict(s, overlays=ov, sfx=fx, one_text=True, seed=50 + i, dz=True, **extra2), {
         "day": i // 6 + 1, "title": title, "hook": hook, "style": style, "intro": intro, "split": split}
 
 

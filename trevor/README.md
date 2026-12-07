@@ -108,3 +108,7 @@ Batch 10 (u1-u6) rule: `punchy(...)` opens on a big 2-line PUNCH bigtext (0-1 s,
 
 Batch 11 (w1-w6) rule: never reuse a hook look or intro inside a set: `hookstyle(...)` gives each video one `hookcard` style (box / blank / sticker / stamp / banner / lower) or a typed POV line, plus a new intro (zoomout / shake / wipe / letterbox / slideup / flashblack); `one_text` hides captions while a hook card or bigtext is up.
 Hook wording rule: vary the sentence shape every video (blank, question, guess, number, news line); never open two hooks the same way (no repeated "We gave / handed Trevor...").
+
+- Text styles (mass pack re-render): all captions, *action*/typed text, punch text, name label and hook4 text use the
+  11 deagzzz styles in `trevor/DEAGZZZ_TEXT_STYLES.md` (renderer `trevor/deagzzz.py`, spec flag `dz=True`).
+  Captions: 1–4 words, Lemon Milk caps, colour style changes every caption. Captions stay low (not at 42%) so faces stay clear.

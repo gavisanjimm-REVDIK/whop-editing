@@ -592,6 +592,7 @@ def render(spec, out_path, preview=False):
             caps.append((o[0], o[1], o[2], o[3] if len(o) > 3 else (255, 255, 255)))
     cap_cache = {}
     speed = spec.get("style") == "speed"
+    dz = speed and spec.get("dz")
     if speed:  # TEXT_STYLE_GUIDE phrase captions replace the one-word captions
         from captions import build_captions
         caps = []
@@ -635,6 +636,31 @@ def render(spec, out_path, preview=False):
                 ov["side"] = "right" if ov.get("side", "left") == "left" else "left"
             else:
                 ov["arrows"] = [((BOX - a[0], a[1]), (BOX - b[0], b[1])) for a, b in ov["arrows"]]
+        if dz and k in ("trevor", "action", "bigtext", "lowtext"):
+            from deagzzz import DText
+            life = ov["t1"] - ov["t0"]
+            sd = spec.get("seed", 0) + len(prepared)
+            if k == "trevor":
+                ov["dz"] = DText([ov.get("text", "*TREVOR LAWRENCE*").split()], "aura_crimson_bevel", life=life,
+                                 seed=sd, entry="fade")
+                ov["arrow"] = curved_arrow(ov["tip"], ov.get("len", 250), ov.get("side", "left"))
+            else:
+                lines = [l.split() for l in ov["text"].split("\n")]
+                if k == "action":
+                    typed = len(ov["text"]) > 12 or ov["t0"] < 1.0
+                    st = ov.get("dz_style") or ("checking_orange_type" if typed or sd % 2 else "money_lime")
+                    if ov.get("pos") == "bottom" and ov["t0"] > dur - 5:
+                        st = ("ending_gold_sweep", "aura_crimson_bevel")[sd % 2]
+                    ov["dz"] = DText(lines, st, life=life, seed=sd)
+                elif k == "bigtext":
+                    st = ov.get("dz_style") or ("aura_crimson_bevel", "ending_gold_sweep", "money_lime")[spec.get("seed", 0) % 3]
+                    ov["dz"] = DText(lines, st, life=life, seed=sd, size_mul=ov.get("dz_mul", 1.3))
+                else:
+                    st = ov.get("dz_style") or ("white_yellow_accent", "yellow_shine")[spec.get("seed", 0) % 2]
+                    acc = {(len(lines) - 1, j) for j in range(len(lines[-1]))} if len(lines) > 1 else {(0, len(lines[0]) - 1)}
+                    ov["dz"] = DText(lines, st, life=life, seed=sd, accent=acc)
+            prepared.append(ov)
+            continue
         if k == "trevor" and speed:
             ov["label"] = styled(ov.get("text", "*TREVOR LAWRENCE*"), "red_outline", "vipfx_text_stroke",
                                  ov.get("size", 64), "lemon")
@@ -853,6 +879,10 @@ def render(spec, out_path, preview=False):
             a2 = im.resize((round(im.width * sc), round(im.height * sc)), Image.BICUBIC)
             tip = o["tip"]
             _paste(boxa, a2, int(tip[0] + (ox - tip[0]) * sc), int(tip[1] + (oy - tip[1]) * sc))
+            if o.get("dz"):
+                from deagzzz import paste_centered
+                paste_centered(boxa, o["dz"], lt, BOX / 2, 1030)
+                continue
             lab = o["label"]
             if lt < 0.1:
                 s2 = 0.8 + 2 * lt
@@ -862,6 +892,11 @@ def render(spec, out_path, preview=False):
         # -- texts
         acts = active("action", t)
         for o in acts:
+            if o.get("dz"):
+                from deagzzz import paste_centered
+                y = {"top": TOP_Y + 20, "bottom": BOT_Y}.get(o.get("pos", "cap"), CAP_Y)
+                paste_centered(boxa, o["dz"], t - o["t0"], BOX / 2, y)
+                continue
             if speed:
                 lt = t - o["t0"]
                 txt = o["text"]
@@ -885,6 +920,10 @@ def render(spec, out_path, preview=False):
             _paste(boxa, im, (BOX - im.width) // 2, int(CAP_Y - im.height / 2))
         for o in active("bigtext", t):
             lt = t - o["t0"]
+            if o.get("dz"):
+                from deagzzz import paste_centered
+                paste_centered(boxa, o["dz"], lt, BOX / 2, o.get("y", BIG_Y))
+                continue
             im = o["img"]
             if speed:
                 from styletext import preset_enter
@@ -916,6 +955,12 @@ def render(spec, out_path, preview=False):
                 im = fade_im(im, max(op, 0))
             _paste(boxa, im, x, y)
         for o in active("lowtext", t):
+            if o.get("dz"):
+                from deagzzz import paste_centered
+                d = o["dz"]
+                cy = o.get("cy") or (LOW_BOTTOM - d.H / 2 + d.P)
+                paste_centered(boxa, d, t - o["t0"], BOX / 2, cy)
+                continue
             y = LOW_BOTTOM - sum(im.height + 4 for im in o["imgs"]) + 4
             step = 4
             if o.get("cy"):  # glow padding makes the images tall: overlap them so the lines read as one block

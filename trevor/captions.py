@@ -166,7 +166,117 @@ def _comp(dst, src, x, y, op=1.0):
     dst.alpha_composite(src.crop((x0 - x, y0 - y, x1 - x, y1 - y)), (x0, y0))
 
 
+NAMES = {"TREVOR", "LAWRENCE", "TIGER", "WOODS", "JORDAN", "LEBRON", "MARINO", "CLEMSON", "JAGS", "KOBE"}
+
+
+class DZCaption:
+    """deagzzz caption (DEAGZZZ_TEXT_STYLES.md): one line, Lemon Milk caps, words fade in on the spoken frame."""
+
+    def __init__(self, t0, t1, items, style, seed, two_line=False):
+        self.t0, self.t1, self.items, self.style, self.seed = t0, t1, items, style, seed
+        self.two_line = two_line
+        self.d = None
+
+    def _build(self):
+        import deagzzz as D
+        texts = [it[0] for it in self.items]
+        if self.two_line and len(texts) > 1:
+            lines = split_lines(texts) if len(" ".join(texts)) > 10 else [texts[:len(texts) // 2], texts[len(texts) // 2:]]
+            if len(lines) == 1:
+                k = max(1, len(texts) // 2)
+                lines = [texts[:k], texts[k:]]
+        else:
+            lines = [texts]
+        acc, n = set(), 0
+        for li, l in enumerate(lines):
+            for wi, _ in enumerate(l):
+                if self.items[n][1] != "white":
+                    acc.add((li, wi))
+                n += 1
+        wt = [it[2] - self.t0 for it in self.items]
+        self.d = D.DText(lines, self.style, life=self.t1 - self.t0, accent=acc, word_t=wt, seed=self.seed)
+
+    def frame(self, t):
+        if self.d is None:
+            self._build()
+        lt = t - self.t0
+        im, fx, fy = self.d.frame(lt)
+        cy = self.d.center()[1] * im.height / self.d.H
+        return im, fx, fy, cy
+
+
+def build_dz(spec, tl, words):
+    """deagzzz grouping: 1-4 words, one line; colour style changes every caption."""
+    fixes = spec.get("word_fix", {})
+    skip = spec.get("caption_skip", [])
+    keys = {k.upper(): v for k, v in spec.get("keys", {}).items()}
+    breaks = spec.get("cap_breaks", [])
+    rng = random.Random(spec.get("seed", 7) * 31 + 5)
+    order = list(__import__("deagzzz").CAPTION_STYLES)
+    rng.shuffle(order)
+    toks = []
+    for a, b, w in words:
+        if any(s0 <= a <= s1 for s0, s1 in skip):
+            continue
+        ta = tl.o(a)
+        if ta is None:
+            continue
+        tb = tl.o(b)
+        seg = tl.at(ta)
+        if tb is None or tb < ta:
+            tb = min(ta + 0.3, seg["t1"])
+        raw = fixes.get(w, w)
+        txt = _clean(raw).strip(".")
+        if not _bare(txt):
+            continue
+        if txt.startswith("-") and toks and toks[-1]["seg"] == id(seg):
+            toks[-1]["txt"] += txt
+            toks[-1]["tb"] = tb
+            continue
+        toks.append(dict(a=a, ta=ta, tb=tb, seg=id(seg), seg_t1=seg["t1"], txt=txt, end=raw.rstrip()[-1:] in ".?!"))
+    groups, cur = [], []
+    for tk in toks:
+        if cur:
+            prev = cur[-1]
+            chars = len(" ".join(x["txt"] for x in cur + [tk]))
+            if (len(cur) >= 4 or chars > 17 or tk["seg"] != prev["seg"] or tk["ta"] - prev["tb"] > 0.45
+                    or prev["end"] or any(prev["a"] < bt <= tk["a"] for bt in breaks)):
+                groups.append(cur)
+                cur = []
+        cur.append(tk)
+    if cur:
+        groups.append(cur)
+    caps, last = [], None
+    for gi, g in enumerate(groups):
+        bare = [_bare(x["txt"]) for x in g]
+        two = False
+        if len(g) <= 2 and any(b in NAMES for b in bare) and last != "split_green_red" and rng.random() < 0.5:
+            style = "split_green_red"
+        elif len(g) >= 3 and gi % 5 == 3:
+            style, two = "red_stroke_lime", True
+        else:
+            style = order[(gi + spec.get("preset_shift", 0)) % len(order)]
+            if style == last:
+                style = order[(gi + 1 + spec.get("preset_shift", 0)) % len(order)]
+        last = style
+        items = [[x["txt"], "white", x["ta"]] for x in g]
+        kj = [j for j, b in enumerate(bare) if b in keys]
+        if not kj:
+            cand = [j for j, b in enumerate(bare) if b not in STOP and len(b) >= 3]
+            kj = [max(cand, key=lambda j: (len(bare[j]), j))] if cand else [len(g) - 1]
+        items[kj[0]][1] = "accent"
+        t0 = g[0]["ta"]
+        t1 = min(g[-1]["tb"] + 0.25, g[-1]["seg_t1"])
+        if gi + 1 < len(groups):
+            t1 = min(t1, groups[gi + 1][0]["ta"])
+        t1 = max(t1, t0 + 0.3)
+        caps.append(DZCaption(t0, t1, [tuple(it) for it in items], style, gi + spec.get("seed", 0), two))
+    return caps
+
+
 def build_captions(spec, tl, words):
+    if spec.get("dz"):
+        return build_dz(spec, tl, words)
     """Group transcript words (source times) into phrase captions on the output timeline."""
     fixes = spec.get("word_fix", {})
     skip = spec.get("caption_skip", [])
