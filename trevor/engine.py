@@ -925,7 +925,8 @@ def render(spec, out_path, preview=False):
                 _paste(boxa, im, (BOX - im.width) // 2, y)
                 y += im.height + step
         if (speed and not any(o.get("pos", "cap") == "cap" for o in acts) and t >= spec.get("caps_after", 0)
-                and not (spec.get("one_text") and (active("bigtext", t) or active("hookcard", t)))):
+                and not (spec.get("one_text") and (active("bigtext", t) or active("hookcard", t)
+                                                  or active("lowtext", t)))):
             cur = [c for c in pcaps if c.t0 <= t < c.t1]
             if cur:
                 c = cur[-1]
