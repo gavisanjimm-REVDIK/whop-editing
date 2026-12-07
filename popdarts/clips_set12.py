@@ -79,8 +79,8 @@ SON_WINS = n(1806.0, 1809.6, c=(700, 560), ain=1802.0, flash=0.6, sfx=[("whoosh"
 # ------------------------------------------------------------------ M2: Mr. T's 2nd T-nobber, same round
 M2_SETUP = n(1564.6, 1568.0, c=(700, 520))
 M2_SLOW = n(1568.0, 1568.6, c=(700, 520), speed=0.5)
-M2_LAND = n(1599.7, 1600.55, z=2.0, c=(920, 700), speed=0.5, ain=1568.6)
-M2_CROWD = n(1568.6, 1574.8, c=(700, 520))
+M2_LAND = n(1599.7, 1600.55, z=2.0, c=(920, 700), speed=0.5, ain=1558.6)
+M2_CROWD = n(1560.4, 1565.2, c=(600, 540), drop=300)
 M2_TRIPLE = n(1583.3, 1587.0, c=(440, 540))
 
 # ------------------------------------------------------------------ Nats final (champion)
@@ -193,7 +193,7 @@ add("q_no_warmup", "qf", "First Dart. No Warm-Up. 😳",
 
 add("q_table_side", "qf", "Table-Side View Of A T-Nobber 👀",
     [withhook(R1_IN, hk("*TABLE-SIDE* VIEW", "WATCH IT LAND 👀", d=2.0)), R1_SLOW]
-    + land(R1_LAND, "flash", "*T-NOBBER!* 🎯", 72)
+    + land(R1_LAND, "flash", None)
     + [ov(R1_CROWD, "LISTEN TO *THAT CROWD* 🔊", 0.3, 1.7, 56), QF_AFTER, ov(QF_QUOTE, "*FIRST DART* OF THE MATCH 😳", 0.5, 2.6, 56)])
 
 add("q_unbelievable", "qf", "He Called It Unbelievable 😳",
@@ -255,37 +255,42 @@ add("m_one_dart", "m1", "One Dart. 10 Points. 🎯",
     + land(M1_LAND, "punch", "*ON TOP* 🎯", 72) + [M1_AFTER, M1_DAD, ov(M1_SON, "VS HIS *13-YEAR-OLD SON* 😳", 0.0, 1.8, 56)])
 
 # ================================================================== 7 x M2 second T-nobber
+# No clear live wide shot of #2 exists, so every M2 video shows #1's wide throw + landing, then #2's overhead.
+def one(kind="camflash", t="*#1* 🎯", h=None):
+    s0 = withhook(M1_SETUP, h) if h else M1_SETUP
+    return [s0, M1_SLOW] + land(M1_LAND, kind, t, 76)
+
+
 add("t_not_enough", "m2", "One T-Nobber Wasn't Enough 😳",
-    [withhook(M2_SETUP, hk("ONE *T-NOBBER*", "WASN'T ENOUGH… 😳", d=3.0)), M2_SLOW]
-    + land(M2_LAND, "camflash", "*AGAIN!!* 🎯", 76) + [ov(M2_CROWD, "*2 IN ONE ROUND* 🤯", 0.6, 3.0, 60)])
+    one("camflash", "*ONE…* 🎯", hk("ONE *T-NOBBER*", "WASN'T ENOUGH… 😳", d=3.0))
+    + land(M2_LAND, "flash", "*AGAIN!!* 🎯", 76) + [ov(M2_CROWD, "*2 IN ONE ROUND* 🤯", 0.6, 3.0, 60)])
 
 add("t_two_one", "m2", "Two T-Nobbers. One Round. 🤯",
-    [withhook(M1_SETUP, hk("*TWO* T-NOBBERS.", "*ONE* ROUND. 🤯", d=3.0)), M1_SLOW]
-    + land(M1_LAND, "camflash", "ONE… 🎯", 80) + [M2_SETUP, M2_SLOW]
+    one("camflash", "ONE… 🎯", hk("*TWO* T-NOBBERS.", "*ONE* ROUND. 🤯", d=3.0))
     + land(M2_LAND, "flash", "*TWO!!* 🎯🎯", 80) + [M2_CROWD])
 
 add("t_triple", "m2", "Going For A Triple?! 😳",
     [withhook(M2_TRIPLE, hk("GOING FOR", "*A TRIPLE?!* 😳", d=3.4)), rew(M2_TRIPLE, "HOW HE GOT HERE ⏪")]
-    + [M2_SETUP, M2_SLOW] + land(M2_LAND, "freeze", "*T-NOBBER #2* 🎯", 70) + [ov(M2_CROWD, "AGAINST *HIS SON* 😈", 0.6, 2.6, 60)])
+    + one("punch", "*T-NOBBER #1* 🎯") + land(M2_LAND, "freeze", "*T-NOBBER #2* 🎯", 70)
+    + [ov(M2_CROWD, "AGAINST *HIS SON* 😈", 0.6, 2.6, 60)])
 
 add("t_listen", "m2", "Listen To This Arena 🔊",
-    [withhook(dict(M2_CROWD, **{"in": 1569.0}), hk("LISTEN TO", "*THIS ARENA* 🔊")), rew(dict(M2_CROWD, **{"in": 1569.0}))]
-    + [M2_SETUP, M2_SLOW] + land(M2_LAND, "punch", "*THAT'S WHY* 🎯", 72) + [M2_TRIPLE])
+    [withhook(M2_CROWD, hk("LISTEN TO", "*THIS ARENA* 🔊")), rew(M2_CROWD)]
+    + one("camflash", "*THAT'S WHY…* 🎯") + land(M2_LAND, "punch", "*AND AGAIN* 🎯", 72) + [M2_TRIPLE])
 
 add("t_on_top", "m2", "Is That Dart On Top? 😳",
     [frz("nats", 1600.5, 1.8, (2.0, 2.15), ((920, 700), (920, 700)), fx=["dim"], sfx=[("tick", 0.0)],
          overlays=[hk("IS THAT DART", "*ON TOP?* 😳", d=1.8)]),
      rew(n(1597.5, 1600.5, z=2.0, c=(920, 700)))]
-    + [M2_SETUP, M2_SLOW] + land(M2_LAND, "camflash", "*YES. AGAIN.* 🎯", 70) + [M2_CROWD])
+    + one("flash", "*#1 ON TOP* 🎯") + land(M2_LAND, "camflash", "*#2: YES. AGAIN.* 🎯", 68) + [M2_CROWD])
 
 add("t_on_fire", "m2", "Dad Is On Fire 🔥",
-    [withhook(M2_SETUP, hk("DAD IS", "*ON FIRE* 🔥", d=3.0)), M2_SLOW]
+    one("freeze", "*T-NOBBER #1* 🎯", hk("DAD IS", "*ON FIRE* 🔥", d=3.0))
     + land(M2_LAND, "flash", "*T-NOBBER #2* 🎯", 70) + [M2_CROWD, ov(M2_TRIPLE, "*TRIPLE* ON THE LINE 😳", 0.4, 2.8, 60)])
 
 add("t_vs_son", "m2", "Two T-Nobbers Against His Own Son 😈",
-    [withhook(M2_TRIPLE, hk("2 T-NOBBERS VS", "*HIS OWN SON* 😈", d=3.4))] + [M1_SLOW]
-    + land(M1_LAND, "punch", "*#1* 🎯", 80) + [M2_SETUP, M2_SLOW] + land(M2_LAND, "camflash", "*#2* 🎯", 80)
-    + [M2_CROWD])
+    [withhook(M2_TRIPLE, hk("2 T-NOBBERS VS", "*HIS OWN SON* 😈", d=3.4))]
+    + one("punch", "*#1* 🎯") + land(M2_LAND, "camflash", "*#2* 🎯", 80) + [M2_CROWD])
 
 # ------------------------------------------------------------------ day order: champion first each day
 assert len(V) == 36 and len(CHAMP) == 13
