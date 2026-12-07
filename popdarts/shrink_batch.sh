@@ -1,6 +1,6 @@
 #!/bin/bash
 # Re-encode finished batch videos to ~6.8 MB for the Drive connector (7.5 MB per call).
-cd "$(dirname "$0")/../out/popdarts/batch"
+cd "$(dirname "$0")/../out/popdarts/${BATCH:-batch}"; mkdir -p drive7
 for f in drive/*.mp4; do
   b=$(basename "$f"); [ -f "drive7/$b" ] && continue
   src="$b"; dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$src")
