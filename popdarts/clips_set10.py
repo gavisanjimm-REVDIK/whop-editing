@@ -5,7 +5,7 @@ Facts (commentary, score bug, chyron):
 - WC final: 11-11 race to 21; Rowan Slaymaker T-nobber; "Mr. T, ball's in your court"; "We have a new champion";
   chyron "Slaymaker - West Coast Wild Card Champion"; trophy, bucket of Popdarts dumped, lifted up.
 - Nats semi 2: Mr. T T-nobber vs son Colton (13); Colton wins 21-18; Colton wins the championship
-  ($6,000 check + trophy, dad dumps a box of Popdarts on him).
+  ($6,000 check + trophy, a box of Popdarts dumped on him).
 - WC QF1: Cat Head Dad's first dart of the match = T-nobber (10 points for landing on top).
 """
 from clips_hl import W, Y, L, SIMPLE, hook, mid

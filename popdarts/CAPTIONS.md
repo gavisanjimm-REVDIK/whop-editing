@@ -364,7 +364,7 @@ Tied at 11 in the championship, and the next big dart could decide it. Rowan Sla
 Dad vs his 13-year-old son… and the kid took the trophy 😳🏆 Give the gift of Popdarts 🎄 #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
 
 **Description:**
-Mr. T faced his own son Colton in the semi-final and stuck a dart right on top for 10 points. Colton did not blink. He came back to win 21–18, then won the whole championship while dad dumped a box of Popdarts on him. Give the gift of Popdarts this Christmas. Could you beat your parents? 👇
+Mr. T faced his own son Colton in the semi-final and stuck a dart right on top for 10 points. Colton did not blink. He came back to win 21–18, then won the whole championship and got a box of Popdarts dumped on him. Give the gift of Popdarts this Christmas. Could you beat your parents? 👇
 #popdarts #tnobber #dadvsson #champion #trophy #nationals #partygames #familygames #christmasgift #giftideas #famous #shorts @popdartsgame #PopDartsChristmas #ClipHouse
 
 ## out/popdarts/37_first_dart_two_views.mp4

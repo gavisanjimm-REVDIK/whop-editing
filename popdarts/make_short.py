@@ -299,6 +299,9 @@ def render_box(src, seg, i, n):
     cx = min(max(cx, cw / 2), sw_w - cw / 2)
     cy = min(max(cy, ymin + ch / 2), sh_h - ch / 2)
     drop = seg.get("drop", 0)  # push the picture down by `drop` output px; black band behind the CTAs
+    if drop and ymin:  # keep rows above ymin (burned-in reel text) out of the band
+        src = src.copy()
+        src[:int(ymin)] = 0
     x0, y0 = cx - cw / 2, cy - ch / 2 - drop / z
     M = np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]])
     box = cv2.warpAffine(src, M, (BOX_W, BOX_H), flags=cv2.INTER_LINEAR,
