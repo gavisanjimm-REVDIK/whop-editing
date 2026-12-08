@@ -13,6 +13,7 @@ SPLIT_FIRST = {"v3": ((410, 430), (960, 445)), "v4": ((1430, 470), (930, 405)), 
 INTROS = ["zoomblur", "slide", "iris", "whitefade", "glitch", "blinds", "spin", "drop", "pixel", "zoomout", "shake",
           "wipe", "letterbox", "slideup", "flashblack"]
 SPLITS = ["h", "v", "pip"]
+PREFIX, OFF = "m", 0  # set 2 changes these (mass2.py)
 MUSIC = [("song_wtf.mp3", 0.0, -6), ("song_tspmo.mp3", 0.0, -6), ("song_chess.mp3", 2.0, -5),
          ("song_kai_suspense.mp3", 0.0, -5), ("song_saygoodbye.mp3", 0.0, -7)]
 EMOS = [None, EMO_SWAP, EMO_SWAP3, EMO_SWAP4]
@@ -113,19 +114,19 @@ def slug(t):
 
 def build(i):
     base, style, title, hook, extra = V[i]
-    rng = random.Random(1000 + i)
-    split = SPLITS[(i + i // 3) % 3]
+    rng = random.Random(1000 + i + OFF * 7919)
+    split = SPLITS[(i + i // 3 + OFF) % 3]
     if style == "typed" and split == "h":
         split = "v"
-    intro = INTROS[(i * 7) % len(INTROS)]
-    mf, ms, mg = MUSIC[(i * 3 + i // 5) % len(MUSIC)]
+    intro = INTROS[(i * 7 + OFF * 4) % len(INTROS)]
+    mf, ms, mg = MUSIC[(i * 3 + i // 5 + OFF) % len(MUSIC)]
     words = title.split()
     k = max(1, len(words) // 2)
-    GRADE8[f"m{i}"] = grade(i, rng)
-    inner = restyle(base, f"m{i + 1:02d}_{slug(title)}", [" ".join(words[:k]), " ".join(words[k:])], "x",
-                    {"file": mf, "start": ms, "gain_db": mg}, intro, split, f"m{i}", mirror=rng.random() < 0.5,
+    GRADE8[f"{PREFIX}{i}"] = grade(i + OFF, rng)
+    inner = restyle(base, f"{PREFIX}{i + 1:02d}_{slug(title)}", [" ".join(words[:k]), " ".join(words[k:])], "x",
+                    {"file": mf, "start": ms, "gain_db": mg}, intro, split, f"{PREFIX}{i}", mirror=rng.random() < 0.5,
                     shift=i % 3, zoom=rng.choice([0.9, 0.93, 0.96, 1.0]), split_first=SPLIT_FIRST.get(base),
-                    emo=EMOS[i % 4])
+                    emo=EMOS[(i + OFF) % 4])
     s = inner()
     d0 = (s["segments"][0]["out"] - s["segments"][0]["in"]) / s["segments"][0].get("speed", 1.0)
     t1 = min(max(2.6, d0), 3.2)
@@ -162,7 +163,7 @@ def build(i):
             hit = [sfx("sfx_swoosh.mp3", 0.2, -8)]
     fx = [x for x in s.get("sfx", []) if x["t"] >= t1 - 0.2] + hit
     extra2 = {"caps_after": t1} if style == "typed" else {}
-    return dict(s, overlays=ov, sfx=fx, one_text=True, seed=50 + i, dz=True, **extra2), {
+    return dict(s, overlays=ov, sfx=fx, one_text=True, seed=50 + i + OFF * 100, dz=True, **extra2), {
         "day": i // 6 + 1, "title": title, "hook": hook, "style": style, "intro": intro, "split": split}
 
 
