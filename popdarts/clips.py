@@ -251,3 +251,4 @@ from clips_set9 import S9_CLIPS; CLIPS.update(S9_CLIPS)
 from clips_set10 import S10_CLIPS; CLIPS.update(S10_CLIPS)
 from clips_set11 import S11_CLIPS; CLIPS.update(S11_CLIPS)
 from clips_set12 import S12_CLIPS; CLIPS.update(S12_CLIPS)  # noqa: E402
+from clips_set13 import S13_CLIPS; CLIPS.update(S13_CLIPS)  # noqa: E402

@@ -1,6 +1,6 @@
 """Title / caption / description for the 36 Drive batch videos (set 11). Facts only from set 11 notes.
 
-python3 popdarts/batch_captions.py [11|12] [json path] -> writes popdarts/BATCH_CAPTIONS[_12].md + JSON
+python3 popdarts/batch_captions.py [11|12|13] [json path] -> writes popdarts/BATCH_CAPTIONS[_12].md + JSON
 """
 import json
 import re
@@ -131,6 +131,63 @@ if SET == "12":
         "Is that dart on top? Yes, again.",
         "Dad was on fire in this round.",
         "Two T-nobbers against his own 13-year-old son."])
+
+if SET == "13":
+    STORY["wc"] = dict(STORY["wc"], hooks=[
+        "Stay until the end, because this one finishes with a trophy.",
+        "He was one throw away from the title.",
+        "This is the dart that won the West Coast title.",
+        "21–11, game over, and here is the dart that did it.",
+        "There is a bucket full of Popdarts waiting for the winner."],
+        qs=["What's the best way to celebrate a win? 👇", "Would your hands shake on this throw? 👇",
+            "Who in your family would win this? 👇", "Trophy or Popdarts shower, pick one 👇",
+            "Could you stay calm at 11–11? 👇"])
+    STORY["r2"] = dict(STORY["r2"], hooks=[
+        "Here is the winning dart from right behind the table.",
+        "Imagine sitting this close to a title-winning dart."],
+        qs=["Would you rather throw or watch from here? 👇", "Which angle do you want next? 👇"])
+    STORY["nats"] = dict(STORY["nats"], hooks=[
+        "The hug after winning it all says everything.",
+        "It came down to the last dart of the final.",
+        "First he had to beat his own dad.",
+        "They dumped a whole box of Popdarts on the new champion.",
+        "Meet Colton, the 13-year-old 2025 Popdarts champion.",
+        "From the semi-final against his dad to the national title."],
+        qs=["Who's the best player in your family? 👇", "Could you win a title at 13? 👇",
+            "Would you go easy on your kid in a semi-final? 👇", "What would you buy with $6,000? 👇",
+            "Who should Colton play next? 👇", "Dad or son, who are you rooting for? 👇"])
+    STORY["qf"] = dict(STORY["qf"], hooks=[
+        "Keep your eyes on the target for this first dart.",
+        "This is how you start a match.",
+        "Pause and guess where it lands.",
+        "Turn your sound on for this crowd.",
+        "Two angles of one perfect first dart.",
+        "Here is the first dart of the match in slow motion.",
+        "Wild Card quarter-final, first dart of the match.",
+        "Cat Head Dad started this match the strongest way possible."],
+        qs=["Did you guess right? 👇", "First-dart T-nobber, could you do it? 👇",
+            "Which angle was better? 👇", "What score do you open with? 👇"])
+    STORY["m1"] = dict(STORY["m1"], hooks=[
+        "Nobody had hit one all night, and then dad did.",
+        "Family game night, but at the National Championship.",
+        "A spot in the final was on the line.",
+        "His opponent was his own 13-year-old son.",
+        "Worth 10 points, and nobody had done it yet.",
+        "Watch dad's dart in slow motion.",
+        "Dad hit 10 points, but the son came back.",
+        "Pause and decide if it is on top."],
+        qs=["Who wins game night at your house? 👇", "Would you let your kid win? 👇",
+            "Dad or son, who are you rooting for? 👇", "Have you ever beaten your parents at a game? 👇"])
+    STORY["m2"] = dict(STORY["m2"], hooks=[
+        "He did it twice in one round.",
+        "A double T-nobber round at the National Championship.",
+        "That's 20 points from two darts.",
+        "Count the T-nobbers in this round.",
+        "He had one more dart for a triple.",
+        "Listen to the crowd when he did it again.",
+        "Lucky? Then do it again, and he did."],
+        qs=["How many could you hit in a row? 👇", "Skill or luck? 👇", "Would you go for the triple? 👇",
+            "Best round you've ever seen? 👇"])
 
 
 def captions():
